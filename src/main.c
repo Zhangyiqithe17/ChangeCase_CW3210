@@ -31,6 +31,7 @@
 #include "interrupts_cw32l010.h"
 #include "cw32l010_systick.h"
 #include "cw32l010_atim.h"
+#include "key.h"
 /******************************************************************************
  * Local pre-processor symbols/macros ('#define')
  ******************************************************************************/
@@ -142,15 +143,16 @@ int32_t main(void)
     {
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
-            if(KEY_S1_PRESS() && !key_f){
-                printf("key press\n");
-                key_f = TRUE;
-            }else if(KEY_S1_RELEASE()){
-                if(key_f){
-                   printf("key release\n"); 
-                   key_f = FALSE;
-                }
-            }
+            // if(KEY_S1_PRESS() && !key_f){
+            //     printf("key press\n");
+            //     key_f = TRUE;
+            // }else if(KEY_S1_RELEASE()){
+            //     if(key_f){
+            //        printf("key release\n"); 
+            //        key_f = FALSE;
+            //     }
+            // }
+            Task_Key_Process();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;

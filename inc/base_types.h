@@ -67,6 +67,17 @@ typedef enum {DISABLE = 0, ENABLE = !DISABLE} FunctionalState;
 #define IS_FUNCTIONAL_STATE(STATE) (((STATE) == DISABLE) || ((STATE) == ENABLE))
 
 typedef enum {ERROR = 0, SUCCESS = !ERROR} ErrorStatus;
+
+
+/////////////////
+typedef unsigned  char      u8;
+typedef unsigned  int       u16;
+typedef unsigned  long      u32;
+typedef unsigned  char      uchar;
+/////////////////
+
+
+
 /*****************************************************************************/
 /* Global variable declarations ('extern', definition in C source)           */
 /*****************************************************************************/
