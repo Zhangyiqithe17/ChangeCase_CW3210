@@ -97,6 +97,7 @@ void SYSCTRL_Configuration(void);
 unsigned char ATIM_1000ms_f;
 unsigned char ATIM_20ms_f;
 unsigned char ATIM_500ms_f;
+unsigned char key_f;
 int32_t main(void)
 {
     // InitTick();
@@ -141,6 +142,15 @@ int32_t main(void)
     {
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
+            if(KEY_S1_PRESS() && !key_f){
+                printf("key press\n");
+                key_f = TRUE;
+            }else if(KEY_S1_RELEASE()){
+                if(key_f){
+                   printf("key release\n"); 
+                   key_f = FALSE;
+                }
+            }
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
@@ -195,16 +205,26 @@ void GPIO_Configuration(void)
     GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
 
-    //////PB02引脚初始化
-    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    //////PB02 LED引脚初始化
+    // GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-    GPIO_InitStruct.IT = GPIO_IT_NONE;
-    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStruct.Pins = GPIO_PIN_2;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Pins = GPIO_PIN_2;
 
-    GPIO_Init(CW_GPIOB, &GPIO_InitStruct);
-    ///////
+    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
 
+    ///////PB04 S1按键引脚初始化
+    GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Pins = GPIO_PIN_4;
+    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
+
+    ///////PA06 S2按键引脚初始化
+    GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Pins = GPIO_PIN_6;
+    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
 
     //UART TX RX 复用
     DEBUG_UART_AFTX;
