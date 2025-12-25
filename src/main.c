@@ -95,6 +95,8 @@ void SYSCTRL_Configuration(void);
  **
  ******************************************************************************/
 unsigned char ATIM_1000ms_f;
+unsigned char ATIM_20ms_f;
+unsigned char ATIM_500ms_f;
 int32_t main(void)
 {
     // InitTick();
@@ -109,7 +111,8 @@ int32_t main(void)
     ATIM_InitStruct.CounterDirection = ATIM_COUNTING_UP;        //向上计数；
     ATIM_InitStruct.CounterOPMode = ATIM_OP_MODE_REPETITIVE;    //连续运行模式   
     ATIM_InitStruct.Prescaler = 80-1;    // 80分频
-    ATIM_InitStruct.ReloadValue = 9999;                 // 重载周期9999+1
+    // ATIM_InitStruct.ReloadValue = 9999;                 // 重载周期9999+1
+    ATIM_InitStruct.ReloadValue = 1000-1;
     ATIM_InitStruct.RepetitionCounter = 0;              // 重复周期0
 
     ATIM_Init(&ATIM_InitStruct);
@@ -136,12 +139,16 @@ int32_t main(void)
 	UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
     while(1)
     {
-		//中断收发
-        // FirmwareDelay(5000);
-        // printf("after delay");
+        if(ATIM_20ms_f){
+            ATIM_20ms_f = FALSE;
+        }
+        if(ATIM_500ms_f){
+            ATIM_500ms_f = FALSE;
+            PB02_TOG();
+        }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
-            printf("after delay");
+            printf("after 1s");
         }
     }
 }
@@ -178,6 +185,7 @@ void GPIO_Configuration(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
+    ///////uart初始化
     GPIO_InitStructure.Pins = DEBUG_UART_TX_GPIO_PIN;
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
@@ -187,7 +195,7 @@ void GPIO_Configuration(void)
     GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
 
-    //////
+    //////PB02引脚初始化
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
     GPIO_InitStruct.IT = GPIO_IT_NONE;
@@ -241,21 +249,27 @@ void NVIC_Configuration(void)
     // __enable_irq();
     //////
 }
+
 // ////////中断服务程序
 void ATIM_IRQHandlerCallBack(void)
 {
-    static unsigned char ATIM_count_1000ms;
+    static unsigned char ATIM_count;
     if (ATIM_GetITStatus(ATIM_STATE_UIF))
     {
         ATIM_ClearITPendingBit(ATIM_STATE_UIF);
         // PB02_TOG();
-        ATIM_count_1000ms++;
-        if(ATIM_count_1000ms%2 == 0){
-            PB02_TOG();
+        ATIM_count++;
+        if(ATIM_count && ATIM_count%2 == 0){
+            ATIM_20ms_f = TRUE;
         }
-        if(ATIM_count_1000ms == 10)
+        if(ATIM_count && ATIM_count%50 == 0){
+            // PB02_TOG();
+            ATIM_500ms_f = TRUE;
+        }
+        if(ATIM_count == 100)
         {
-            ATIM_count_1000ms = 0;
+            ATIM_count = 0;
+            // PB02_TOG();
             ATIM_1000ms_f = TRUE;
         }
     }
