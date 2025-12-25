@@ -56,7 +56,8 @@
 /* USER CODE BEGIN EV */
 /* USER CODE END EV */
 
-
+extern volatile uint8_t gFlagIrq;
+extern uint16_t gCntEoc;
 /******************************************************************************/
 /*           Cortex-M0P Processor Interruption and Exception Handlers          */
 /******************************************************************************/
@@ -193,7 +194,8 @@ void GPIOB_IRQHandler(void)
 void ADC_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-
+    gFlagIrq = CW_ADC->ISR;
+    CW_ADC->ICR = 0x00;
     /* USER CODE END */
 }
 
