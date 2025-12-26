@@ -31,6 +31,7 @@ extern "C" {
 #include "cw32l010_gpio.h"
 #include "cw32l010_uart.h"
 #include "cw32l010_adc.h"
+#include "user_ADC.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -60,18 +61,7 @@ extern "C" {
 /* USER CODE BEGIN Private defines */
 /* USER CODE END Private defines */
 
-//#define SGL_ONE_MODE_EN     /*!< 单输入通道单次采样模式 */
-#define SGL_MORE_MODE_EN          /*!< 单输入通道多次采样模式 */
-//#define SGL_CONTINUOUS_MODE_EN         /*!< 单输入通道连续采样模式 */
 
-#define ADC_RETRIEVE_POLLING        0
-#define ADC_RETRIEVE_INTERRUPTION   1
-
-#define ADC_RETRIEVE_MODE           ADC_RETRIEVE_INTERRUPTION
-
-#ifndef ADC_RETRIEVE_MODE
-#define ADC_RETRIEVE_MODE ADC_RETRIEVE_POLLING
-#endif
 
 #ifdef __cplusplus
 }

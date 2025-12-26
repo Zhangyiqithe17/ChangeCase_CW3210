@@ -55,9 +55,9 @@ typedef enum
                                       ((FREQ) == TICK_FREQ_1KHZ))
 
 /* Exported functions --------------------------------------------------------*/
-void InitTick(uint32_t HclkFreq);
-void SysTickDelay(uint32_t Delay);
-uint32_t GetTick(void);
+extern void InitTick(uint32_t HclkFreq);
+extern void SysTickDelay(uint32_t Delay);
+extern uint32_t GetTick(void);
 void SuspendTick(void);
 void ResumeTick(void);
 

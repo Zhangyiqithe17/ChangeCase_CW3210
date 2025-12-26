@@ -74,7 +74,7 @@ void NVIC_Configuration(void);
 void UART_SendString(UART_TypeDef *UARTx, char *String);
 void ATIM_IRQHandlerCallBack(void);
 void SYSCTRL_Configuration(void);
-void ADC_Detction(void);
+// void ADC_Detction(void);
 /******************************************************************************
  * Local variable definitions ('static')                                      *
  ******************************************************************************/
@@ -98,18 +98,13 @@ void ADC_Detction(void);
 unsigned char ATIM_1000ms_f;
 unsigned char ATIM_20ms_f;
 unsigned char ATIM_500ms_f;
-uint16_t valueAdc;
 
-volatile uint8_t gFlagIrq;
-
-float MCU_VDD = 0.0f;
-uint16_t BGR_1_2V_value;
 int32_t main(void)
 {
-    // InitTick();
+    InitTick(4000000);
     /////////////////////////////////////////////////////////////////////////////////////
     ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
-    ADC_InitTypeDef ADC_InitStructure = {0};
+
     /* System Clocks Configuration */
     SYSCTRL_Configuration();
 
@@ -142,30 +137,7 @@ int32_t main(void)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
     //打开ADC时钟
-#if 1
-    __SYSCTRL_ADC_CLK_ENABLE();	
-    
-    ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div8;                 // ADCCLK = PCLK/8 = 1MHz
-    ADC_InitStructure.ADC_ConvertMode = ADC_ConvertMode_Once;    // 单次采样
-    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0;     // 单通道
-    ADC_InitStructure.ADC_IN0.ADC_InputChannel = ADC_InputVref1P2;//采内部BGR1.2V，反推MCU供电电压VDD
-    ADC_InitStructure.ADC_IN0.ADC_SampTime = ADC_SampTime390Clk;    //// 采样TS和BGR时需要保证采样时间至少40uS, 因此采样时钟至少 = 40uS / (1/1MHz) = 40个
-    
-    ADC_Init(&ADC_InitStructure);
-	
-	CW_ADC->CR_f.BGREN = 1;//使能BGR1.2V ，内部BGR的启动时间大约为30μs
-    while(!ATIM_20ms_f);
-    ADC_ClearITPendingAll();
-
-#if (ADC_RETRIEVE_MODE == ADC_RETRIEVE_INTERRUPTION)
-    ADC_ITConfig(ADC_IT_EOC, ENABLE);  
-    NVIC_EnableIRQ(ADC_IRQn);
-#endif
-
-    //ADC使能
-    ADC_Enable();
-    ADC_SoftwareStartConvCmd(ENABLE);
-#endif
+    ADC_VDD_Configuartion();
 
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
@@ -182,46 +154,17 @@ int32_t main(void)
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
             PB02_TOG();
+            // printf("T:%d ",GetTick());
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             ADC_Detction();
-            printf(" adc:%d:%.3fV\n",valueAdc,MCU_VDD);
+            printf(" adc:%d:%.3fV\n",Get_ADC_Value(),Get_MCU_VDD());
         }
     }
 }
 
-//////////////
-void ADC_Detction(void)
-{
-#if (ADC_RETRIEVE_MODE == ADC_RETRIEVE_POLLING)  
-            while (!(CW_ADC->ISR & ADC_ISR_EOC_Msk));
-            CW_ADC->ISR & ADC_ISR_EOC_Msk
-            ADC_ClearITPendingBit(ADC_IT_EOC);
-            valueAdc = ADC_GetConversionValue(0);
-            BGR_1_2V_value = *((uint16_t*)	0x001007D2);
-            MCU_VDD = (4095 * BGR_1_2V_value * 0.001f )/ valueAdc;
-#ifndef SGL_CONTINUOUS_MODE_EN
-            ADC_SoftwareStartConvCmd(ENABLE); //启动下一次ADC转换
-#endif     
-           
-               
-#endif
-            
-#if (ADC_RETRIEVE_MODE == ADC_RETRIEVE_INTERRUPTION)
-            if (gFlagIrq & ADC_ISR_EOC_Msk)
-            {
-                valueAdc = ADC_GetConversionValue(0);
-                BGR_1_2V_value = *((uint16_t*)	0x001007D2);//获取MUC的BGR1.2V的精确值，单位mV
-                MCU_VDD = (4.095f * BGR_1_2V_value)/ valueAdc; //
-                gFlagIrq = 0;
-#ifndef SGL_CONTINUOUS_MODE_EN            
-                ADC_SoftwareStartConvCmd(ENABLE); //启动下一次ADC转换
-#endif
-            }
-#endif
-}
-//////////////
+
 
 
 //////////////
