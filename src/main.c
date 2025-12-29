@@ -161,9 +161,8 @@ int32_t main(void)
 	NVIC_Configuration();
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-    //打开ADC时钟
-    // ADC_VDD_Configuartion();
-    ADC_Sgl_ext_tri_Configuartion();
+    //ADC初始化配置
+    ADC_Init_Configuartion();
 
     GTIM_Init();
     //ADC外部中断触发源配置
@@ -191,17 +190,16 @@ int32_t main(void)
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             printf("V0.0.1 ");
-            // ADC_VDD_Detection();
-            printf("adc:%d:%.3fV\n",Get_ADC_Value(),Get_MCU_VDD());
-        }
+            // ADC_SoftwareStartConvCmd(DISABLE);
+            ADC_VDD_Detection();
+            // ADC_SoftwareStartConvCmd(ENABLE);
+            printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
-        if (CW_ADC->ISR_f.EOC)
-        {
-            CW_ADC->ICR = 0;           
-            ADC_GetSqr1Result(&valueAdc);
+            ADC_TEMP_Detection(&valueAdc);
             fTsDegree = ADC_GetTs(3.3, valueAdc);
             printf("TsD:%.3f\n",fTsDegree);
         }
+
     }
 }
 
