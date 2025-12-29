@@ -32,6 +32,7 @@
 #include "cw32l010_systick.h"
 #include "cw32l010_atim.h"
 #include "key.h"
+
 /******************************************************************************
  * Local pre-processor symbols/macros ('#define')
  ******************************************************************************/
@@ -87,6 +88,28 @@ void SYSCTRL_Configuration(void);
  * Function implementation - global ('extern') and local ('static')
  ******************************************************************************/
 
+void GTIM_Init(void)
+{
+    GTIM_InitTypeDef GTIM_InitStruct = { 0 };
+
+    //打开GTIM时
+    __SYSCTRL_GTIM1_CLK_ENABLE();
+    
+    GTIM_InitStruct.AlignMode = GTIM_ALIGN_MODE_EDGE;
+    GTIM_InitStruct.ARRBuffState = GTIM_ARR_BUFF_DIS;
+    GTIM_InitStruct.Direction = GTIM_DIRECTION_UP;
+    GTIM_InitStruct.EventOption = GTIM_EVENT_NORMAL;
+    GTIM_InitStruct.Prescaler = 8000-1;    //实际分频为 Prescaler+1 = 8000, 频率为1kHz
+    GTIM_InitStruct.PulseMode = GTIM_PULSE_MODE_DIS;
+    GTIM_InitStruct.ReloadValue = 1000-1;    // 1秒
+    GTIM_InitStruct.UpdateOption = GTIM_UPDATE_EN;
+    
+    GTIM_TimeBaseInit(CW_GTIM1, &GTIM_InitStruct);
+    
+    GTIM_MasterTRGOCfg(CW_GTIM1, GTIM_MASTER_TRGO_UPDATE);
+    
+}
+
 
 /**
  ******************************************************************************
@@ -101,6 +124,8 @@ unsigned char ATIM_500ms_f;
 
 int32_t main(void)
 {
+    float fTsDegree;
+    uint16_t valueAdc;
     InitTick(4000000);
     /////////////////////////////////////////////////////////////////////////////////////
     ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
@@ -137,7 +162,14 @@ int32_t main(void)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
     //打开ADC时钟
-    ADC_VDD_Configuartion();
+    // ADC_VDD_Configuartion();
+    ADC_Sgl_ext_tri_Configuartion();
+
+    GTIM_Init();
+    //ADC外部中断触发源配置
+    ADC_ExtTrigCfg(ADC_TRIG_GTIM1TRGO, ENABLE);
+    SysTickDelay(2);
+    GTIM_Cmd(CW_GTIM1, ENABLE);
 
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
@@ -158,8 +190,17 @@ int32_t main(void)
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
-            ADC_Detction();
-            printf(" adc:%d:%.3fV\n",Get_ADC_Value(),Get_MCU_VDD());
+            // ADC_VDD_Detection();
+            // printf(" adc:%d:%.3fV\n",Get_ADC_Value(),Get_MCU_VDD());
+            printf("V0.0.1:");
+        }
+
+        if (CW_ADC->ISR_f.EOC)
+        {
+            CW_ADC->ICR = 0;           
+            ADC_GetSqr0Result(&valueAdc);
+            fTsDegree = ADC_GetTs(3.3, valueAdc);
+            printf("TsD:%f\n",fTsDegree);
         }
     }
 }

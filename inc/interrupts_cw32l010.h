@@ -22,6 +22,7 @@
 extern "C" {
 #endif
 
+#include "cw32l010_gtim.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 

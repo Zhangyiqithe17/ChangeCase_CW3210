@@ -33,6 +33,8 @@
 /* Include files                                                              */
 /******************************************************************************/
 #include "system_cw32l010.h"
+#include "main.h"
+#include "cw32l010_systick.h"
 
 /* C binding of definitions if building with C++ compiler */
 #ifdef __cplusplus

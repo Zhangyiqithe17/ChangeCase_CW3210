@@ -25,7 +25,8 @@
 
 
 extern void ADC_VDD_Configuartion(void);
-extern void ADC_Detction(void);
+extern void ADC_VDD_Detection(void);
 extern uint16_t Get_ADC_Value(void);
 extern float Get_MCU_VDD(void);
+extern void ADC_Sgl_ext_tri_Configuartion(void);
 #endif

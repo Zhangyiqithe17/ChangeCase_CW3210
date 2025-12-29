@@ -322,6 +322,7 @@ void ADC_ExtTrigCfg(uint16_t ADC_TRIG, FunctionalState NewState)
         /* Disable the selected ADC interrupts */
         CW_ADC->TRIGGER &= (~(uint32_t) trigMask);
     }
+    
 }
 
 /**

@@ -303,9 +303,9 @@ typedef struct
 * Global function prototypes
 ******************************************************************************/
 void GTIM1_DeInit(void);
-void GTIM_TimeBaseInit(GTIM_TypeDef* GTIMx, GTIM_InitTypeDef *GTIM_InitStruct);
+extern void GTIM_TimeBaseInit(GTIM_TypeDef* GTIMx, GTIM_InitTypeDef *GTIM_InitStruct);
 
-void GTIM_MasterTRGOCfg(GTIM_TypeDef *GTIMx,uint32_t MasterTRGO);
+extern void GTIM_MasterTRGOCfg(GTIM_TypeDef *GTIMx,uint32_t MasterTRGO);
 void GTIM_SlaverModeCfg(GTIM_TypeDef *GTIMx, GTIM_SlaverCfgTypeDef *GTIM_SlaverCfgStruct);
 
 void GTIM_OC1ModeCfg(GTIM_TypeDef *GTIMx, GTIM_OCModeCfgTypeDef *GTIM_OCModeCfgStruct);
@@ -328,7 +328,7 @@ void GTIM_IC2Cmd(GTIM_TypeDef *GTIMx, FunctionalState NewState);
 void GTIM_IC3Cmd(GTIM_TypeDef *GTIMx, FunctionalState NewState);
 void GTIM_IC4Cmd(GTIM_TypeDef *GTIMx, FunctionalState NewState);
 
-void GTIM_Cmd(GTIM_TypeDef* GTIMx, FunctionalState NewState);
+extern void GTIM_Cmd(GTIM_TypeDef* GTIMx, FunctionalState NewState);
 
 void GTIM_RemapUpdateFlag(GTIM_TypeDef *GTIMx,FunctionalState NewState);
 void GTIM_SetPrescaler(GTIM_TypeDef* GTIMx, uint16_t GTIMPrescaler);

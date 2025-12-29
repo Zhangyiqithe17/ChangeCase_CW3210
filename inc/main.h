@@ -26,12 +26,13 @@ extern "C" {
 /* Includes ------------------------------------------------------------------*/
 
 #include "system_cw32l010.h"
-#include "interrupts_cw32l010.h"
+// #include "interrupts_cw32l010.h"
 #include "cw32l010_sysctrl.h"
 #include "cw32l010_gpio.h"
 #include "cw32l010_uart.h"
 #include "cw32l010_adc.h"
 #include "user_ADC.h"
+#include "cw32l010_gtim.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */

@@ -24,15 +24,14 @@ void ADC_VDD_Configuartion(void)
     __SYSCTRL_ADC_CLK_ENABLE();	
     
     ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div8;                 // ADCCLK = PCLK/8 = 1MHz
-    ADC_InitStructure.ADC_ConvertMode = ADC_ConvertMode_Once;    // µ¥´Î²ÉÑù
-    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0;     // µ¥Í¨µÀ
-    ADC_InitStructure.ADC_IN0.ADC_InputChannel = ADC_InputVref1P2;//²ÉÄÚ²¿BGR1.2V£¬·´ÍÆMCU¹©µçµçÑ¹VDD
-    ADC_InitStructure.ADC_IN0.ADC_SampTime = ADC_SampTime390Clk;    //// ²ÉÑùTSºÍBGRÊ±ĞèÒª±£Ö¤²ÉÑùÊ±¼äÖÁÉÙ40uS, Òò´Ë²ÉÑùÊ±ÖÓÖÁÉÙ = 40uS / (1/1MHz) = 40¸ö
+    ADC_InitStructure.ADC_ConvertMode = ADC_ConvertMode_Once;    // å•æ¬¡é‡‡æ ·
+    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0;     // å•é€šé“
+    ADC_InitStructure.ADC_IN0.ADC_InputChannel = ADC_InputVref1P2;//é‡‡å†…éƒ¨BGR1.2Vï¼Œåæ¨MCUä¾›ç”µç”µå‹VDD
+    ADC_InitStructure.ADC_IN0.ADC_SampTime = ADC_SampTime390Clk;    //// é‡‡æ ·TSå’ŒBGRæ—¶éœ€è¦ä¿è¯é‡‡æ ·æ—¶é—´è‡³å°‘40uS, å› æ­¤é‡‡æ ·æ—¶é’Ÿè‡³å°‘ = 40uS / (1/1MHz) = 40ä¸ª
     
     ADC_Init(&ADC_InitStructure);
 	
-	CW_ADC->CR_f.BGREN = 1;//Ê¹ÄÜBGR1.2V £¬ÄÚ²¿BGRµÄÆô¶¯Ê±¼ä´óÔ¼Îª30¦Ìs
-    // while(!ATIM_20ms_f);
+	CW_ADC->CR_f.BGREN = 1;//ä½¿èƒ½BGR1.2V ï¼Œå†…éƒ¨BGRçš„å¯åŠ¨æ—¶é—´å¤§çº¦ä¸º30Î¼s
     SysTickDelay(2);
     ADC_ClearITPendingAll();
 
@@ -41,14 +40,36 @@ void ADC_VDD_Configuartion(void)
     NVIC_EnableIRQ(ADC_IRQn);
 #endif
 
-    //ADCÊ¹ÄÜ
+    //ADCä½¿èƒ½
     ADC_Enable();
     ADC_SoftwareStartConvCmd(ENABLE);
 #endif
 }
 
+
 //////////////
-void ADC_Detction(void)
+void ADC_Sgl_ext_tri_Configuartion(void)
+{
+     ADC_InitTypeDef ADC_InitStructure = {0};
+    __SYSCTRL_ADC_CLK_ENABLE();
+    
+    ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div2;// ADCCLK = PCLK/2 = 4MHz
+    ADC_InitStructure.ADC_ConvertMode = ADC_ConvertMode_Once;// å•æ¬¡é‡‡æ ·
+    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0; // å•é€šé“
+    ADC_InitStructure.ADC_IN0.ADC_InputChannel = ADC_InputTs;
+    ADC_InitStructure.ADC_IN0.ADC_SampTime = ADC_SampTime166Clk;   
+    
+    ADC_Init(&ADC_InitStructure);
+
+    ADC_SetTs(ADC_TsEnable);    
+    ADC_Enable();//ADCä½¿èƒ½
+}
+
+//////////////
+
+
+//////////////
+void ADC_VDD_Detection(void)
 {
 #if (ADC_RETRIEVE_MODE == ADC_RETRIEVE_POLLING)  
             while (!(CW_ADC->ISR & ADC_ISR_EOC_Msk));
@@ -58,7 +79,7 @@ void ADC_Detction(void)
             BGR_1_2V_value = *((uint16_t*)	0x001007D2);
             MCU_VDD = (4095 * BGR_1_2V_value * 0.001f )/ valueAdc;
 #ifndef SGL_CONTINUOUS_MODE_EN
-            ADC_SoftwareStartConvCmd(ENABLE); //Æô¶¯ÏÂÒ»´ÎADC×ª»»
+            ADC_SoftwareStartConvCmd(ENABLE); //å¯åŠ¨ä¸‹ä¸€æ¬¡ADCè½¬æ¢
 #endif     
            
                
@@ -68,13 +89,15 @@ void ADC_Detction(void)
             if (gFlagIrq & ADC_ISR_EOC_Msk)
             {
                 valueAdc = ADC_GetConversionValue(0);
-                BGR_1_2V_value = *((uint16_t*)	0x001007D2);//»ñÈ¡MUCµÄBGR1.2VµÄ¾«È·Öµ£¬µ¥Î»mV
+                BGR_1_2V_value = *((uint16_t*)	0x001007D2);//è·å–MUCçš„BGR1.2Vçš„ç²¾ç¡®å€¼ï¼Œå•ä½mV
                 MCU_VDD = (4.095f * BGR_1_2V_value)/ valueAdc; //
                 gFlagIrq = 0;
 #ifndef SGL_CONTINUOUS_MODE_EN            
-                ADC_SoftwareStartConvCmd(ENABLE); //Æô¶¯ÏÂÒ»´ÎADC×ª»»
+                ADC_SoftwareStartConvCmd(ENABLE); //å¯åŠ¨ä¸‹ä¸€æ¬¡ADCè½¬æ¢
 #endif
             }
 #endif
 }
 //////////////
+
+
