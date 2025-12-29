@@ -190,17 +190,17 @@ int32_t main(void)
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
+            printf("V0.0.1 ");
             // ADC_VDD_Detection();
-            // printf(" adc:%d:%.3fV\n",Get_ADC_Value(),Get_MCU_VDD());
-            printf("V0.0.1:");
+            printf("adc:%d:%.3fV\n",Get_ADC_Value(),Get_MCU_VDD());
         }
 
         if (CW_ADC->ISR_f.EOC)
         {
             CW_ADC->ICR = 0;           
-            ADC_GetSqr0Result(&valueAdc);
+            ADC_GetSqr1Result(&valueAdc);
             fTsDegree = ADC_GetTs(3.3, valueAdc);
-            printf("TsD:%f\n",fTsDegree);
+            printf("TsD:%.3f\n",fTsDegree);
         }
     }
 }

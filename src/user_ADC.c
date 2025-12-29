@@ -53,15 +53,20 @@ void ADC_Sgl_ext_tri_Configuartion(void)
      ADC_InitTypeDef ADC_InitStructure = {0};
     __SYSCTRL_ADC_CLK_ENABLE();
     
-    ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div2;// ADCCLK = PCLK/2 = 4MHz
+    ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div8;// ADCCLK = PCLK/8 = 1MHz
     ADC_InitStructure.ADC_ConvertMode = ADC_ConvertMode_Once;// 单次采样
-    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0; // 单通道
-    ADC_InitStructure.ADC_IN0.ADC_InputChannel = ADC_InputTs;
-    ADC_InitStructure.ADC_IN0.ADC_SampTime = ADC_SampTime166Clk;   
+    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to1; // 单通道
+    ADC_InitStructure.ADC_IN1.ADC_InputChannel = ADC_InputTs;
+    ADC_InitStructure.ADC_IN1.ADC_SampTime = ADC_SampTime166Clk;   
     
     ADC_Init(&ADC_InitStructure);
 
+    // CW_ADC->CR_f.BGREN = 0;//关闭使能BGR1.2V
+    // SysTickDelay(2);
     ADC_SetTs(ADC_TsEnable);    
+    SysTickDelay(2);
+    ADC_ClearITPendingAll();//清除中断状态
+    
     ADC_Enable();//ADC使能
 }
 
