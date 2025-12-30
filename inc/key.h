@@ -45,6 +45,8 @@
 
 void Key_Scan(void);
 extern void Task_Key_Process(void);
+uint8_t Get_Single_key_flag(void);
+void Set_Single_key_flag(uint8_t flag);
 #endif
 
 #endif

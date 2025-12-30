@@ -6,10 +6,11 @@ uint8_t KeyValue = 0;
 uint8_t eKey_Click_Count = 0;
 uint8_t eKey_Release_Count = 0;
 uint8_t eKey_Last_Value = 0;
-
+static uint8_t single_key_f = 0;
+uint8_t key_id = 0;
 void Key_Scan(void)
 {
-    if (KEY_S1_PRESS())		 //key pressed
+    if (KEY_S1_PRESS() /*|| KEY_S2_PRESS()*/)		 //key pressed
     {
         eKey_Release_Count=KEY_CLICK_INTERVAL;
         if(KeyCounter<=KEY_ULTRA_LONG_LONG_PRESS)
@@ -28,6 +29,10 @@ void Key_Scan(void)
 		else if(KeyCounter==KEY_ULTRA_LONG_LONG_PRESS)
             KeyValue = ULTRA_LONG_LONG_KEY;
         eKey_Last_Value=KeyValue;
+
+        // key_id = 1;
+        // if(KEY_S2_PRESS())
+        //     key_id = 2;
     }
     else
     {
@@ -76,18 +81,25 @@ void Task_Key_Process(void)
     Key_Scan();
     if((KeyValue!=NO_KEY)&&(KeyValue!=MUTIL_KEY_VALUE))
     {
-        // printf("key=%d\n",(int)KeyValue);      
+        printf("key=%d ",key_id);      
 
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
+            // if(key_id == 1)
+                single_key_f = true; 
+            // else
+            //     PB03_SETHIGH();
+            
         }
         else if(KeyValue==DOUBLECLICK_KEY)
-        {          
+        {      
+            // PB03_SETLOW();
+            PB03_TOG();               
 			printf("Double click\n");	
         }
 		else if(KeyValue==THREECLICK_KEY)
-        {        
+        {       
 			printf("Trible click\n");		
         }
         else if(KeyValue==FOURCLICK_KEY)
@@ -113,6 +125,18 @@ void Task_Key_Process(void)
         }
 		
         KeyValue = NO_KEY;
+        key_id = 0;
     }
 #endif
+
+}
+
+uint8_t Get_Single_key_flag(void)
+{
+    return single_key_f;
+}
+
+void Set_Single_key_flag(uint8_t flag)
+{
+    single_key_f = flag;
 }

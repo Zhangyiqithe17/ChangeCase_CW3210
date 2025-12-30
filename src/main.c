@@ -32,7 +32,7 @@
 #include "cw32l010_systick.h"
 #include "cw32l010_atim.h"
 #include "key.h"
-
+#include "user_I2C.h"
 /******************************************************************************
  * Local pre-processor symbols/macros ('#define')
  ******************************************************************************/
@@ -131,7 +131,7 @@ int32_t main(void)
     ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
 
     /* System Clocks Configuration */
-    SYSCTRL_Configuration();
+    SYSCTRL_Configuration();//时钟使能
 
     ATIM_InitStruct.BufferState = ENABLE;               //使能缓存寄存器    
     ATIM_InitStruct.CounterAlignedMode = ATIM_COUNT_ALIGN_MODE_EDGE;    //边沿对齐
@@ -152,12 +152,12 @@ int32_t main(void)
     //配置RCC
     RCC_Configuration();
 
-    //配置GPIO
+    //配置GPIO 引脚初始化
     GPIO_Configuration();
 
     //配置UART
     UART_Configuration();
-	//配置NVIC
+	//配置NVIC 中断使能
 	NVIC_Configuration();
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -170,10 +170,13 @@ int32_t main(void)
     SysTickDelay(2);
     GTIM_Cmd(CW_GTIM1, ENABLE);
 
+    //IIC初始化配置
+    I2C_Configuration();
+
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
-    printf("\r\nCW32L010 UART Interrupt Example\r\n");
+    // printf("\r\nCW32L010 UART Interrupt Example\r\n");
 	UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     while(1)
@@ -181,10 +184,12 @@ int32_t main(void)
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
             Task_Key_Process();
+            IIC_Master_Send();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
             PB02_TOG();
+            // PB03_TOG();
             // printf("T:%d ",GetTick());
         }
         if(ATIM_1000ms_f){
@@ -197,9 +202,15 @@ int32_t main(void)
 
             ADC_TEMP_Detection(&valueAdc);
             fTsDegree = ADC_GetTs(3.3, valueAdc);
-            printf("TsD:%.3f\n",fTsDegree);
-        }
+            printf("TsD:%.3f ",fTsDegree);
 
+            printf("f:%d ",Get_Single_key_flag());
+
+            printf("\n");
+
+            
+        }
+        
     }
 }
 
@@ -212,6 +223,9 @@ void SYSCTRL_Configuration(void)
     SYSCTRL_HSI_Enable(SYSCTRL_HSIOSC_DIV6);    //  配置PCLK为8MHz
     __SYSCTRL_ATIM_CLK_ENABLE();
     __SYSCTRL_GPIOB_CLK_ENABLE();
+
+    __SYSCTRL_GPIOA_CLK_ENABLE();
+    __SYSCTRL_I2C_CLK_ENABLE(); //使能IIC模块时钟
 }
 /////////////
 
@@ -222,7 +236,7 @@ void SYSCTRL_Configuration(void)
 void RCC_Configuration(void)
 {
     //SYSCLK = HSI = 8MHz = HCLK = PCLK
-    SYSCTRL_HSI_Enable(SYSCTRL_HSIOSC_DIV6);
+    // SYSCTRL_HSI_Enable(SYSCTRL_HSIOSC_DIV6);
 
     //外设时钟使能
     SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
@@ -247,13 +261,16 @@ void GPIO_Configuration(void)
     GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
 
-    //////PB02 LED引脚初始化
-    // GPIO_InitTypeDef GPIO_InitStruct = {0};
-
+    //////PB02 LED2引脚初始化
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_InitStructure.Pins = GPIO_PIN_2;
+    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
 
+    //////PB03 LED1引脚初始化
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Pins = GPIO_PIN_3;
     GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
 
     ///////PB04 S1按键引脚初始化
@@ -263,10 +280,19 @@ void GPIO_Configuration(void)
     GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
 
     ///////PA06 S2按键引脚初始化
-    GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.Pins = GPIO_PIN_6;
-    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Pins = GPIO_PIN_6;
+    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+
+    ///IIC初始化
+    // PA07_AFx_I2C1SDA();
+	// PA08_AFx_I2C1SCL();
+    PA05_AFx_I2C1SDA();
+	PA06_AFx_I2C1SCL();
+    GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
 
     //UART TX RX 复用
     DEBUG_UART_AFTX;
@@ -299,6 +325,7 @@ void UART_Configuration(void)
  */
 void NVIC_Configuration(void)
 {
+    __disable_irq();
     //优先级，无优先级分组
     NVIC_SetPriority(DEBUG_UART_IRQ, 0);
     //UARTx中断使能
@@ -310,6 +337,13 @@ void NVIC_Configuration(void)
     NVIC_EnableIRQ(ATIMER_IRQ);
     // __enable_irq();
     //////
+
+    //IIC中断使能
+    // __disable_irq();
+    // NVIC_SetPriority(DEBUG_UART_IRQ, 0);
+    NVIC_EnableIRQ(I2C1_IRQn);
+
+    __enable_irq();
 }
 
 // ////////中断服务程序

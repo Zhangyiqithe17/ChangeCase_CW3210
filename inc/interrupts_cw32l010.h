@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 #include "cw32l010_gtim.h"
+#include "user_I2C.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 

@@ -52,8 +52,8 @@ typedef enum
 #define GPIO_MODE_INPUT                    (0x10)
 #define GPIO_MODE_INPUT_PULLUP             (0x11)
 
-#define GPIO_MODE_OUTPUT_PP                (0x20)
-#define GPIO_MODE_OUTPUT_OD                (0x21)
+#define GPIO_MODE_OUTPUT_PP                (0x20)//推挽输出
+#define GPIO_MODE_OUTPUT_OD                (0x21)//开漏输出
 
 #define GPIO_IT_NONE                       (0x80)
 #define GPIO_IT_RISING                     (0x81)
@@ -473,9 +473,10 @@ typedef enum
 //============================================================
 
 /////////////////////////////////////////
-#define KEY_S1_PRESS()                  (PA06_GETVALUE() == FALSE)
-#define KEY_S1_RELEASE()                (PA06_GETVALUE() == TRUE)
-
+#define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
+#define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
+// #define KEY_S2_PRESS()                  (PA06_GETVALUE() == FALSE)
+// #define KEY_S2_RELEASE()                (PA06_GETVALUE() == TRUE)
 
 void GPIO_RST2GPIO(void);
 void GPIO_GPIO2RST(void);

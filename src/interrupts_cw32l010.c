@@ -285,7 +285,7 @@ void BTIM3_IRQHandler(void)
 void I2C1_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-
+    I2C1_IRQHandlerCallback();
     /* USER CODE END */
 }
 

@@ -25,6 +25,16 @@
     #define FALSE       ((boolean_t) 0u)
 #endif
 
+#ifndef true
+    /** Value is true (boolean_t type) */
+    #define true        ((boolean_t) 1u)
+#endif
+
+#ifndef false
+    /** Value is false (boolean_t type) */
+    #define false       ((boolean_t) 0u)
+#endif
+
 /** Returns the minimum value out of two values */
 #define MINIMUM( X, Y )  ((X) < (Y) ? (X) : (Y))
 

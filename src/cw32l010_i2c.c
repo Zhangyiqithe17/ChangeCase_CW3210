@@ -297,7 +297,7 @@ void I2C_Master_Init(I2C_TypeDef* I2Cx,I2C_InitTypeDef *I2C_InitStruct)
         BRR_Value = 0xff;    // 超上限后，设置为上限值
     }
     
-    I2C_SetBaud(I2Cx,BRR_Value);
+    I2C_SetBaud(I2Cx,BRR_Value);//配置I2C_BRR
     
     if (BRR_Value <= 9)
     {
@@ -308,7 +308,7 @@ void I2C_Master_Init(I2C_TypeDef* I2Cx,I2C_InitTypeDef *I2C_InitStruct)
         I2C_FilterConfig(I2Cx,DISABLE);    // 低速模式，高级滤波
     } 
     
-    I2Cx->BRREN |= I2Cx_BRREN_EN_Msk;    
+    I2Cx->BRREN |= I2Cx_BRREN_EN_Msk;   //使能SCL时钟发生器
     
     
     // 设置SCL和SDA的来源
