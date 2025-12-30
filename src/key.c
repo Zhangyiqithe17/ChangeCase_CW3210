@@ -6,7 +6,8 @@ uint8_t KeyValue = 0;
 uint8_t eKey_Click_Count = 0;
 uint8_t eKey_Release_Count = 0;
 uint8_t eKey_Last_Value = 0;
-static uint8_t single_key_f = 0;
+// static uint8_t single_key_f = 0;
+uint8_t single_key_f = 0;
 uint8_t key_id = 0;
 void Key_Scan(void)
 {

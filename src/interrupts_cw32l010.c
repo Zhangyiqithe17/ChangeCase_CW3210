@@ -58,6 +58,10 @@
 
 extern volatile uint8_t gFlagIrq;
 extern uint16_t gCntEoc;
+
+extern uint8_t u8Senddata[];
+extern uint8_t u8Senddata2[];
+
 /******************************************************************************/
 /*           Cortex-M0P Processor Interruption and Exception Handlers          */
 /******************************************************************************/
@@ -285,7 +289,8 @@ void BTIM3_IRQHandler(void)
 void I2C1_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-    I2C1_IRQHandlerCallback();
+    // I2C1_IRQHandlerCallback(&u8Senddata2[0],16);//
+    I2C1_IRQHandlerCallback(&u8Senddata[0],16);
     /* USER CODE END */
 }
 
