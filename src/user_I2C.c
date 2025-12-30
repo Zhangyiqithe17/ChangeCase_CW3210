@@ -62,12 +62,31 @@ void I2C1_IRQHandlerCallback(void)
                     return;
                 }
                 break;
+#if 1//返回NACK也继续往下发
+            case 0x20:    //发送完SLA+W后从机返回NACK
+            case 0x30:    //已发送数据字节，接收 NACK
+                if (XferCount > 0)
+                {    // 数据尚未发送完成
+                    CW_I2C1->DR = *pBuffPtr;
+                    pBuffPtr++;
+                    XferCount--;
+                }
+                else    // 数据已发送完成
+                {
+                    CW_I2C1->CR_f.STO = 1;
+                    CW_I2C1->CR_f.SI = 0;                    
+                    u8TransferMode = 3;    // 完成                   
+                    return;
+                }
+                break;
+#else
             case 0x20:    //发送完SLA+W后从机返回NACK
             case 0x30:    //已发送数据字节，接收 NACK
                 CW_I2C1->CR_f.STO = 1;
                 CW_I2C1->CR_f.SI = 0;                
                 u8TransferMode = 3;    // 完成              
                 return;
+#endif
             default:            
                 break;
         }
