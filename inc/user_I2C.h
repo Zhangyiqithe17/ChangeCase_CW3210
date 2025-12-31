@@ -12,8 +12,9 @@
 #define  I2C1_SDA_GPIO_PORT       CW_GPIOA
 #define  I2C1_SDA_GPIO_PIN        GPIO_PIN_5   //如果改动口线则GPIO初始化代码需要做同步修改
 
+#define I2C_SCL_FREQ        100000//I2C通讯速率
 
-
+#define IIC_BUFF_MAXLEN         16//最大字节数
 
 extern void I2C_Configuration(void);
 // extern void I2C1_IRQHandlerCallback(void);

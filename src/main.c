@@ -204,8 +204,6 @@ int32_t main(void)
             fTsDegree = ADC_GetTs(3.3, valueAdc);
             printf("TsD:%.3f ",fTsDegree);
 
-            printf("f:%d ",Get_Single_key_flag());
-
             printf("\n");
 
             

@@ -5,14 +5,18 @@
 uint8_t u8Senddata[16] = {0x10,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
 uint8_t u8Senddata2[16] = {0x72,0x12,0x22,0x32,0x42,0x52,0x62,0x72,0x82,0x92,0xa2,0xb2,0xc2,0xd2,0xe2,0xf2};
 // uint8_t u8Senddata[16] = {0x00};
+
 uint8_t u8Recdata[16]= {0x00};
 uint32_t u8SendLen=16;
 uint32_t u8RecvLen=16;
 uint8_t u8TransferMode = 0;
 uint8_t u8State;
 
-extern uint8_t single_key_f;
+uint8_t IIC_Comm_cnt = 0;//IIC指令数
 
+
+uint8_t *IIC_Send_p = NULL;
+uint8_t IIC_Send_length;
 void I2C_Configuration(void)
 {
 	
@@ -20,7 +24,7 @@ void I2C_Configuration(void)
 	
 	//I2C初始化
 	I2C_InitStruct.PCLK_Freq    = 8000000;
-    I2C_InitStruct.I2C_SCL_Freq = 500000;
+    I2C_InitStruct.I2C_SCL_Freq = I2C_SCL_FREQ;//100kHZ
     I2C_InitStruct.I2C_SCL_Source = I2C_SCL_SRC_GPIO;
     I2C_InitStruct.I2C_SDA_Source = I2C_SDA_SRC_GPIO;
 	
@@ -34,9 +38,8 @@ void I2C1_IRQHandlerCallback(uint8_t *pBuffPtr,uint32_t XferCount)
 {
     static uint32_t XferCnt;
     static uint8_t  *pbuf_addr;
-    if(Get_Single_key_flag() == false)//触发IIC通讯条件
+    if(!IIC_Comm_cnt)//触发IIC通讯条件
         return;
-    // PB03_SETHIGH();
     u8State = CW_I2C1->STAT;
     if (u8TransferMode == 0)/////////////////////////发送数据
     {
@@ -65,8 +68,7 @@ void I2C1_IRQHandlerCallback(uint8_t *pBuffPtr,uint32_t XferCount)
                 {
                     CW_I2C1->CR_f.STO = 1;
                     CW_I2C1->CR_f.SI = 0;                    
-                    u8TransferMode = 3;    // 完成
-                    Set_Single_key_flag(false);                  
+                    u8TransferMode = 3;    // 完成               
                     return;
                 }
                 break;
@@ -83,8 +85,7 @@ void I2C1_IRQHandlerCallback(uint8_t *pBuffPtr,uint32_t XferCount)
                 {
                     CW_I2C1->CR_f.STO = 1;
                     CW_I2C1->CR_f.SI = 0;                    
-                    u8TransferMode = 3;    // 完成   
-                    Set_Single_key_flag(false);                
+                    u8TransferMode = 3;    // 完成             
                     return;
                 }
                 break;
@@ -153,14 +154,9 @@ void IIC_Master_Send(void)
     uint8_t send_ret = 0;
 #if 1
     uint32_t Send_Time = 0;
-    if(Get_Single_key_flag() == false)
+    if(!IIC_Comm_cnt)
         return;
 
-    // 准备发送的数据
-    // for (int i = 0; i < 16; i++)
-    // {
-    //     u8Senddata[i] = ~i;
-    // }
     // 启动发送
     u8TransferMode = 0;    // 0:发送， 1:接收 传入中断
     u8SendLen = 16;     // 发送的数据长度
@@ -168,19 +164,16 @@ void IIC_Master_Send(void)
     
     // 等待中断传输完成 
     while (u8TransferMode != 3 && Send_Time < 10000){
-    Send_Time++;
-    if(Send_Time%100 == 0)
-        printf("S%x-%d ",u8State,u8TransferMode);
-    // if(I2C_GetIrq(CW_I2C1))
-    //     PB03_SETHIGH();
+        Send_Time++;
+        if(Send_Time%100 == 0)
+            printf("S%x-%d ",u8State,u8TransferMode);
     } 
-    //  Set_Single_key_flag(false); 
-    single_key_f = false;
+    IIC_Comm_cnt--;
     if(u8TransferMode == 3)
     {
-    printf("send success\n");
+        printf("send success\n");
     }else{   
-    printf("Send fail\n");
+        printf("Send fail\n");
     }    
 #if 0 //接收
     u8TransferMode = 1;
@@ -191,11 +184,8 @@ void IIC_Master_Send(void)
     while (u8TransferMode != 3); 
 #endif
 #else
-    if(Get_Single_key_flag() == false)
-        return;
     send_ret = I2C_MasterSendDataToSlave(CW_I2C1,I2C_SLAVEADDRESS, u8Senddata, 16);
     printf("send ret:%d\n",send_ret);
-    Set_Single_key_flag(false); 
 #endif
 
 }

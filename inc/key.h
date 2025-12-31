@@ -6,7 +6,7 @@
 #include "cw32l010_systick.h"
 #include "cw32l010_atim.h"
 #include "cw32l010_gpio.h"
-
+#include "user_I2C.h"
 #if 1
 
 //È«¾Öºê
@@ -45,8 +45,7 @@
 
 void Key_Scan(void);
 extern void Task_Key_Process(void);
-uint8_t Get_Single_key_flag(void);
-void Set_Single_key_flag(uint8_t flag);
+
 #endif
 
 #endif

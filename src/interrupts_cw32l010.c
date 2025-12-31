@@ -62,6 +62,8 @@ extern uint16_t gCntEoc;
 extern uint8_t u8Senddata[];
 extern uint8_t u8Senddata2[];
 
+extern uint8_t *IIC_Send_p;
+extern uint8_t IIC_Send_length;
 /******************************************************************************/
 /*           Cortex-M0P Processor Interruption and Exception Handlers          */
 /******************************************************************************/
@@ -290,7 +292,7 @@ void I2C1_IRQHandler(void)
 {
     /* USER CODE BEGIN */
     // I2C1_IRQHandlerCallback(&u8Senddata2[0],16);//
-    I2C1_IRQHandlerCallback(&u8Senddata[0],16);
+    I2C1_IRQHandlerCallback(IIC_Send_p,IIC_Send_length);
     /* USER CODE END */
 }
 
