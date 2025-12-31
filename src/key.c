@@ -92,19 +92,27 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
+#if 0
             IIC_Send_p = &u8Senddata2[0];
             IIC_Send_length = 16;
             IIC_Comm_cnt = 1;
+#else
+            ICP_Write(0x01,0x57);
+            // IIC_Comm_cnt = 1;
+#endif
             
         }
         else if(KeyValue==DOUBLECLICK_KEY)
-        {      
-            // PB03_SETLOW();
-            // PB03_TOG();               
+        {                   
 			printf("Double click\n");
+#if 0
             IIC_Send_p = &u8Senddata[0];	
             IIC_Send_length = 16;
             IIC_Comm_cnt = 1;       
+#else
+            // ICP_Read(0x01);
+            // IIC_Comm_cnt = 1; 
+#endif
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       

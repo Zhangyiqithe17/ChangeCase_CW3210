@@ -9,14 +9,15 @@ uint8_t u8Senddata2[16] = {0x72,0x12,0x22,0x32,0x42,0x52,0x62,0x72,0x82,0x92,0xa
 uint8_t u8Recdata[16]= {0x00};
 uint32_t u8SendLen=16;
 uint32_t u8RecvLen=16;
-uint8_t u8TransferMode = 0;
+uint8_t u8TransferMode = 0;//IIC读写模式 0:发送数据 1:接收数据
 uint8_t u8State;
 
 uint8_t IIC_Comm_cnt = 0;//IIC指令数
 
 
-uint8_t *IIC_Send_p = NULL;
-uint8_t IIC_Send_length;
+uint8_t *IIC_Send_p = NULL;//数组指针
+uint8_t IIC_Rec_ret = 0;
+uint8_t IIC_Send_length;//指令长度(除了设备信号之外)
 void I2C_Configuration(void)
 {
 	
@@ -108,8 +109,8 @@ void I2C1_IRQHandlerCallback(uint8_t *pBuffPtr,uint32_t XferCount)
         {
             case 0x08:   //发送完START信号
             case 0x10:   // 已发送重复起始信号
-                pbuf_addr = u8Recdata;
-                XferCnt = u8RecvLen;
+                pbuf_addr = pBuffPtr;//
+                XferCnt = XferCount;
                 CW_I2C1->CR_f.STA = 0;
                 CW_I2C1->DR = I2C_SLAVEADDRESS | 0x01;    // 从机地址，按8位格式,最后一位为读写控制
                 break;
@@ -119,11 +120,12 @@ void I2C1_IRQHandlerCallback(uint8_t *pBuffPtr,uint32_t XferCount)
             case 0x50:   //接收完一字节数据，在接收最后1字节数据之前设置AA=0;
                 *pbuf_addr = CW_I2C1->DR;
                 pbuf_addr++;
-                XferCnt--;
-                if (XferCnt == 1)
+                // XferCnt--;
+                if (XferCnt == 2)
                 {
                     CW_I2C1->CR_f.AA = 0;
                 }
+                XferCnt--;
                 break;
             case 0x58:   //接收到一个数据字节，且NACK已回应
                 *pbuf_addr = CW_I2C1->DR;
@@ -165,8 +167,8 @@ void IIC_Master_Send(void)
     // 等待中断传输完成 
     while (u8TransferMode != 3 && Send_Time < 10000){
         Send_Time++;
-        if(Send_Time%100 == 0)
-            printf("S%x-%d ",u8State,u8TransferMode);
+        // if(Send_Time%100 == 0)
+        //     printf("S%x-%d ",u8State,u8TransferMode);
     } 
     IIC_Comm_cnt--;
     if(u8TransferMode == 3)

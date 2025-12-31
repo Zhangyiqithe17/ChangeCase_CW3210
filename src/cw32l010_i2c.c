@@ -557,17 +557,41 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 timeout = I2C_TIMEOUT;
                 break;
             case 0x20:   //发送完SLA+W后从机返回NACK
+#if 0//无回复不往下发
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
-                return I2C_MT_ADDR_NACK;               
+                return I2C_MT_ADDR_NACK;       
+#else//无回复也往下发
+                if(u8i>=u32Len)
+                {
+                    I2C_GenerateSTOP(I2Cx);//此顺序不能调整
+                    I2C_ClearIrq(I2Cx);
+                    return I2C_NO_ERROR;
+                }
+                I2C_SendData(I2Cx,pu8Data[u8i++]);
+                timeout = I2C_TIMEOUT;
+                break;
+#endif     
             case 0x38:   //主机在发送 SLA+W 阶段或者发送数据阶段丢失仲载  或者  主机在发送 SLA+R 阶段或者回应 NACK 阶段丢失仲裁
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_ARBITRATION_LOST;
             case 0x30:
+#if 0//无回复不往下发
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_DATA_NACK;
+#else//无回复也往下发
+                if(u8i>=u32Len)
+                {
+                    I2C_GenerateSTOP(I2Cx);//此顺序不能调整
+                    I2C_ClearIrq(I2Cx);
+                    return I2C_NO_ERROR;
+                }
+                I2C_SendData(I2Cx,pu8Data[u8i++]);
+                timeout = I2C_TIMEOUT;
+                break;
+#endif
             default:
                 break;
         }        

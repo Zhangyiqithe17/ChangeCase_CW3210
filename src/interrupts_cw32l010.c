@@ -292,7 +292,7 @@ void I2C1_IRQHandler(void)
 {
     /* USER CODE BEGIN */
     // I2C1_IRQHandlerCallback(&u8Senddata2[0],16);//
-    I2C1_IRQHandlerCallback(IIC_Send_p,IIC_Send_length);
+    // I2C1_IRQHandlerCallback(IIC_Send_p,IIC_Send_length);
     /* USER CODE END */
 }
 

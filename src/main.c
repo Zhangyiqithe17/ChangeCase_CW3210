@@ -184,7 +184,7 @@ int32_t main(void)
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
             Task_Key_Process();
-            IIC_Master_Send();
+            // IIC_Master_Send();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
@@ -336,10 +336,9 @@ void NVIC_Configuration(void)
     //////
 
     //IIC中断使能
-    // __disable_irq();
-    // NVIC_SetPriority(DEBUG_UART_IRQ, 0);
+#if 0
     NVIC_EnableIRQ(I2C1_IRQn);
-
+#endif
     __enable_irq();
 }
 
