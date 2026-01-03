@@ -59,11 +59,11 @@
 extern volatile uint8_t gFlagIrq;
 extern uint16_t gCntEoc;
 
-extern uint8_t u8Senddata[];
-extern uint8_t u8Senddata2[];
+// extern uint8_t u8Senddata[];
+// extern uint8_t u8Senddata2[];
 
-extern uint8_t *IIC_Send_p;
-extern uint8_t IIC_Send_length;
+// extern uint8_t *IIC_Send_p;
+// extern uint8_t IIC_Send_length;
 /******************************************************************************/
 /*           Cortex-M0P Processor Interruption and Exception Handlers          */
 /******************************************************************************/

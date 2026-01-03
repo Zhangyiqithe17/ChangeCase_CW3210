@@ -8,6 +8,7 @@
 #include "cw32l010_gpio.h"
 #include "user_I2C.h"
 #include "user_sy8805.h"
+#include "main.h"
 #if 1
 
 //È«¾Öºê

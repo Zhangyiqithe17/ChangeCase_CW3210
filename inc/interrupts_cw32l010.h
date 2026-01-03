@@ -24,6 +24,7 @@ extern "C" {
 
 #include "cw32l010_gtim.h"
 #include "user_I2C.h"
+#include "main.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
