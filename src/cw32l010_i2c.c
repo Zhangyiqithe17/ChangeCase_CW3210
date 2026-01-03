@@ -40,7 +40,7 @@
 /* Private_Functions ---------------------------------------------------------*/
 
 /* Public_Functions ----------------------------------------------------------*/
-
+extern uint8_t IIC_Readdata;
 
 /**
  * @brief  I2C：设置波特率计数器配置寄存器函数
@@ -443,7 +443,7 @@ I2C_ErrorDef I2C_MasterRecDataFromSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, u
     uint8_t u8i=0,u8State;
     uint32_t timeout = I2C_TIMEOUT;
     
-    I2C_ClearIrq(I2Cx);
+    // I2C_ClearIrq(I2Cx);//屏蔽此句，避免重复发两次寄存器地址
     I2C_GenerateSTART(I2Cx, ENABLE);
 
     while(timeout--)
@@ -507,6 +507,7 @@ I2C_ErrorDef I2C_MasterRecDataFromSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, u
     return I2C_BUS_ERROR;
 }
 
+
 /**
  ******************************************************************************
  * @brief  主机发送函数，适用MCU之间进行主从通信
@@ -523,6 +524,7 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
     uint8_t u8State;
     uint32_t timeout = I2C_TIMEOUT;
     
+    uint8_t recv_Ret = 0;
     I2C_ClearIrq(I2Cx);
     I2C_GenerateSTART(I2Cx, ENABLE);
     
@@ -544,17 +546,31 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 I2C_GenerateSTART(I2Cx, DISABLE);
                 I2C_Send7bitAddress(I2Cx, u8SlaveAddr,I2C_Direction_Transmitter);  //
                 timeout = I2C_TIMEOUT;
+                // printf("now1:%d %x ",u32Len,u8State);
                 break;
             case 0x18:   //发送完SLA+W信号,并收到ACK
             case 0x28:   //发送完1字节数据,并收到ACK
-                if(u8i>=u32Len)
-                {
-                    I2C_GenerateSTOP(I2Cx);//此顺序不能调整
+                
+                if(u32Len == 1){
+                    recv_Ret = I2C_MasterRecDataFromSlave(I2Cx,u8SlaveAddr,&IIC_Readdata,1);
+                    // printf("recv:%d %d %x ",recv_Ret,u32Len,u8State);
+                    I2C_GenerateSTOP(I2Cx);
                     I2C_ClearIrq(I2Cx);
                     return I2C_NO_ERROR;
                 }
-                I2C_SendData(I2Cx,pu8Data[u8i++]);
-                timeout = I2C_TIMEOUT;
+                else
+                {
+                    if(u8i>=u32Len)
+                    {
+                        I2C_GenerateSTOP(I2Cx);//此顺序不能调整
+                        I2C_ClearIrq(I2Cx);
+                        return I2C_NO_ERROR;
+                    }
+                    I2C_SendData(I2Cx,pu8Data[u8i++]);
+                    // printf("now2:%d %x ",u32Len,u8State);
+                    timeout = I2C_TIMEOUT;
+                }
+                
                 break;
             case 0x20:   //发送完SLA+W后从机返回NACK
 #if 0//无回复不往下发
@@ -562,34 +578,46 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_ADDR_NACK;       
 #else//无回复也往下发
-                if(u8i>=u32Len)
-                {
-                    I2C_GenerateSTOP(I2Cx);//此顺序不能调整
-                    I2C_ClearIrq(I2Cx);
-                    return I2C_NO_ERROR;
-                }
-                I2C_SendData(I2Cx,pu8Data[u8i++]);
-                timeout = I2C_TIMEOUT;
+                    if(u8i>=u32Len)
+                    {
+                        I2C_GenerateSTOP(I2Cx);//此顺序不能调整
+                        I2C_ClearIrq(I2Cx);
+                        return I2C_NO_ERROR;
+                    }
+                    I2C_SendData(I2Cx,pu8Data[u8i++]);
+                    // printf("now3:%d %x ",u32Len,u8State);
+                    timeout = I2C_TIMEOUT;          
                 break;
 #endif     
             case 0x38:   //主机在发送 SLA+W 阶段或者发送数据阶段丢失仲载  或者  主机在发送 SLA+R 阶段或者回应 NACK 阶段丢失仲裁
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_ARBITRATION_LOST;
-            case 0x30:
+            case 0x30://已发送数据，返回NACK
 #if 0//无回复不往下发
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_DATA_NACK;
 #else//无回复也往下发
-                if(u8i>=u32Len)
-                {
-                    I2C_GenerateSTOP(I2Cx);//此顺序不能调整
-                    I2C_ClearIrq(I2Cx);
+                if(u32Len == 1){
+                    recv_Ret = I2C_MasterRecDataFromSlave(I2Cx,u8SlaveAddr,&IIC_Readdata,1);
+                    // printf("recv:%d %d %x ",recv_Ret,u32Len,u8State);
                     return I2C_NO_ERROR;
                 }
-                I2C_SendData(I2Cx,pu8Data[u8i++]);
-                timeout = I2C_TIMEOUT;
+#if 1
+                else
+                {
+                    if(u8i==u32Len)
+                    {
+                        I2C_GenerateSTOP(I2Cx);//此顺序不能调整
+                        I2C_ClearIrq(I2Cx);
+                        return I2C_NO_ERROR;
+                    }
+                    I2C_SendData(I2Cx,pu8Data[u8i++]);
+                    // printf("now:%d %x ",u32Len,u8State);
+                    timeout = I2C_TIMEOUT;
+                }
+#endif 
                 break;
 #endif
             default:

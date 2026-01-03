@@ -5,7 +5,7 @@
 #include "interrupts_cw32l010.h"
 #include "key.h"
 
-#define I2C_SLAVEADDRESS        0x86
+#define I2C_SLAVEADDRESS        0x0C
 
 #define  I2C1_SCL_GPIO_PORT       CW_GPIOA
 #define  I2C1_SCL_GPIO_PIN        GPIO_PIN_6    //如果改动口线则GPIO初始化代码需要做同步修改

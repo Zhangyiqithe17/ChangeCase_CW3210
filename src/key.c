@@ -110,7 +110,7 @@ void Task_Key_Process(void)
             IIC_Send_length = 16;
             IIC_Comm_cnt = 1;       
 #else
-            // ICP_Read(0x01);
+            ICP_Read(0x13);
             // IIC_Comm_cnt = 1; 
 #endif
         }
