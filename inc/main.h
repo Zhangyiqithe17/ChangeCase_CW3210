@@ -62,62 +62,6 @@ extern "C" {
 /* Private defines -----------------------------------------------------------*/
 /* USER CODE BEGIN Private defines */
 /* USER CODE END Private defines */
-#if 1
-extern uint8_t sy8805_fault_sta0;
-extern uint8_t sy8805_fault_sta1;
-extern uint8_t sy8805_fault_sta2;
-extern uint8_t sy8805_chip_sta;
-extern uint8_t sy8805_vox_sta;
-extern uint8_t sy8805_vdpm_vdd_chgen;
-extern uint8_t sy8805_vfloat;
-extern uint8_t sy8805_icc;
-extern uint8_t sy8805_itc_iterm;
-extern uint8_t sy8805_vpmid;
-extern uint8_t sy8805_i2c_wdt;
-extern uint8_t sy8805_bst_comm_en;
-extern uint8_t sy8805_xsen;
-extern uint8_t sy8805_rst_wakeup;
-extern uint8_t sy8805_vox_conf;
-extern uint8_t sy8805_led;
-extern uint8_t sy8805_irq_en0;
-extern uint8_t sy8805_irq_en1;
-extern uint8_t sy8805_i2c_cmd;
-extern uint8_t sy8805_wdt_rst;
-extern uint8_t sy8805_i2c_devid;
-extern uint8_t sy8805_user_ram;
-#endif
-
-extern uint8_t sy8805_st_bVbusUVL;// VBUS输入欠压信号<4.5V
-extern uint8_t sy8805_st_bVbusOVP;// VBUS输入过压信号>6V
-extern uint8_t sy8805_st_bBoostUV;// boostUV 异常(vbat欠压)
-
-extern uint8_t sy8805_st_bVOL_OCP;// VOL 过流保护
-extern uint8_t sy8805_st_bVOR_OCP;// VOR 过流保护
-// extern uint8_t sy8805_st_bPMID_OCP_SHP;// PMID 过流保护、短路保护
-// extern uint8_t sy8805_st_bCHIP_OTP;// 过热异常指示
-// extern uint8_t sy8805_st_bVDPM;// VDPM 状态指示
-extern uint8_t sy8805_st_bChipStat;// 系统状态指示
-// extern uint8_t sy8805_st_bINIT_OK;// 芯片初始化完成状态
-// extern uint8_t sy8805_st_bKeyPress;// KEY 管脚状态
-extern uint8_t sy8805_st_bHallOpen;// HALL 管脚状态
-extern uint8_t sy8805_st_bChgerror;// usb输入时，过压或欠压标志
-extern uint8_t sy8805_st_bBoosterr;// bat欠压无法升压5V标志
-
-extern uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
-extern uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
-extern uint8_t sy8805_st_bVOL_LoadIn;// VOL 负载插入状态
-extern uint8_t sy8805_st_bVOR_LoadIn;// VOR 负载插入状态
-extern uint8_t sy8805_st_bVOL_Ioff;// VOL 轻载状态
-extern uint8_t sy8805_st_bVOR_Ioff;// VOR 轻载状态
-
-/// @brief IIC有关
-extern uint8_t IIC_Comm_cnt;
-extern uint8_t *IIC_Send_p;
-extern uint8_t IIC_Send_length;
-extern uint8_t u8TransferMode;
-extern uint8_t u8State;
-extern uint8_t u8Senddata[];
-extern uint8_t u8Senddata2[];
 
 
 
@@ -572,6 +516,79 @@ extern uint8_t u8Senddata2[];
 //********************************************
 #define RegAddr_SY8805_UserRAM            0x5C
 
+#define EP_L				0
+#define EP_R				1
+
+
+#if 1
+extern uint8_t sy8805_fault_sta0;
+extern uint8_t sy8805_fault_sta1;
+extern uint8_t sy8805_fault_sta2;
+extern uint8_t sy8805_chip_sta;
+extern uint8_t sy8805_vox_sta;
+extern uint8_t sy8805_vdpm_vdd_chgen;
+extern uint8_t sy8805_vfloat;
+extern uint8_t sy8805_icc;
+extern uint8_t sy8805_itc_iterm;
+extern uint8_t sy8805_vpmid;
+extern uint8_t sy8805_i2c_wdt;
+extern uint8_t sy8805_bst_comm_en;
+extern uint8_t sy8805_xsen;
+extern uint8_t sy8805_rst_wakeup;
+extern uint8_t sy8805_vox_conf;
+extern uint8_t sy8805_led;
+extern uint8_t sy8805_irq_en0;
+extern uint8_t sy8805_irq_en1;
+extern uint8_t sy8805_i2c_cmd;
+extern uint8_t sy8805_wdt_rst;
+extern uint8_t sy8805_i2c_devid;
+extern uint8_t sy8805_user_ram;
+#endif
+
+extern uint8_t sy8805_st_bVbusUVL;// VBUS输入欠压信号<4.5V
+extern uint8_t sy8805_st_bVbusOVP;// VBUS输入过压信号>6V
+extern uint8_t sy8805_st_bBoostUV;// boostUV 异常(vbat欠压)
+
+extern uint8_t sy8805_st_bVOL_OCP;// VOL 过流保护
+extern uint8_t sy8805_st_bVOR_OCP;// VOR 过流保护
+// extern uint8_t sy8805_st_bPMID_OCP_SHP;// PMID 过流保护、短路保护
+// extern uint8_t sy8805_st_bCHIP_OTP;// 过热异常指示
+// extern uint8_t sy8805_st_bVDPM;// VDPM 状态指示
+extern uint8_t sy8805_st_bChipStat;// 系统状态指示
+// extern uint8_t sy8805_st_bINIT_OK;// 芯片初始化完成状态
+// extern uint8_t sy8805_st_bKeyPress;// KEY 管脚状态
+extern uint8_t sy8805_st_bHallOpen;// HALL 管脚状态
+extern uint8_t sy8805_st_bChgerror;// usb输入时，过压或欠压标志
+extern uint8_t sy8805_st_bBoosterr;// bat欠压无法升压5V标志
+
+extern uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
+extern uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
+extern uint8_t sy8805_st_bVOL_LoadIn;// VOL 负载插入状态
+extern uint8_t sy8805_st_bVOR_LoadIn;// VOR 负载插入状态
+extern uint8_t sy8805_st_bVOL_Ioff;// VOL 轻载状态
+extern uint8_t sy8805_st_bVOR_Ioff;// VOR 轻载状态
+
+
+/// @brief user_sy8805_app.c 
+extern uint8_t Earphone_L_Stopf;
+extern uint8_t Earphone_R_Stopf;
+extern uint8_t Earphone_OCPf;
+extern uint8_t Earphone_stop_cnt[];
+extern uint8_t Earphone_putout_count[];
+extern uint16_t sy8801_boost_timer[];
+extern uint8_t USBstatus;
+
+/// @brief IIC有关
+extern uint8_t IIC_Comm_cnt;
+extern uint8_t *IIC_Send_p;
+extern uint8_t IIC_Send_length;
+extern uint8_t u8TransferMode;
+extern uint8_t u8State;
+extern uint8_t u8Senddata[];
+extern uint8_t u8Senddata2[];
+
+extern uint8_t chargetype;
+extern uint8_t chargeset;
 
 
 #ifdef __cplusplus

@@ -1,10 +1,6 @@
 
 #include "user_sy8805.h"
 
-
-
-
-
 uint8_t IIC_Writedata[2]= {0x00};
 uint8_t IIC_Readdata;
 
@@ -56,21 +52,11 @@ uint8_t sy8805_st_bVOR_LoadIn;// VOR 负载插入状态
 uint8_t sy8805_st_bVOL_Ioff;// VOL 轻载状态
 uint8_t sy8805_st_bVOR_Ioff;// VOR 轻载状态
 
-static uint8_t icp_bspshort_cnt;	// pogopin短路计时器
-//static uint8_t icp_bspshort_time;	// pogopin短路测试时间
-static uint8_t icp_chgerr_cnt;	// 充电盒充电错误（欠压或过压）
-
-static uint8_t icp_Bbspshort_cnt;	// 背夹pogopin短路计时器
-
-//static uint8_t vbus_in_cnt;
-static uint8_t vbus_out_cnt;
-
-static uint8_t icp_boosterr_cnt;	// vbat欠压无法升压5V的标志计数器
-
 
 
 extern I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, uint8_t* pu8Data, uint32_t u32Len);
 extern I2C_ErrorDef I2C_MasterRecDataFromSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, uint8_t* pu8Data, uint32_t u32Len);
+
 uint8_t ICP_Read(uint8_t reg)
 {
     uint8_t send_ret = 0;
@@ -363,61 +349,21 @@ uint8_t SY8805_COMM_MODE_Set( COMM_SET_TypeDef  COMM_SET_SY8805)
 *****************************************************************/
 void SY8805_VOX_POW_En( Stat_TYPE StaVOL, Stat_TYPE StaVOR)
 {
-#if 0
-	uint8_t  rxdata ;
-	
-	StaVOL = StaVOL & 1 ;
-	StaVOR = StaVOR & 1 ;
-	
-	IIC_RX(RegAddr_SY8805_BST_COMM_EN ,&rxdata) ;
-	rxdata = (rxdata & (~SY8805_EN_VOL)) | (StaVOL<<SY8805_EN_VOLSt) ;
-	rxdata = (rxdata & (~SY8805_EN_VOR)) | (StaVOR<<SY8805_EN_VORSt) ;
-	//rxdata = rxdata | SY8805_EN_BT ;
-	sy8805_bst_comm_en = rxdata;
-	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,rxdata) ;
-#else
 	sy8805_bst_comm_en &= 0xf9;
 	sy8805_bst_comm_en |= ((StaVOL<<SY8805_EN_VOLSt)|(StaVOR<<SY8805_EN_VORSt));
 	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
-#endif
 }
 void SY8805_VOXL_POW_En( Stat_TYPE StaVOL)
 {
-#if 0
-	uint8_t  rxdata ;
-	
-	StaVOL = StaVOL & 1 ;
-	
-	IIC_RX(RegAddr_SY8805_BST_COMM_EN ,&rxdata) ;
-	rxdata = (rxdata & (~SY8805_EN_VOL)) | (StaVOL<<SY8805_EN_VOLSt) ;
-	//rxdata = rxdata | SY8805_EN_BT ;
-	sy8805_bst_comm_en = rxdata;
-	
-	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,rxdata) ;
-#else
 	sy8805_bst_comm_en &= 0xfd;
 	sy8805_bst_comm_en |= (StaVOL<<SY8805_EN_VOLSt);
 	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
-#endif
 }
 void SY8805_VOXR_POW_En( Stat_TYPE StaVOR)
 {
-#if 0
-	uint8_t  rxdata ;
-	
-	StaVOR = StaVOR & 1 ;
-	
-	IIC_RX(RegAddr_SY8805_BST_COMM_EN ,&rxdata) ;
-	rxdata = (rxdata & (~SY8805_EN_VOR)) | (StaVOR<<SY8805_EN_VORSt) ;
-	//rxdata = rxdata | SY8805_EN_BT ;
-	sy8805_bst_comm_en = rxdata;
-	
-	return IIC_TX(RegAddr_SY8805_BST_COMM_EN ,rxdata) ;
-#else
 	sy8805_bst_comm_en &= 0xfb;
 	sy8805_bst_comm_en |= (StaVOR<<SY8805_EN_VORSt);
 	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
-#endif
 }
 
 /****************************************************************
@@ -429,23 +375,9 @@ void SY8805_VOXR_POW_En( Stat_TYPE StaVOR)
 *****************************************************************/
 void SY8805_VOX_COMM_En( Stat_TYPE StaCOML ,Stat_TYPE StaCOMR)
 {
-#if 0
-	uint8_t  rxdata ;
-	
-	StaCOML = StaCOML & 1 ;
-	StaCOMR = StaCOMR & 1 ;
-	
-	IIC_RX(RegAddr_SY8805_BST_COMM_EN ,&rxdata) ;
-	rxdata = (rxdata & (~SY8805_EnCOMVOL)) | (StaCOML<<SY8805_EnCOMVOLSt) ;
-	rxdata = (rxdata & (~SY8805_EnCOMVOR)) | (StaCOMR<<SY8805_EnCOMVORSt) ;
-	//rxdata = rxdata | SY8805_EN_BT ;
-	
-	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,rxdata) ;
-#else
 	sy8805_bst_comm_en &= 0xe7;
 	sy8805_bst_comm_en |= ((StaCOML<<SY8805_EnCOMVOLSt)|(StaCOMR<<SY8805_EnCOMVORSt));
 	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
-#endif
 }
 void SY8805_VOXL_COMM_En( Stat_TYPE StaCOML)
 {
@@ -468,18 +400,9 @@ void SY8805_VOXR_COMM_En( Stat_TYPE StaCOMR)
 *****************************************************************/
 void SY8805_BOOST_En( Stat_TYPE boosten)
 {
-#if 0
-	uint8_t  rxdata ;
-	
-	IIC_RX(RegAddr_SY8805_EN_BT ,&rxdata) ;
-	rxdata = (rxdata & (~SY8805_EN_BT)) | ((boosten & SY8805_EN_BTMAX)<<SY8805_EN_BTSt) ;
-	
-	IIC_TX(RegAddr_SY8805_EN_BT ,rxdata) ;
-#else
 	sy8805_bst_comm_en &= 0xfe;
 	sy8805_bst_comm_en |= boosten;
 	ICP_Write(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
-#endif
 }
 /****************************************************************
  ** Function     : set SY8805 xSen 
@@ -708,11 +631,6 @@ uint8_t SY8805_Get_Hall_State(void)
 *****************************************************************/
 void SY8805_InitFun(void)
 {
-	//SY8805_IRQ_EN0_TYPE xdata SetIRQ0 ;
-	//SY8805_IRQ_EN1_TYPE xdata SetIRQ1 ;
-	//COMM_SET_TypeDef xdata COMM_SET_SY8805 ;
-	//VDPM_Conf_TypeDef xdata VDPM_Mode_SY8805 ;
-	
 	uint8_t rxdata ;
 	rxdata = ICP_Read(RegAddr_SY8805_I2C_DevID) ;
 	if(rxdata != 0x06)
@@ -720,34 +638,9 @@ void SY8805_InitFun(void)
 		//printf("err devid=%x\n", (int)rxdata);
 		return;
 	}
-	//rxdata = ICP_Read(RegAddr_SY8805_INIT_OK) ;
-	//if(rxdata & SY8805_INIT_OK)
-	//{
-	//	printf("init ok\n");
-	//	return;
-	//}
 	
 	// config IRQ even
-#if 0
-	SetIRQ0.VINOK_IRQ       = SetBit ;
-	SetIRQ0.ReChg_IRQ       = ClrBit ;  // ReChg_IRQ must be 0 for all application
-	SetIRQ0.VDPM_IRQ        = SetBit ;
-	SetIRQ0.VOX_OS_IRQ      = SetBit ;
-	//bit3 nouse
-	SetIRQ0.VOxLoadStat_IRQ = SetBit ;
-	SetIRQ0.BoostUV_IRQ     = SetBit ;
-	SetIRQ0.ChipStat_IRQ    = SetBit ;
 
-	//bit7 nouse
-	//bit6 nouse
-	SetIRQ1.PMID_OCP_OS_IRQ = SetBit ;
-	SetIRQ1.CHIP_OTP_IRQ    = SetBit ;
-	SetIRQ1.HALL_IRQ        = SetBit ;
-	SetIRQ1.KEY_IRQ         = ClrBit ;
-	SetIRQ1.WDTimeOut_IRQ   = ClrBit ;
-	SetIRQ1.I2CWDT_IRQ      = ClrBit ;
-	SY8805_IRQx_Config(SetIRQ0 ,SetIRQ1) ;
-#else
 	// if(devid == SY8805_DEV0)
 	{
 		ICP_Write(RegAddr_SY8805_IRQ_EN0, 0xf7);//0xb7
@@ -758,7 +651,6 @@ void SY8805_InitFun(void)
 	// 	ICP_Write(RegAddr_SY8805_IRQ_EN0, 0xf7);//0xb7
 	// 	ICP_Write(RegAddr_SY8805_IRQ_EN1, 0x30);
 	// }
-#endif
 	// enable WDT
 	//SY8805_WDT_En(DISABLE) ; //default wdt close
 
@@ -793,22 +685,9 @@ void SY8805_InitFun(void)
 		//SY8805_VINPlug_RstVDD(SetBit) ;
 		ICP_Write(RegAddr_SY8805_RstWakeup, 0x09);
 	}
-#if 0
-	// enable COMM mode
-	COMM_SET_SY8805.LS_Vol_Set   = LeverShift_1P8V ;  // Gate_Ctrl = 1.8V
-	COMM_SET_SY8805.COMX_Rup_Set = COMX_Rup_2K ;  // COMX_Rup = 2K
-	COMM_SET_SY8805.VOX_Vup_Set  = VOX_Vup_VDD ;  // VOX_Vup = VDD
-	//COMM_SET_SY8805.VOX_Vup_Set  = VOX_Vup_1P8V ;  // VOX_Vup = 1.8V
-	COMM_SET_SY8805.VOX_Rup_Set  = VOX_Rup_10K ;  // VOX_Rup = 10K
-	SY8805_COMM_MODE_Set(COMM_SET_SY8805) ;
-	rxdata = ICP_Read(RegAddr_SY8805_BST_COMM_EN) ;
-	printf("reg_0x27=%x\n", (int)rxdata);
-	rxdata = ICP_Read(RegAddr_SY8805_VOX_Conf) ;
-	printf("reg_0x37=%x\n", (int)rxdata);
-#else
+
 	ICP_Write(RegAddr_SY8805_VOX_Conf, 0x74);
 	sy8805_bst_comm_en = 0;
-#endif
 }
 
 
