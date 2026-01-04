@@ -74,12 +74,20 @@ typedef enum en_chx_sel
     OnlyCh2    	= 2, ///芯片1通道R
 	Ch1AndCh2  	= 3, ///芯片1通道L and R  
 	
-	OnlyCh3		= 4, ///芯片2通道L
-	OnlyCh4		= 5, ///芯片2通道R
-	Ch3AndCh4  	= 6, ///芯片2通道L and R 
+	// OnlyCh3		= 4, ///芯片2通道L
+	// OnlyCh4		= 5, ///芯片2通道R
+	// Ch3AndCh4  	= 6, ///芯片2通道L and R 
 }en_chx_sel_t; 
 
 
-void ICP_UART_Command(u8 cmd_type);
+//=================================================
+//=================================================
+void ICP_Backup_Status(uint8_t chn, uint8_t backup, uint8_t bcmden);
+void ICP_UART_Receiver(uint8_t rbuf);
+void ICP_UART_Command(uint8_t cmd_type);
+void ICP_UART_ReCommand_Rst(void);
+void ICP_UART_ReCommand(void);
+void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt);
+
 
 #endif

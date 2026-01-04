@@ -522,6 +522,9 @@ extern "C" {
 #define DELAY_TO_SLEEP 20//休眠时间
 #define DELAY_TO_SLEEP2 40
 
+#define RX_MAX_LEN  20
+#define CMDLEN_MAX 8
+
 #define EAR_CHARGING_10MIN              600     // 耳机充电10分钟后，后面不再执行强制充电功能
 #define EAR_CHARGING_TIMESUM            7200    // 耳机充电总时间设置2小时
 #define EAR_LOOPSTOP_TIMESUM            600     // 耳机停止充电后再循环充电10分钟
@@ -670,6 +673,15 @@ extern uint8_t Hall_Status;
 extern uint8_t Hall_Closecnt;
 extern uint8_t Hall_Opencnt;
 //////////////////////////////////////
+
+
+/// @brief user_icp_uart.c //////////////////////////////////////
+extern uint8_t UART0_tx_buff[];
+extern uint8_t sy5501_cmdchx;
+extern uint8_t sy5501_cmdbit;
+extern uint8_t sy5501_cmdlen;
+//////////////////////////////////////
+
 extern uint8_t chargetype;
 extern uint8_t chargeset;
 

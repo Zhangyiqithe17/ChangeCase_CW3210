@@ -1,13 +1,832 @@
 #include "user_icp_uart.h"
 
+
+uint8_t UART0_tx_buff[10];
+uint8_t sy5501_cmdchx;
+uint8_t sy5501_cmdbit;
+uint8_t sy5501_cmdlen=CMDLEN_MAX;
+#if 1
+void ICP_UART_Command(u8 cmd_type)
+{
+    
+}
+#else
+//================================================
+//
+//
+//
+//================================================
+// CRC16/CCITT-FLASE  
+static uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size)
+{
+    uint16_t crc = 0xFFFF;
+	if(size > RX_MAX_LEN)
+		return crc;
+    if (NULL != buffer && size > 0){
+        while (size--) {
+            crc = (crc >> 8) | (crc << 8);
+            crc ^= *buffer++;
+            crc ^= ((unsigned char) crc) >> 4;
+            crc ^= crc << 12;
+            crc ^= (crc & 0xFF) << 5;
+        }
+    }
+    return crc;
+} 
+
+//-------------------------------------------------
+// 给SY5501发送私有指令
+// 从每个字节的最高位开始发，总共发61位，每位1ms，总时长61ms
+//-------------------------------------------------
+uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
+{
+	uint8_t j=0;
+//	uint8_t cmdbit;
+
+	UART0_tx_buff[j++]=0x05;//00000101 S码
+	UART0_tx_buff[j++]=0x00;//00000000 SYNC码
+	UART0_tx_buff[j++]=0x00;//00000000 SYNC码
+	UART0_tx_buff[j++]=0x88;//10001000 特征码
+	UART0_tx_buff[j++]=0xe8;//11101000 特征码
+	if(sy5501_cmd==0x21)//BAT 到 VSYS 路径切断 200ms 后再打开
+	{
+		UART0_tx_buff[j++]=0x88;//10001000 指令
+		UART0_tx_buff[j++]=0x8e;//10001110 指令
+	}
+	else if(sy5501_cmd==0x22)//切断 BAT 到 VSYS 路径，然后 SY5501 自身也进入 ship mode。
+	{
+		UART0_tx_buff[j++]=0x88;
+		UART0_tx_buff[j++]=0xe8;
+	}
+	else if(sy5501_cmd==0x23)//退出 ship mode
+	{
+		UART0_tx_buff[j++]=0x88;
+		UART0_tx_buff[j++]=0xee;
+	}
+	else if(sy5501_cmd==0x24)//断开 VIN 到 VCC 路径，打开通讯通道，进入 TRX mode
+	{
+		UART0_tx_buff[j++]=0x8e;
+		UART0_tx_buff[j++]=0x88;
+//#ifdef ENABLE_PRINT_PAIR_COMMAND
+//    	printf("enterTRX\n");  
+//#endif		
+	}
+	else if(sy5501_cmd==0x25)//使能 VIN 到 VCC 路径，关闭通讯通道，退出 TRX mode
+	{
+		UART0_tx_buff[j++]=0x8e;
+		UART0_tx_buff[j++]=0x8e;
+//#ifdef ENABLE_PRINT_PAIR_COMMAND
+//		printf("exitTRX\n");  
+//#endif
+	}
+	UART0_tx_buff[j++]=0xff;//11111111 STOP
+	
+	// 发送61位数据
+	sy5501_cmdchx = chx_sel;
+	sy5501_cmdbit = 0x80;
+	sy5501_cmdlen = 0;
+	while(sy5501_cmdlen<CMDLEN_MAX);	// 中断内发数据
+	return 1;
+}
+
+// 送命令前，备份状态
+//static uint8_t temp_pwr_con1;
+//static uint8_t temp_chn1_con1;
+//static uint8_t temp_chn2_con1;
+static uint8_t temp_data[2];
+void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
+{
+#if 1
+    if(backup)
+    {     
+		temp_data = sy8805_bst_comm_en;
+        if(bcmden)
+        {     
+        	//使能通讯模式
+        	if(chx_sel == OnlyCh1)
+        	{
+        		//SY8805_VOXL_COMM_En(SetBit);
+        		sy8805_bst_comm_en |= SY8805_EnCOMVOL;
+				ICP_Write(RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
+				SY8805_COML_TX_OUT_MODE;
+				SY8805_COML_OUT_L;
+				Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
+        	}
+			else //if(chx_sel == OnlyCh2)
+			{
+				//SY8805_VOXR_COMM_En(SetBit);
+				sy8805_bst_comm_en |= SY8805_EnCOMVOR;
+				ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+				SY8805_COMR_TX_OUT_MODE;
+				SY8805_COMR_OUT_L;
+				Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
+			}
+			delay_1ms(1);
+        }    
+		else 
+		{
+			SY8805_COML_TX_OUT_MODE;
+			SY8805_COML_OUT_L;
+			SY8805_COMR_TX_OUT_MODE;
+			SY8805_COMR_OUT_L;
+			SY8805_COMR1_TX_OUT_MODE;
+			SY8805_COMR1_OUT_L;
+			// 升压模式
+			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOL|SY8805_EN_VOR);
+			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOR);
+			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+	        delay1ms(20);
+		}
+    }
+    else
+    {
+        Earphone_stop_cnt[EP_L] = 0;
+        Earphone_stop_cnt[EP_R] = 0;
+		sy8805_bst_comm_en = temp_data;
+#if 0
+		if(UART0_rx_cmd == ONEWIRE_CMD_RECORDING)
+		{
+			if(icp_record_flag)
+			{
+				// 耳机和背夹开始传文件，不升压充电，避免耳机和背夹退出TRX模式
+				Earphone_Stop_Charge(0, 1);
+				Earphone_Stop_Charge(1, 1);
+				Earphone_Stop_Charge(2, 1);
+			}
+			else
+			{
+				Earphone_In_Deal(0, 1);
+				Earphone_In_Deal(1, 1);
+				Earphone_In_Deal(2, 1);
+			}
+		}
+		else
+#endif
+		{
+			ICP_Write(RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
+			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+		}
+    	SleepTimer = DELAY_TO_SLEEP;
+    }
+#endif
+}
+
+//================================================
+//
+//
+//
+//================================================
+#define COMMAND_LEN     5
+#define COMMAND_TIMEOUT 10
+uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
+{   
+#if 1
+    uint8_t i,j=0; 
+    u16 crc = 0;
+    uint8_t ret=0;
+	
+#if 0//def ENABLE_PRINT_CMD_COMMAND
+    if(chx_sel == OnlyCh1)
+        debug_print("L",0);
+    else
+        debug_print("R",0);
+    debug_print("->Cmd: %x\n", cmd);
+#endif 	
+
+    ICP_Backup_Status(chx_sel, 1, 1);
+    
+    UART0_rx_cmd = cmd;
+    UART0_tx_flag = 1;
+    //-------------------------------------------------
+    if(chx_sel == OnlyCh1)
+        UART0_rx_buff[j++]=0x34;    // 左耳帧头
+    else
+        UART0_rx_buff[j++]=0x35;    // 右耳帧头
+    UART0_rx_buff[j++]=cmd;
+	//UART0_rx_buff[j++]=cmd;
+	//UART0_rx_buff[j++]=cmd;
+    if(cmd==ONEWIRE_CMD_ENTER_TWS_L_PAIR)
+    {
+        UART0_rx_buff[j++]=0x06;
+        for(i=0;i<6;i++)
+        {
+            if(chx_sel==OnlyCh1)
+            {
+                UART0_rx_buff[j++] = Earphone_R_Addr[i];
+            }
+            else
+            {
+                UART0_rx_buff[j++] = Earphone_L_Addr[i];
+            }
+        }
+    }
+    else if(cmd==ONEWIRE_CMD_CLOSE || cmd==ONEWIRE_CMD_OPEN 
+			|| cmd==ONEWIRE_CMD_CASE_INFO || cmd==ONEWIRE_CMD_POWEROFF)
+    {	
+        UART0_rx_buff[j++]=0x05;
+        UART0_rx_buff[j++]=BatteryEarPrecent;   // 充电盒电量：0%，10%，20%。。。
+#ifdef CASE_CHANGE_EARPHONE_SHUTDOWN_CURRENT
+		if(cmd==ONEWIRE_CMD_POWEROFF)
+		{
+			if(Earphone_Wait0V_Shutdown || Batterypoweroff)
+				UART0_rx_buff[j++]=0;	// 耳机等待掉0V再关机
+			else
+				UART0_rx_buff[j++]=1;	// 耳机马上关机
+		}
+		else
+		{
+			UART0_rx_buff[j++]=USBstatus.status;
+		}
+#else
+		UART0_rx_buff[j++]=USBstatus.status;    // 
+#endif
+        UART0_rx_buff[j++]=HEAD_VERSION_CHAR;
+        UART0_rx_buff[j++]=MAJOR_VERSION_CHAR;
+        UART0_rx_buff[j++]=MINOR_VERSION_CHAR;
+    }
+	else if(cmd==ONEWIRE_CMD_RECORDING)
+	{
+		UART0_rx_buff[j++]=0x01;
+		UART0_rx_buff[j++]=icp_record_flag;
+	}
+    else
+        UART0_rx_buff[j++]=0x00;
+    crc = cmd_checksum(UART0_rx_buff,j);
+    UART0_rx_buff[j++]=crc;
+    UART0_rx_buff[j++]=crc>>8;
+    //-------------------------------------------------
+    // 透传发送数据   
+#if 0//def ENABLE_PRINT_CMD_COMMAND
+    if(chx_sel == OnlyCh1)
+        printf("L");
+    else
+        printf("R");
+    printf("->");
+	#if 1
+    for(i=0;i<j;i++)
+        printf("%x,",(int)UART0_rx_buff[i]);  
+	#else
+	printf("%x",(int)UART0_rx_buff[1]); 
+	#endif
+    printf("\n");
+#endif 
+    for(i=0;i<j;i++)
+    {
+	    UART0_Write_Byte(UART0_rx_buff[i]);
+    }
+	//delay(200);		//等待发送完成
+	UART0_tx_flag = 0;
+    //-------------------------------------------------
+    // 透传接收数据
+    //memset(UART0_rx_buff,0,RX_MAX_LEN);
+    //for(i=0;i<RX_MAX_LEN;i++)
+	//	UART0_rx_buff[i]=0;
+    UART0_rx_timout = 5;    // set rec timout
+    UART0_rx_succ = 0;
+	if(chx_sel == OnlyCh1)
+	{
+		SY8805_COML_RX_IN_MODE;
+	}
+	else //if(chx_sel == OnlyCh2)
+	{
+		SY8805_COMR_RX_IN_MODE;
+	}
+	
+    while(1)
+    {   
+    	if(flag_20ms)
+		{
+			flag_20ms = 0;
+			Key_Scan();
+        }
+		if(flag_100ms)
+        {
+            flag_100ms = 0; 
+            Task_Display_Led(); 
+		}
+#if 1
+        if(UART0_rx_timout == 0)
+        {
+#if 0//def ENABLE_PRINT_CMD_COMMAND    
+            //debug_print("<-T:", 0);
+            //for(i=0;i<(UART0_rx_buff[2]+5);i++)
+            //    debug_print("%x,",UART0_rx_buff[i]);  
+            //debug_print("\n", 0);
+            printf("<-Tout\n", 0);
+#endif          
+            break;
+        }
+#endif
+        if(UART0_rx_succ)
+        {
+            //UART0_rx_succ = 0; 
+			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
+            if(crc == UART0_rx_crc)
+            {
+#if 0//def ENABLE_PRINT_CMD_COMMAND    
+				printf("<-Ack:");
+				for(i=0;i<(UART0_rx_buff[2]+5);i++)
+					  printf("%x,",(int)UART0_rx_buff[i]);  
+				printf("\n");
+//				debug_print("<-Ack:\n");
+#endif    
+                if(UART0_rx_buff[1] == ONEWIRE_CMD_GET_TWS_L_ADDR && chx_sel==OnlyCh1)
+                {                            
+                    for(i=0,j=3;i<6;i++,j++)
+                        Earphone_L_Addr[i] = UART0_rx_buff[j];
+                    Earphone_L_Addr_OK = 1;
+                }	    
+                else if(UART0_rx_buff[1] == ONEWIRE_CMD_GET_TWS_R_ADDR && chx_sel==OnlyCh2)
+                {                              
+                    for(i=0,j=3;i<6;i++,j++)
+                        Earphone_R_Addr[i] = UART0_rx_buff[j];                
+                    Earphone_R_Addr_OK = 1;
+                }
+				else if(UART0_rx_buff[1] == ONEWIRE_CMD_ENTER_TWS_L_PAIR)
+				{
+				    Earphone_LRTWS_time=0;
+					if(UART0_rx_buff[9] == 0x01)
+					//if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
+					{
+						Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
+                    }
+				}  
+				#if 0
+				else if(UART0_rx_buff[1] == ONEWIRE_CMD_POWEROFF)
+				{
+					Earphone_ntc_alarm = UART0_rx_buff[3]?1:0;
+					if(Earphone_ntc_alarm)
+					{
+						Earphone_ntc_alarm_boost = 1;
+						Earphone_ntc_alarm_timeout = CASE_NTC_PROTECT_TIMOUT;
+					}
+					//printf("entc:%d\n", (int)Earphone_ntc_alarm);
+				}
+				#endif
+#ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
+				else if(UART0_rx_buff[1] == ONEWIRE_CMD_GET_NTC_FLAG)
+				{
+					Earphone_ntc_alarm = UART0_rx_buff[3]?1:0;
+					if(Earphone_ntc_alarm)
+					{
+						//Earphone_ntc_alarm_boost = 1;
+						Earphone_ntc_alarm_timeout = CASE_NTC_PROTECT_TIMOUT;
+					}
+					//printf("entc:%d\n", (int)Earphone_ntc_alarm);
+				}
+#endif
+                ret=1;              
+            }
+            else
+            {
+#if 0//def ENABLE_PRINT_CMD_COMMAND  
+                //printf("<-Cer:");
+                //for(i=0;i<(UART0_rx_buff[2]+5);i++)
+                //    printf("%x,",(int)UART0_rx_buff[i]);  
+                //printf("\n");              
+                printf("<-Cer\n", 0);
+#endif
+                UART0_rx_succ = 0;           
+            }           
+            break;
+        }     
+    }
+    ICP_Backup_Status(chx_sel, 0, 1);
+    return ret;
+#else
+	return 0;
+#endif
+}
+//================================================
+//
+//
+//
+//================================================
+void ICP_UART_Command_Pro(uint8_t cmd_type)
+{
+    uint8_t LCmdOK=1,RCmdOK=1;
+    //-------------------------------------------------
+    //-------------------------------------------------  
+    if(cmd_type==CMD_SEND_L_OPEN)
+    {       
+        ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_OPEN);       
+    }  
+    else if(cmd_type==CMD_SEND_R_OPEN)
+    {             
+        ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_OPEN);       
+    }  
+    else if(cmd_type==CMD_SEND_LR_OPEN)
+    {      
+        LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_OPEN);            
+        RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_OPEN);       
+    }  
+    else if(cmd_type==CMD_SEND_L_CLOSE)
+    {       
+        ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_CLOSE);       
+    }  
+    else if(cmd_type==CMD_SEND_R_CLOSE)
+    {        
+        ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_CLOSE);         
+    }  
+    else if(cmd_type==CMD_SEND_LR_CLOSE)
+    {  
+        LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_CLOSE);     
+        RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_CLOSE);     
+    }  
+    else if(cmd_type==CMD_GET_LR_ADDR)
+    {
+        //-------------------------------------------------     
+        LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_GET_TWS_L_ADDR);
+        RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_GET_TWS_R_ADDR);      
+        //-------------------------------------------------
+    }
+    else if(cmd_type==CMD_SEND_LR_ADDR)
+    {    
+        ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_ENTER_TWS_L_PAIR); 
+        ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_ENTER_TWS_R_PAIR);   
+    }
+#ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
+	else if(cmd_type==CMD_SEND_L_GET_NTC_FLAG)
+	{		
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_GET_NTC_FLAG);        	
+	}
+	else if(cmd_type==CMD_SEND_R_GET_NTC_FLAG)
+	{		
+        ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_GET_NTC_FLAG);	
+	}
+	//else if(cmd_type==19)
+	//{		
+	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_GET_NTC_FLAG); 
+    //  RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_GET_NTC_FLAG);	
+	//}
+#endif
+	else if(cmd_type==CMD_SEND_L_PWROFF)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_POWEROFF);	    
+	}
+	else if(cmd_type==CMD_SEND_R_PWROFF)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_POWEROFF);
+	}
+	//else if(cmd_type==CMD_SEND_LR_PWROFF)
+    //{   
+	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_POWEROFF);  
+    //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_POWEROFF);  
+	//}
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD
+    else if(cmd_type==CMD_SEND_L_CASEINFO)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_CASE_INFO);	    
+	}
+	else if(cmd_type==CMD_SEND_R_CASEINFO)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_CASE_INFO);
+	}
+	else if(cmd_type==CMD_SEND_LR_CASEINFO)
+    {   
+		LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_CASE_INFO);  
+        RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_CASE_INFO);  
+	} 
+#endif
+#if 0
+	else if(cmd_type==CMD_SEND_L_SINGLEWIREUPDATE)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_SINGLEWIREUPDATE);	    
+	}
+	else if(cmd_type==CMD_SEND_R_SINGLEWIREUPDATE)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SINGLEWIREUPDATE);
+	}
+	else if(cmd_type==CMD_SEND_LR_SINGLEWIREUPDATE)
+    {   
+		LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_SINGLEWIREUPDATE);  
+        RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SINGLEWIREUPDATE);  
+	} 
+#endif
+	else if(cmd_type==CMD_SEND_L_SET_BT_PAIRING)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_SET_BT_PAIRING);	    
+	}
+	else if(cmd_type==CMD_SEND_R_SET_BT_PAIRING)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SET_BT_PAIRING);
+	}
+	//else if(cmd_type==CMD_SEND_LR_SET_BT_PAIRING)
+    //{   
+	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_SET_BT_PAIRING);  
+    //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SET_BT_PAIRING);  
+	//} 
+	else if(cmd_type==CMD_SEND_L_FAC_RESET)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_RESET);	    
+	}
+	else if(cmd_type==CMD_SEND_R_FAC_RESET)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_FAC_RESET);
+	}
+	//else if(cmd_type==CMD_SEND_LR_FAC_RESET)
+    //{   
+	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_RESET);  
+    //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_FAC_RESET);  
+	//} 
+	else if(cmd_type==CMD_SEND_L_RECORDING)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);	    
+	}
+	else if(cmd_type==CMD_SEND_R_RECORDING)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_RECORDING);
+	}
+	//else if(cmd_type==CMD_SEND_LR_RECORDING)
+    //{   
+	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);  
+    //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_RECORDING);  
+	//} 
+//pair_end:	
+    //Earphone_L_Addr_OK = 0;
+    //Earphone_R_Addr_OK = 0;
+    //------------------------------------------------- 
+    //--------------------------
+    // 发左右耳命令时，判断哪一个耳机指令发送失败，就对哪一个耳机重发指令
+    if(LCmdOK==0 && RCmdOK)   
+    {
+        UART0_rx_succ=0;
+        // 左耳失败，更改：只发左耳指令
+        cmd_type = (cmd_type/2);
+    }
+    else if(LCmdOK && RCmdOK==0)
+    {
+        UART0_rx_succ=0;
+        // 右耳失败，更改：只发右耳指令
+        cmd_type = (cmd_type/2)+1;
+    }
+    if(UART0_rx_succ==0)
+    {
+        icp_cmdtype=cmd_type;
+    }
+	//--------------------------  
+    //负载检测状态需要延时50ms之后再去读取
+    //--------------------------
+    delay1ms(60);
+}
+
 //================================================
 //
 //正常流程中发命令
 //
 //================================================
-void ICP_UART_Command(u8 cmd_type)
+void ICP_UART_Command(uint8_t cmd_type)
 {
-    
+    if(sy8805_st_bVOL_OCP || sy8805_st_bVOR_OCP)
+    {
+        // pogopin短路，不再发送命令            
+        return;
+    }
+    ICP_UART_Command_Pro(cmd_type);
+    if(UART0_rx_succ==0)
+    {      
+        if(cmd_type==CMD_GET_LR_ADDR||cmd_type==CMD_SEND_LR_ADDR || cmd_type==CMD_SEND_L_RECORDING)
+        {
+            // 送组队命令失败，不再重发
+            ICP_UART_ReCommand_Rst();
+        }
+        else
+        {
+            // 命令发送失败，在主程序内每隔1秒重复一次，总共7次
+            //icp_cmdtype=cmd_type;
+            icp_cmdcnt=7;       // 重发7次
+            icp_cmdtimer=2;    	// 重发间隔时间1秒
+            Timer_500ms_count=0;
+        }
+    }   
+	else
+	{
+		Earphone_cmd_Fail = 0;
+        if(cmd_type==CMD_SEND_L_PWROFF){
+            Earphone_Stop_Charge(EP_L,1);
+        }else if(cmd_type==CMD_SEND_R_PWROFF){
+            Earphone_Stop_Charge(EP_R,1);
+        }
+	}
 }
 
 
+
+//================================================
+//
+//重发命令复位
+//
+//================================================
+void ICP_UART_ReCommand_Rst(void)
+{
+    icp_cmdtype=0xff;        
+    icp_cmdcnt=0;
+    icp_cmdtimer=0;
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD
+    ////Earphone_Lcaseinfo_wait = 0;
+    ////Earphone_Rcaseinfo_wait = 0;
+#endif
+}
+
+
+//================================================
+//
+// 正常流程发命令失败，该函数执行重复命令
+//
+//================================================
+void ICP_UART_ReCommand(void)
+{   
+	if(Earphone_cmd_Fail)
+    {
+        // 定时给耳机送关盖命令，检测耳机是否开始正常工作           
+        Earphone_cmd_Fail_time++;
+        if(Earphone_cmd_Fail_time>=CASE_CMDFAIL_TIMESUM)   // 设置间隔1分钟
+        {
+            Earphone_cmd_Fail_time = 0;
+			ICP_UART_ReCommand_Rst();  
+            ICP_UART_Command(Earphone_cmd_Fail);
+        }   
+		return;
+    }
+    if(icp_cmdcnt && icp_cmdtimer && icp_cmdtype!=0xff)
+    {
+        icp_cmdtimer--;
+        if(sy8805_st_bVOL_OCP || sy8805_st_bVOR_OCP)
+        {
+            // pogopin短路，不再发送命令
+            ICP_UART_ReCommand_Rst();              
+            return;
+        }
+        //---------------------------
+        // 等待重复送命令过程中，其中有耳机出盒，需要更改发送的命令或不发命令
+#if 1
+        if(icp_cmdtype==CMD_SEND_LR_OPEN
+            || icp_cmdtype==CMD_SEND_LR_CLOSE
+            //|| icp_cmdtype==CMD_SEND_LR_PWROFF
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD
+            || icp_cmdtype==CMD_SEND_LR_CASEINFO
+#endif
+            )
+        {           
+            if(Earphone_putin_f[EP_L]==0 && Earphone_putin_f[EP_R])
+            {
+                // 左耳出盒，更改：只发右耳指令
+                icp_cmdtype = (icp_cmdtype/2)+1;
+            }
+            else if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]==0)
+            {
+                // 右耳出盒，更改：只发左耳指令
+                icp_cmdtype = icp_cmdtype/2;
+            }   
+            else if(Earphone_putin_f[EP_L]==0 && Earphone_putin_f[EP_R]==0)
+            {
+                // 双耳出盒，更改：不发指令
+                ICP_UART_ReCommand_Rst();              
+                return;
+            }
+        }
+        else 
+#endif
+        if(icp_cmdtype==CMD_SEND_L_OPEN
+                || icp_cmdtype==CMD_SEND_L_CLOSE
+                || icp_cmdtype==CMD_SEND_L_PWROFF
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD
+                || icp_cmdtype==CMD_SEND_L_CASEINFO
+#endif
+                )
+        {
+            if(Earphone_putin_f[EP_L]==0)
+            {
+                // 左耳出盒，更改：不发指令
+                ICP_UART_ReCommand_Rst();               
+                return;
+            }
+        }
+        else if(icp_cmdtype==CMD_SEND_R_OPEN
+                || icp_cmdtype==CMD_SEND_R_CLOSE
+                || icp_cmdtype==CMD_SEND_R_PWROFF
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD
+                || icp_cmdtype==CMD_SEND_R_CASEINFO
+#endif
+                )
+        {
+            if(Earphone_putin_f[EP_R]==0)
+            {
+                // 右耳出盒，更改：不发指令               
+                ICP_UART_ReCommand_Rst();                
+                return;
+            }
+        }    	
+        //---------------------------
+        if(icp_cmdtimer==0)
+        {                 
+            ICP_UART_Command_Pro(icp_cmdtype);
+            icp_cmdcnt--;  
+            if(UART0_rx_succ)
+            {
+                // 发送成功     
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD                
+                // 检测是否发送充电盒信息命令     
+                ////if(Earphone_Lcaseinfo_wait)
+                ////    Earphone_caseinfo_delay[EP_L] = DELAY_CASEINFO_COMMAND2;
+                ////if(Earphone_Rcaseinfo_wait)
+                ////    Earphone_caseinfo_delay[EP_R] = DELAY_CASEINFO_COMMAND2;
+#endif
+#ifdef ENABLE_BES_COMMAND_TO_EARPHONE
+				if((icp_cmdtype==CMD_SEND_L_CLOSE || icp_cmdtype==CMD_SEND_R_CLOSE || icp_cmdtype==CMD_SEND_LR_CLOSE)
+					&& Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R] && Earphone_reset_delay[EP_R])
+#else
+                	if((icp_cmdtype==CMD_SEND_L_CLOSE || icp_cmdtype==CMD_SEND_R_CLOSE || icp_cmdtype==CMD_SEND_LR_CLOSE)
+                    && Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R])
+#endif
+                {
+                	// 发复位命令之前发组队
+                	// 复位之后送关盖命令成功后，也不发组队命令
+                    // 如果双耳在盒，重发信息命令成功后，接着送组队命令
+                    // 关盖命令失败重发，成功后需要补齐发硬件复位命令的等待时间
+#ifdef ENABLE_BES_COMMAND_TO_EARPHONE
+                    Earphone_reset_delay[EP_L] += (7-icp_cmdcnt)*20;
+					Earphone_reset_delay[EP_R] += (7-icp_cmdcnt)*20;
+					Earphone_reset_delay[EP_B] += (7-icp_cmdcnt)*20;
+#endif
+                    Earphone_charge_delay[EP_L]=DELAY_PAIR_COMMAND2;
+                    Earphone_charge_delay[EP_R]=DELAY_PAIR_COMMAND2;
+                }
+				else if(icp_cmdtype==CMD_SEND_L_PWROFF)
+				{
+					Earphone_Lpwroff_flag = 1;
+				#if 0//def CASE_POGOPIN_OUT0V_ENABLE
+					Pogopin_output_TrCom0V(0);
+				#endif
+				}
+				else if(icp_cmdtype==CMD_SEND_R_PWROFF)
+				{
+					Earphone_Rpwroff_flag = 1;
+				#if 0//def CASE_POGOPIN_OUT0V_ENABLE
+					Pogopin_output_TrCom0V(1);
+				#endif
+				}
+				else if(icp_cmdtype==CMD_SEND_B_PWROFF)
+				{
+					Earphone_Bpwroff_flag = 1;
+				#if 0//def CASE_POGOPIN_OUT0V_ENABLE
+					Pogopin_output_TrCom0V(1);
+				#endif
+				}
+				//else if(icp_cmdtype==CMD_SEND_LR_PWROFF)
+				//{
+				//	Earphone_Lpwroff_flag = 1;
+				//	Earphone_Rpwroff_flag = 1;
+				//}
+                ICP_UART_ReCommand_Rst();  
+                Earphone_cmd_Fail = 0;              
+            }
+            else if(icp_cmdcnt==0)
+            {               
+                // 发送全失败，则不再发送  
+                // 记录发送失败的关盖命令，等待后面定时发送，检测耳机是否可以正常工作
+                if((icp_cmdtype==CMD_SEND_L_CLOSE || icp_cmdtype==CMD_SEND_R_CLOSE || icp_cmdtype==CMD_SEND_LR_CLOSE))
+                {
+                	Earphone_cmd_Fail = icp_cmdtype;
+                }
+                Earphone_cmd_Fail_time=0;      
+                ICP_UART_ReCommand_Rst();             
+            }
+            else
+            {
+                icp_cmdtimer = 2;
+            }
+        }
+    }
+}
+
+//================================================
+//
+// 循环发命令loopcnt次
+//
+//================================================
+void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt)
+{  
+    while(loopcnt--)
+    {
+        ICP_UART_Command(cmd_type);
+		ICP_UART_ReCommand_Rst();
+        if(UART0_rx_succ)
+        {
+        	//printf("lp:%d\n", (int)cmd_type);
+            break;
+        }
+    }
+}
+
+
+//================================================
+//
+//
+//
+//================================================
+
+
+
+#endif
