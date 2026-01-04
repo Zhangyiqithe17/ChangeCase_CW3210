@@ -519,7 +519,38 @@ extern "C" {
 #define EP_L				0
 #define EP_R				1
 
+#define DELAY_TO_SLEEP 20//休眠时间
+#define DELAY_TO_SLEEP2 40
 
+#define EAR_CHARGING_10MIN              600     // 耳机充电10分钟后，后面不再执行强制充电功能
+#define EAR_CHARGING_TIMESUM            7200    // 耳机充电总时间设置2小时
+#define EAR_LOOPSTOP_TIMESUM            600     // 耳机停止充电后再循环充电10分钟
+
+//全局宏 LED //////////////////////////////////////
+typedef enum _DISPLAY_STATUS
+{
+	STATUS_IDLE,			//off LED
+	STATUS_SHORT_KEY,		//on 3s red/green LED
+	STATUS_OPEN_CASE,   	//on 3s red/green LED
+	STATUS_CLOSE_CASE,		//on 10s red/green LED
+	STATUS_PAIRING,			//breath 10s white LED
+	STATUS_FACTORY_RESET,	//breath 3s red LED
+	STATUS_USB_PLUGIN,		//USB plugin, on orange LED
+	STATUS_EARPHONE_INOUT,	//earphone in or out cradle on red/green LED
+	STATUS_EARPHONE_PROTECT,//current protect, always flash red LED
+	STATUS_HEADPHONE_CHARGEING,
+	STATUS_NTC_PROTECT,             // 充电盒的NTC温度保护显示
+	STATUS_EARPHONE_NTC_PROTECT,   // 耳机在盒内充电时，发生NTC温度保护显示
+	STATUS_EARPHONE_PAIR_OK,    // 耳机在盒内配对成功灯效
+	STATUS_ENTER_WATER_ALARM,	//
+	STATUS_ENTER_WATER_ALARM2,	//
+	STATUS_USB_NTC_PROTECT,     // USB充电时，USB座子端过温保护
+	STATUS_BATTERY_ERROR,		// 电池错误显示
+//	STATUS_CHIPID_ERROR,		//chip id 错误显示
+  	STATUS_MAX              
+} DISPLAY_STATUS;
+
+/// @brief user_sy8805.c //////////////////////////////////////
 #if 1
 extern uint8_t sy8805_fault_sta0;
 extern uint8_t sy8805_fault_sta1;
@@ -545,31 +576,31 @@ extern uint8_t sy8805_i2c_devid;
 extern uint8_t sy8805_user_ram;
 #endif
 
-extern uint8_t sy8805_st_bVbusUVL;// VBUS����Ƿѹ�ź�<4.5V
-extern uint8_t sy8805_st_bVbusOVP;// VBUS�����ѹ�ź�>6V
-extern uint8_t sy8805_st_bBoostUV;// boostUV �쳣(vbatǷѹ)
+extern uint8_t sy8805_st_bVbusUVL;// VBUS输入欠压信号<4.5V
+extern uint8_t sy8805_st_bVbusOVP;// VBUS输入过压信号>6V
+extern uint8_t sy8805_st_bBoostUV;// boostUV 异常(vbat欠压)
 
-extern uint8_t sy8805_st_bVOL_OCP;// VOL ��������
-extern uint8_t sy8805_st_bVOR_OCP;// VOR ��������
-// extern uint8_t sy8805_st_bPMID_OCP_SHP;// PMID ������������·����
-// extern uint8_t sy8805_st_bCHIP_OTP;// �����쳣ָʾ
-// extern uint8_t sy8805_st_bVDPM;// VDPM ״ָ̬ʾ
-extern uint8_t sy8805_st_bChipStat;// ϵͳ״ָ̬ʾ
-// extern uint8_t sy8805_st_bINIT_OK;// оƬ��ʼ�����״̬
-// extern uint8_t sy8805_st_bKeyPress;// KEY �ܽ�״̬
-extern uint8_t sy8805_st_bHallOpen;// HALL �ܽ�״̬
-extern uint8_t sy8805_st_bChgerror;// usb����ʱ����ѹ��Ƿѹ��־
-extern uint8_t sy8805_st_bBoosterr;// batǷѹ�޷���ѹ5V��־
+extern uint8_t sy8805_st_bVOL_OCP;// VOL 过流保护
+extern uint8_t sy8805_st_bVOR_OCP;// VOR 过流保护
+// extern uint8_t sy8805_st_bPMID_OCP_SHP;// PMID 过流保护、短路保护
+// extern uint8_t sy8805_st_bCHIP_OTP;// 过热异常指示
+// extern uint8_t sy8805_st_bVDPM;// VDPM 状态指示
+extern uint8_t sy8805_st_bChipStat;// 系统状态指示
+// extern uint8_t sy8805_st_bINIT_OK;// 芯片初始化完成状态
+// extern uint8_t sy8805_st_bKeyPress;// KEY 管脚状态
+extern uint8_t sy8805_st_bHallOpen;// HALL 管脚状态
+extern uint8_t sy8805_st_bChgerror;// usb输入时，过压或欠压标志
+extern uint8_t sy8805_st_bBoosterr;// bat欠压无法升压5V标志
 
-extern uint8_t sy8805_st_bVOL_Loadon;// VOL ���ش���״̬
-extern uint8_t sy8805_st_bVOR_Loadon;// VOR ���ش���״̬
-extern uint8_t sy8805_st_bVOL_LoadIn;// VOL ���ز���״̬
-extern uint8_t sy8805_st_bVOR_LoadIn;// VOR ���ز���״̬
-extern uint8_t sy8805_st_bVOL_Ioff;// VOL ����״̬
-extern uint8_t sy8805_st_bVOR_Ioff;// VOR ����״̬
+extern uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
+extern uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
+extern uint8_t sy8805_st_bVOL_LoadIn;// VOL 负载插入状态
+extern uint8_t sy8805_st_bVOR_LoadIn;// VOR 负载插入状态
+extern uint8_t sy8805_st_bVOL_Ioff;// VOL 轻载状态
+extern uint8_t sy8805_st_bVOR_Ioff;// VOR 轻载状态
 
 
-/// @brief user_sy8805_app.c 
+/// @brief user_sy8805_app.c //////////////////////////////////////
 extern uint8_t Earphone_L_Stopf;
 extern uint8_t Earphone_R_Stopf;
 extern uint8_t Earphone_OCPf;
@@ -578,7 +609,7 @@ extern uint8_t Earphone_putout_count[];
 extern uint16_t sy8801_boost_timer[];
 extern uint8_t USBstatus;
 
-/// @brief IIC�й�
+/// @brief IIC有关//////////////////////////////////////
 extern uint8_t IIC_Comm_cnt;
 extern uint8_t *IIC_Send_p;
 extern uint8_t IIC_Send_length;
@@ -587,6 +618,58 @@ extern uint8_t u8State;
 extern uint8_t u8Senddata[];
 extern uint8_t u8Senddata2[];
 
+/// @brief user_detection.c//////////////////////////////////////
+extern uint8_t Earphone_putin_f[];
+extern uint8_t Earphone_putin_count[];
+extern uint16_t Earphone_Current[];
+extern uint8_t Earphone_charge_delay[];
+
+#if 0//def CONFIG_ENABLE_CASEINFO_CMD
+// extern uint8_t Earphone_Lcaseinfo_delay;
+// extern uint8_t Earphone_Rcaseinfo_delay;
+extern uint8_t Earphone_caseinfo_delay[];
+////extern uint8_t Earphone_Lcaseinfo_wait;
+////extern uint8_t Earphone_Rcaseinfo_wait;
+#endif
+#ifdef ENABLE_BES_COMMAND_TO_EARPHONE
+extern uint8_t Earphone_reset_delay[];
+#endif
+extern uint8_t Earphone_hall_delay[];
+extern uint8_t Earphone_Lpwroff_flag;
+extern uint8_t Earphone_Rpwroff_flag;
+extern uint16_t xEarphone_pwroff_delay[];  
+
+extern uint8_t Earphone_L_recharge;  
+extern uint8_t Earphone_R_recharge;
+
+extern uint8_t Ntc_Protectf;
+
+extern uint8_t DisplayStatus;
+extern uint8_t DisplayTimer;
+
+extern uint8_t Batteryfullcnt; 
+extern uint8_t Batterypoweroffcnt;
+extern uint8_t Batterylow;
+extern uint8_t BatterylowDelay;
+
+extern uint8_t Earphone_Ntc_Protectf;
+
+extern uint8_t SleepTimer;
+
+extern uint8_t Earphone_cmd_Fail;
+extern uint16_t Earphone_cmd_Fail_time;
+extern uint8_t Earphone_LRTWS_time;
+extern uint8_t icp_cmdtype;
+extern uint8_t Earphone_L_Addr_OK;
+extern uint8_t Earphone_R_Addr_OK;
+extern uint8_t UART0_rx_succ;
+
+extern uint16_t Earphone_rechg_timer[];
+
+extern uint8_t Hall_Status;
+extern uint8_t Hall_Closecnt;
+extern uint8_t Hall_Opencnt;
+//////////////////////////////////////
 extern uint8_t chargetype;
 extern uint8_t chargeset;
 

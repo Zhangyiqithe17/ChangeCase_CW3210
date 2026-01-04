@@ -1,0 +1,85 @@
+#ifndef USER_ICP_UART_H__
+#define USER_ICP_UART_H__
+
+#include "cw32l010_i2c.h"
+#include "interrupts_cw32l010.h"
+#include "key.h"
+#include "user_I2C.h"
+#include "main.h"
+#include "user_sy8805.h"
+#include "cw32l010_systick.h"
+
+#define ONEWIRE_CMD_FREEMAN		        0x91
+#define ONEWIRE_CMD_SHIP_MODE	        0x7e
+#define ONEWIRE_CMD_DUT_MODE	        0x6e
+#define ONEWIRE_CMD_SET_BT_PAIRING      0x95
+#define ONEWIRE_CMD_FAC_RESET	        0xf8
+#define ONEWIRE_CMD_SINGLEWIREUPDATE	0x49
+
+#define ONEWIRE_CMD_GET_TWS_R_ADDR		0x71
+#define ONEWIRE_CMD_ENTER_TWS_R_PAIR	0xf1
+#define ONEWIRE_CMD_GET_TWS_L_ADDR		0x71
+#define ONEWIRE_CMD_ENTER_TWS_L_PAIR	0xf1
+#define ONEWIRE_CMD_OPEN                0xfc
+#define ONEWIRE_CMD_CLOSE               0xfd
+#define ONEWIRE_CMD_POWEROFF			0x3c
+
+#define ONEWIRE_CMD_CASE_INFO           0xE0    // 送充电盒信息给耳机
+#define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// 查询耳机NTC保护标志
+#define ONEWIRE_CMD_RECORDING			0xe6	// 录音
+
+#define CMD_GET_LR_ADDR          0
+#define CMD_SEND_LR_ADDR         8
+
+#define CMD_SEND_L_OPEN          3
+#define CMD_SEND_R_OPEN          4
+#define CMD_SEND_LR_OPEN         7
+
+#define CMD_SEND_L_CLOSE         5
+#define CMD_SEND_R_CLOSE         6
+#define CMD_SEND_LR_CLOSE        11
+
+#define CMD_SEND_L_GET_NTC_FLAG      9
+#define CMD_SEND_R_GET_NTC_FLAG      10
+#define CMD_SEND_LR_GET_NTC_FLAG     19
+
+#define CMD_SEND_L_PWROFF        12
+#define CMD_SEND_R_PWROFF        13
+#define CMD_SEND_LR_PWROFF       25
+
+#define CMD_SEND_L_CASEINFO        14
+#define CMD_SEND_R_CASEINFO        15
+#define CMD_SEND_LR_CASEINFO       29
+
+#define CMD_SEND_L_SINGLEWIREUPDATE        16
+#define CMD_SEND_R_SINGLEWIREUPDATE        17
+#define CMD_SEND_LR_SINGLEWIREUPDATE       33
+
+#define CMD_SEND_L_SET_BT_PAIRING        20
+#define CMD_SEND_R_SET_BT_PAIRING        21
+#define CMD_SEND_LR_SET_BT_PAIRING       41
+
+#define CMD_SEND_L_FAC_RESET        22
+#define CMD_SEND_R_FAC_RESET        23
+#define CMD_SEND_LR_FAC_RESET       45
+
+#define CMD_SEND_L_RECORDING        26
+#define CMD_SEND_R_RECORDING        27
+#define CMD_SEND_LR_RECORDING       53
+
+
+typedef enum en_chx_sel
+{	
+    OnlyCh1    	= 1, ///芯片1通道L
+    OnlyCh2    	= 2, ///芯片1通道R
+	Ch1AndCh2  	= 3, ///芯片1通道L and R  
+	
+	OnlyCh3		= 4, ///芯片2通道L
+	OnlyCh4		= 5, ///芯片2通道R
+	Ch3AndCh4  	= 6, ///芯片2通道L and R 
+}en_chx_sel_t; 
+
+
+void ICP_UART_Command(u8 cmd_type);
+
+#endif

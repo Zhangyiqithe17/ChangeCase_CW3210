@@ -9,11 +9,7 @@ uint8_t eKey_Last_Value = 0;
 
 uint8_t key_id = 0;
 
-// extern uint8_t IIC_Comm_cnt;
-// extern uint8_t *IIC_Send_p;
-// extern uint8_t IIC_Send_length;
-// extern uint8_t u8Senddata[];
-// extern uint8_t u8Senddata2[];
+
 void Key_Scan(void)
 {
     if (KEY_S1_PRESS() /*|| KEY_S2_PRESS()*/)		 //key pressed
