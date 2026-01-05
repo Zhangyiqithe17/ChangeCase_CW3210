@@ -516,6 +516,28 @@ extern "C" {
 //********************************************
 #define RegAddr_SY8805_UserRAM            0x5C
 
+//UARTx
+#define  DEBUG_UARTx                   CW_UART2
+#define  DEBUG_UART_CLK                SYSCTRL_APB1_PERIPH_UART2
+#define  DEBUG_UART_APBClkENx          SYSCTRL_APBPeriphClk_Enable1
+#define  DEBUG_UART_BaudRate           9600
+#define  DEBUG_UART_UclkFreq           8000000
+
+//UARTx GPIO
+#define  DEBUG_UART_GPIO_CLK           (SYSCTRL_AHB_PERIPH_GPIOB)
+#define  DEBUG_UART_TX_GPIO_PORT       CW_GPIOB
+#define  DEBUG_UART_TX_GPIO_PIN        GPIO_PIN_5
+#define  DEBUG_UART_RX_GPIO_PORT       CW_GPIOB
+#define  DEBUG_UART_RX_GPIO_PIN        GPIO_PIN_6
+
+//GPIO AF
+#define  DEBUG_UART_AFTX               PB05_AFx_UART2TXD()
+#define  DEBUG_UART_AFRX               PB06_AFx_UART2RXD()
+
+//中断
+#define  DEBUG_UART_IRQ                UART2_IRQn
+#define  ATIMER_IRQ                     ATIM_IRQn 
+
 #define EP_L				0
 #define EP_R				1
 

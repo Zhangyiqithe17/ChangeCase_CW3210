@@ -36,27 +36,7 @@
 /******************************************************************************
  * Local pre-processor symbols/macros ('#define')
  ******************************************************************************/
-//UARTx
-#define  DEBUG_UARTx                   CW_UART2
-#define  DEBUG_UART_CLK                SYSCTRL_APB1_PERIPH_UART2
-#define  DEBUG_UART_APBClkENx          SYSCTRL_APBPeriphClk_Enable1
-#define  DEBUG_UART_BaudRate           9600
-#define  DEBUG_UART_UclkFreq           8000000
 
-//UARTx GPIO
-#define  DEBUG_UART_GPIO_CLK           (SYSCTRL_AHB_PERIPH_GPIOB)
-#define  DEBUG_UART_TX_GPIO_PORT       CW_GPIOB
-#define  DEBUG_UART_TX_GPIO_PIN        GPIO_PIN_5
-#define  DEBUG_UART_RX_GPIO_PORT       CW_GPIOB
-#define  DEBUG_UART_RX_GPIO_PIN        GPIO_PIN_6
-
-//GPIO AF
-#define  DEBUG_UART_AFTX               PB05_AFx_UART2TXD()
-#define  DEBUG_UART_AFRX               PB06_AFx_UART2RXD()
-
-//中断
-#define  DEBUG_UART_IRQ                UART2_IRQn
-#define  ATIMER_IRQ                     ATIM_IRQn 
 /******************************************************************************
  * Global variable definitions (declared in header file with 'extern')
  ******************************************************************************/
@@ -122,6 +102,7 @@ unsigned char ATIM_1000ms_f;
 unsigned char ATIM_20ms_f;
 unsigned char ATIM_500ms_f;
 
+
 int32_t main(void)
 {
     float fTsDegree;
@@ -184,7 +165,6 @@ int32_t main(void)
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
             Task_Key_Process();
-            // IIC_Master_Send();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
@@ -195,9 +175,7 @@ int32_t main(void)
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             printf("V0.0.1 ");
-            // ADC_SoftwareStartConvCmd(DISABLE);
             ADC_VDD_Detection();
-            // ADC_SoftwareStartConvCmd(ENABLE);
             printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
             ADC_TEMP_Detection(&valueAdc);
@@ -223,6 +201,7 @@ void SYSCTRL_Configuration(void)
 
     __SYSCTRL_GPIOA_CLK_ENABLE();
     __SYSCTRL_I2C_CLK_ENABLE(); //使能IIC模块时钟
+    __SYSCTRL_UART1_CLK_ENABLE();
 }
 /////////////
 
@@ -238,6 +217,7 @@ void RCC_Configuration(void)
     //外设时钟使能
     SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
     DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
+    
 }                            
 
 /**
@@ -257,6 +237,20 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
+    //UART TX RX 复用
+    DEBUG_UART_AFTX;
+    DEBUG_UART_AFRX;
+
+#if 1
+    ////1、UART1的通信引脚配置---PA06，开漏输出
+    GPIO_WritePin(CW_GPIOA, GPIO_PIN_6,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
+    GPIO_InitStructure.Pins = GPIO_PIN_6;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
+    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+     //UART TX RX 复用
+    PA06_AFx_UART1TXD();
+    
+#endif
 
     //////PB02 LED2引脚初始化
     GPIO_InitStructure.IT = GPIO_IT_NONE;
@@ -283,17 +277,13 @@ void GPIO_Configuration(void)
     // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
 
     ///IIC初始化
-    // PA07_AFx_I2C1SDA();
-	// PA08_AFx_I2C1SCL();
-    PA05_AFx_I2C1SDA();
-	PA06_AFx_I2C1SCL();
-    GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+    // PA05_AFx_I2C1SDA();
+	// PA06_AFx_I2C1SCL();
+    // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
 
-    //UART TX RX 复用
-    DEBUG_UART_AFTX;
-    DEBUG_UART_AFRX;
+    
 }
 
 /**
@@ -314,6 +304,11 @@ void UART_Configuration(void)
     UART_InitStructure.UART_HardwareFlowControl = UART_HardwareFlowControl_None;
     UART_InitStructure.UART_Mode = UART_Mode_Rx | UART_Mode_Tx;
     UART_Init(DEBUG_UARTx, &UART_InitStructure);
+
+    DEBUG_UARTx->CR1_f.SIGNAL = 1;//配置串口UART2为单线半双工模式
+
+    UART_Init(CW_UART1, &UART_InitStructure);
+    CW_UART1->CR1_f.SIGNAL = 1;//配置串口UART1为单线半双工模式
 }
 
 /**

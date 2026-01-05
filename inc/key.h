@@ -9,6 +9,7 @@
 #include "user_I2C.h"
 #include "user_sy8805.h"
 #include "main.h"
+#include "cw32l010_uart.h"
 #if 1
 
 //È«¾Öºê
