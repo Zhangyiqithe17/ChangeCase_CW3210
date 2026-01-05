@@ -8,6 +8,8 @@
 #include "main.h"
 #include "user_sy8805.h"
 #include "cw32l010_systick.h"
+#include "cw32l010.h"
+#include "cw32l010_gpio.h"
 
 #define ONEWIRE_CMD_FREEMAN		        0x91
 #define ONEWIRE_CMD_SHIP_MODE	        0x7e
@@ -82,6 +84,8 @@ typedef enum en_chx_sel
 
 //=================================================
 //=================================================
+
+void Gpio_icp_uart_config(void);
 void ICP_Backup_Status(uint8_t chn, uint8_t backup, uint8_t bcmden);
 void ICP_UART_Receiver(uint8_t rbuf);
 void ICP_UART_Command(uint8_t cmd_type);

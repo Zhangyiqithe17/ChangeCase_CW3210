@@ -34,6 +34,7 @@ extern "C" {
 #include "user_ADC.h"
 #include "cw32l010_gtim.h"
 #include "user_I2C.h"
+#include "user_icp_uart.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */

@@ -241,7 +241,7 @@ void GPIO_Configuration(void)
     DEBUG_UART_AFTX;
     DEBUG_UART_AFRX;
 
-#if 1
+#if 0
     ////1、UART1的通信引脚配置---PA06，开漏输出
     GPIO_WritePin(CW_GPIOA, GPIO_PIN_6,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
     GPIO_InitStructure.Pins = GPIO_PIN_6;
@@ -249,7 +249,8 @@ void GPIO_Configuration(void)
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
      //UART TX RX 复用
     PA06_AFx_UART1TXD();
-    
+#else
+    Gpio_icp_uart_config();
 #endif
 
     //////PB02 LED2引脚初始化
@@ -277,11 +278,11 @@ void GPIO_Configuration(void)
     // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
 
     ///IIC初始化
-    // PA05_AFx_I2C1SDA();
-	// PA06_AFx_I2C1SCL();
-    // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+    PA05_AFx_I2C1SDA();
+	PA06_AFx_I2C1SCL();
+    GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
 
     
 }

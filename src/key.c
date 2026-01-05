@@ -79,7 +79,8 @@ void Key_Scan(void)
 **************************************************************************************/
 void Task_Key_Process(void)
 {
-    uint8_t UART1_send_Data = 0x51;
+    // uint8_t UART1_send_Data = 0x51;
+    uint8_t UART1_send_Data[] = {0x48,0x65,0x6C,0x6C,0x6F,0x51};
 #if 1
     Key_Scan();
     if((KeyValue!=NO_KEY)&&(KeyValue!=MUTIL_KEY_VALUE))
@@ -113,9 +114,14 @@ void Task_Key_Process(void)
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
-            UART_SendData_8bit(CW_UART1,UART1_send_Data);//
-            // UART_SendString(CW_UART1, "Hello ");
-		    while(UART_GetFlagStatus(CW_UART1, UART_FLAG_TXE) == RESET);
+            PA03_AFx_UART2TXD();//
+            SysTickDelay(1000);
+            // UART_SendData_8bit(CW_UART2,UART1_send_Data);//
+            // UART_SendString(CW_UART2, "Hello");
+            UART_SendString(CW_UART2, &UART1_send_Data[0]);
+		    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
+            PA03_AFx_GPIO();
+            SysTickDelay(1000);
 			printf(" Trible click\n");		
         }
         else if(KeyValue==FOURCLICK_KEY)

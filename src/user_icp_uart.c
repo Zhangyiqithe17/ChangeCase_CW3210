@@ -5,6 +5,19 @@ uint8_t UART0_tx_buff[10];
 uint8_t sy5501_cmdchx;
 uint8_t sy5501_cmdbit;
 uint8_t sy5501_cmdlen=CMDLEN_MAX;
+
+void Gpio_icp_uart_config(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    ////1、UART1的通信引脚配置---PA03，开漏输出
+    GPIO_WritePin(CW_GPIOA, GPIO_PIN_3,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
+    GPIO_InitStructure.Pins = GPIO_PIN_3;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
+    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+     //UART TX RX 复用
+    // PA03_AFx_UART2TXD();//PA03_AFx_GPIO()
+}
+
 #if 1
 void ICP_UART_Command(u8 cmd_type)
 {
