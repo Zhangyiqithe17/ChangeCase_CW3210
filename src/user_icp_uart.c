@@ -5,20 +5,40 @@ uint8_t UART0_tx_buff[10];
 uint8_t sy5501_cmdchx;
 uint8_t sy5501_cmdbit;
 uint8_t sy5501_cmdlen=CMDLEN_MAX;
-
+uint8_t UART0_rx_cmd;
+uint8_t UART0_tx_flag;
+uint8_t UART0_rx_buff[RX_MAX_LEN];
+uint8_t Earphone_L_Addr[6];
+uint8_t Earphone_R_Addr[6];
+uint8_t UART0_rx_timout;
+uint8_t UART0_rx_crc;
+uint8_t icp_cmdcnt;
+uint8_t icp_cmdtimer;
+ // ä¼ ç»™è€³æœºçš„ç”µé‡ç™¾åˆ†æ¯”
+uint8_t BatteryEarPrecent;  
 void Gpio_icp_uart_config(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-    ////1¡¢UART1µÄÍ¨ĞÅÒı½ÅÅäÖÃ---PA03£¬¿ªÂ©Êä³ö
-    GPIO_WritePin(CW_GPIOA, GPIO_PIN_3,GPIO_Pin_SET);    // ÉèÖÃTXDµÄÄ¬ÈÏµçÆ½Îª¸ß£¬¿ÕÏĞ
+    ////1ã€UART1çš„é€šä¿¡å¼•è„šé…ç½®---PA03ï¼Œå¼€æ¼è¾“å‡º
+    GPIO_WritePin(CW_GPIOA, GPIO_PIN_3,GPIO_Pin_SET);    // è®¾ç½®TXDçš„é»˜è®¤ç”µå¹³ä¸ºé«˜ï¼Œç©ºé—²
     GPIO_InitStructure.Pins = GPIO_PIN_3;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//¿ªÂ©Êä³ö
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//å¼€æ¼è¾“å‡º
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-     //UART TX RX ¸´ÓÃ
+     //UART TX RX å¤ç”¨
     // PA03_AFx_UART2TXD();//PA03_AFx_GPIO()
 }
 
-#if 1
+void UART_Write_Byte(uint8_t *wdata,uint8_t length)
+{
+    PA03_AFx_UART2TXD();//
+    SysTickDelay(100);
+    UART_SendBuff(CW_UART2, wdata,length);
+    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
+    PA03_AFx_GPIO();
+    SysTickDelay(100);
+}
+
+#if 0
 void ICP_UART_Command(u8 cmd_type)
 {
     
@@ -48,35 +68,36 @@ static uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size)
 } 
 
 //-------------------------------------------------
-// ¸øSY5501·¢ËÍË½ÓĞÖ¸Áî
-// ´ÓÃ¿¸ö×Ö½ÚµÄ×î¸ßÎ»¿ªÊ¼·¢£¬×Ü¹²·¢61Î»£¬Ã¿Î»1ms£¬×ÜÊ±³¤61ms
+// ç»™SY5501å‘é€ç§æœ‰æŒ‡ä»¤
+// ä»æ¯ä¸ªå­—èŠ‚çš„æœ€é«˜ä½å¼€å§‹å‘ï¼Œæ€»å…±å‘61ä½ï¼Œæ¯ä½1msï¼Œæ€»æ—¶é•¿61ms
 //-------------------------------------------------
 uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
 {
 	uint8_t j=0;
+    uint8_t i=0;
 //	uint8_t cmdbit;
 
-	UART0_tx_buff[j++]=0x05;//00000101 SÂë
-	UART0_tx_buff[j++]=0x00;//00000000 SYNCÂë
-	UART0_tx_buff[j++]=0x00;//00000000 SYNCÂë
-	UART0_tx_buff[j++]=0x88;//10001000 ÌØÕ÷Âë
-	UART0_tx_buff[j++]=0xe8;//11101000 ÌØÕ÷Âë
-	if(sy5501_cmd==0x21)//BAT µ½ VSYS Â·¾¶ÇĞ¶Ï 200ms ºóÔÙ´ò¿ª
+	UART0_tx_buff[j++]=0x05;//00000101 Sç 
+	UART0_tx_buff[j++]=0x00;//00000000 SYNCç 
+	UART0_tx_buff[j++]=0x00;//00000000 SYNCç 
+	UART0_tx_buff[j++]=0x88;//10001000 ç‰¹å¾ç 
+	UART0_tx_buff[j++]=0xe8;//11101000 ç‰¹å¾ç 
+	if(sy5501_cmd==0x21)//BAT åˆ° VSYS è·¯å¾„åˆ‡æ–­ 200ms åå†æ‰“å¼€
 	{
-		UART0_tx_buff[j++]=0x88;//10001000 Ö¸Áî
-		UART0_tx_buff[j++]=0x8e;//10001110 Ö¸Áî
+		UART0_tx_buff[j++]=0x88;//10001000 æŒ‡ä»¤
+		UART0_tx_buff[j++]=0x8e;//10001110 æŒ‡ä»¤
 	}
-	else if(sy5501_cmd==0x22)//ÇĞ¶Ï BAT µ½ VSYS Â·¾¶£¬È»ºó SY5501 ×ÔÉíÒ²½øÈë ship mode¡£
+	else if(sy5501_cmd==0x22)//åˆ‡æ–­ BAT åˆ° VSYS è·¯å¾„ï¼Œç„¶å SY5501 è‡ªèº«ä¹Ÿè¿›å…¥ ship modeã€‚
 	{
 		UART0_tx_buff[j++]=0x88;
 		UART0_tx_buff[j++]=0xe8;
 	}
-	else if(sy5501_cmd==0x23)//ÍË³ö ship mode
+	else if(sy5501_cmd==0x23)//é€€å‡º ship mode
 	{
 		UART0_tx_buff[j++]=0x88;
 		UART0_tx_buff[j++]=0xee;
 	}
-	else if(sy5501_cmd==0x24)//¶Ï¿ª VIN µ½ VCC Â·¾¶£¬´ò¿ªÍ¨Ñ¶Í¨µÀ£¬½øÈë TRX mode
+	else if(sy5501_cmd==0x24)//æ–­å¼€ VIN åˆ° VCC è·¯å¾„ï¼Œæ‰“å¼€é€šè®¯é€šé“ï¼Œè¿›å…¥ TRX mode
 	{
 		UART0_tx_buff[j++]=0x8e;
 		UART0_tx_buff[j++]=0x88;
@@ -84,7 +105,7 @@ uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
 //    	printf("enterTRX\n");  
 //#endif		
 	}
-	else if(sy5501_cmd==0x25)//Ê¹ÄÜ VIN µ½ VCC Â·¾¶£¬¹Ø±ÕÍ¨Ñ¶Í¨µÀ£¬ÍË³ö TRX mode
+	else if(sy5501_cmd==0x25)//ä½¿èƒ½ VIN åˆ° VCC è·¯å¾„ï¼Œå…³é—­é€šè®¯é€šé“ï¼Œé€€å‡º TRX mode
 	{
 		UART0_tx_buff[j++]=0x8e;
 		UART0_tx_buff[j++]=0x8e;
@@ -94,19 +115,31 @@ uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
 	}
 	UART0_tx_buff[j++]=0xff;//11111111 STOP
 	
-	// ·¢ËÍ61Î»Êı¾İ
+	// å‘é€61ä½æ•°æ®
 	sy5501_cmdchx = chx_sel;
 	sy5501_cmdbit = 0x80;
 	sy5501_cmdlen = 0;
-	while(sy5501_cmdlen<CMDLEN_MAX);	// ÖĞ¶ÏÄÚ·¢Êı¾İ
+#if 0
+	while(sy5501_cmdlen<CMDLEN_MAX);	// ä¸­æ–­å†…å‘æ•°æ®
+#elif 1
+    UART_Write_Byte(&UART0_tx_buff[0],j);
+#else 
+    PA03_AFx_UART2TXD();//
+    SysTickDelay(1000);
+    // UART_SendString(CW_UART2, &UART0_tx_buff[0]);
+    UART_SendBuff(CW_UART2, &UART0_tx_buff[0],j);
+    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
+    PA03_AFx_GPIO();
+    SysTickDelay(1000);
+#endif
 	return 1;
 }
 
-// ËÍÃüÁîÇ°£¬±¸·İ×´Ì¬
+// é€å‘½ä»¤å‰ï¼Œå¤‡ä»½çŠ¶æ€
 //static uint8_t temp_pwr_con1;
 //static uint8_t temp_chn1_con1;
 //static uint8_t temp_chn2_con1;
-static uint8_t temp_data[2];
+static uint8_t temp_data;
 void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 {
 #if 1
@@ -115,26 +148,27 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 		temp_data = sy8805_bst_comm_en;
         if(bcmden)
         {     
-        	//Ê¹ÄÜÍ¨Ñ¶Ä£Ê½
+        	//ä½¿èƒ½é€šè®¯æ¨¡å¼
         	if(chx_sel == OnlyCh1)
         	{
         		//SY8805_VOXL_COMM_En(SetBit);
         		sy8805_bst_comm_en |= SY8805_EnCOMVOL;
 				ICP_Write(RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
-				SY8805_COML_TX_OUT_MODE;
-				SY8805_COML_OUT_L;
-				Send_SY5501_Private_Command(OnlyCh1, 0x24); // Ê¹¶ú»ú½øÈëTRXÄ£Ê½
+				// SY8805_COML_TX_OUT_MODE;
+				// SY8805_COML_OUT_L;
+				Send_SY5501_Private_Command(OnlyCh1, 0x24); // ä½¿è€³æœºè¿›å…¥TRXæ¨¡å¼
         	}
 			else //if(chx_sel == OnlyCh2)
 			{
 				//SY8805_VOXR_COMM_En(SetBit);
 				sy8805_bst_comm_en |= SY8805_EnCOMVOR;
 				ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
-				SY8805_COMR_TX_OUT_MODE;
-				SY8805_COMR_OUT_L;
-				Send_SY5501_Private_Command(OnlyCh2, 0x24); // Ê¹¶ú»ú½øÈëTRXÄ£Ê½
+				// SY8805_COMR_TX_OUT_MODE;
+				// SY8805_COMR_OUT_L;
+				Send_SY5501_Private_Command(OnlyCh2, 0x24); // ä½¿è€³æœºè¿›å…¥TRXæ¨¡å¼
 			}
-			delay_1ms(1);
+			// delay_1ms(1);
+            SysTickDelay(10);
         }    
 		else 
 		{
@@ -142,14 +176,13 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 			SY8805_COML_OUT_L;
 			SY8805_COMR_TX_OUT_MODE;
 			SY8805_COMR_OUT_L;
-			SY8805_COMR1_TX_OUT_MODE;
-			SY8805_COMR1_OUT_L;
-			// ÉıÑ¹Ä£Ê½
+			// SY8805_COMR1_TX_OUT_MODE;
+			// SY8805_COMR1_OUT_L;
+			// å‡å‹æ¨¡å¼
 			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOL|SY8805_EN_VOR);
 			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
-			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOR);
-			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
-	        delay1ms(20);
+	        // delay1ms(20);
+            SysTickDelay(20);
 		}
     }
     else
@@ -157,28 +190,9 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         Earphone_stop_cnt[EP_L] = 0;
         Earphone_stop_cnt[EP_R] = 0;
 		sy8805_bst_comm_en = temp_data;
-#if 0
-		if(UART0_rx_cmd == ONEWIRE_CMD_RECORDING)
-		{
-			if(icp_record_flag)
-			{
-				// ¶ú»úºÍ±³¼Ğ¿ªÊ¼´«ÎÄ¼ş£¬²»ÉıÑ¹³äµç£¬±ÜÃâ¶ú»úºÍ±³¼ĞÍË³öTRXÄ£Ê½
-				Earphone_Stop_Charge(0, 1);
-				Earphone_Stop_Charge(1, 1);
-				Earphone_Stop_Charge(2, 1);
-			}
-			else
-			{
-				Earphone_In_Deal(0, 1);
-				Earphone_In_Deal(1, 1);
-				Earphone_In_Deal(2, 1);
-			}
-		}
-		else
-#endif
 		{
 			ICP_Write(RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
-			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+			// ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
 		}
     	SleepTimer = DELAY_TO_SLEEP;
     }
@@ -196,7 +210,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 {   
 #if 1
     uint8_t i,j=0; 
-    u16 crc = 0;
+    uint16_t crc = 0;
     uint8_t ret=0;
 	
 #if 0//def ENABLE_PRINT_CMD_COMMAND
@@ -213,9 +227,9 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     UART0_tx_flag = 1;
     //-------------------------------------------------
     if(chx_sel == OnlyCh1)
-        UART0_rx_buff[j++]=0x34;    // ×ó¶úÖ¡Í·
+        UART0_rx_buff[j++]=0x34;    // å·¦è€³å¸§å¤´
     else
-        UART0_rx_buff[j++]=0x35;    // ÓÒ¶úÖ¡Í·
+        UART0_rx_buff[j++]=0x35;    // å³è€³å¸§å¤´
     UART0_rx_buff[j++]=cmd;
 	//UART0_rx_buff[j++]=cmd;
 	//UART0_rx_buff[j++]=cmd;
@@ -238,38 +252,33 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 			|| cmd==ONEWIRE_CMD_CASE_INFO || cmd==ONEWIRE_CMD_POWEROFF)
     {	
         UART0_rx_buff[j++]=0x05;
-        UART0_rx_buff[j++]=BatteryEarPrecent;   // ³äµçºĞµçÁ¿£º0%£¬10%£¬20%¡£¡£¡£
+        UART0_rx_buff[j++]=BatteryEarPrecent;   // å……ç”µç›’ç”µé‡ï¼š0%ï¼Œ10%ï¼Œ20%ã€‚ã€‚ã€‚
 #ifdef CASE_CHANGE_EARPHONE_SHUTDOWN_CURRENT
 		if(cmd==ONEWIRE_CMD_POWEROFF)
 		{
 			if(Earphone_Wait0V_Shutdown || Batterypoweroff)
-				UART0_rx_buff[j++]=0;	// ¶ú»úµÈ´ıµô0VÔÙ¹Ø»ú
+				UART0_rx_buff[j++]=0;	// è€³æœºç­‰å¾…æ‰0Vå†å…³æœº
 			else
-				UART0_rx_buff[j++]=1;	// ¶ú»úÂíÉÏ¹Ø»ú
+				UART0_rx_buff[j++]=1;	// è€³æœºé©¬ä¸Šå…³æœº
 		}
 		else
 		{
 			UART0_rx_buff[j++]=USBstatus.status;
 		}
 #else
-		UART0_rx_buff[j++]=USBstatus.status;    // 
+		UART0_rx_buff[j++]=USBstatus;    // 
 #endif
         UART0_rx_buff[j++]=HEAD_VERSION_CHAR;
         UART0_rx_buff[j++]=MAJOR_VERSION_CHAR;
         UART0_rx_buff[j++]=MINOR_VERSION_CHAR;
     }
-	else if(cmd==ONEWIRE_CMD_RECORDING)
-	{
-		UART0_rx_buff[j++]=0x01;
-		UART0_rx_buff[j++]=icp_record_flag;
-	}
     else
         UART0_rx_buff[j++]=0x00;
     crc = cmd_checksum(UART0_rx_buff,j);
     UART0_rx_buff[j++]=crc;
     UART0_rx_buff[j++]=crc>>8;
     //-------------------------------------------------
-    // Í¸´«·¢ËÍÊı¾İ   
+    // é€ä¼ å‘é€æ•°æ®   
 #if 0//def ENABLE_PRINT_CMD_COMMAND
     if(chx_sel == OnlyCh1)
         printf("L");
@@ -284,18 +293,23 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 	#endif
     printf("\n");
 #endif 
+#if 0
     for(i=0;i<j;i++)
     {
-	    UART0_Write_Byte(UART0_rx_buff[i]);
+	    UART_Write_Byte(&UART0_rx_buff[i]);
+        // printf("asen\n");
     }
-	//delay(200);		//µÈ´ı·¢ËÍÍê³É
+#else
+    UART_Write_Byte(&UART0_rx_buff[0],j);
+#endif
+	//delay(200);		//ç­‰å¾…å‘é€å®Œæˆ
 	UART0_tx_flag = 0;
     //-------------------------------------------------
-    // Í¸´«½ÓÊÕÊı¾İ
+    // é€ä¼ æ¥æ”¶æ•°æ®
     //memset(UART0_rx_buff,0,RX_MAX_LEN);
     //for(i=0;i<RX_MAX_LEN;i++)
 	//	UART0_rx_buff[i]=0;
-    UART0_rx_timout = 5;    // set rec timout
+    UART0_rx_timout = 8;    // set rec timout
     UART0_rx_succ = 0;
 	if(chx_sel == OnlyCh1)
 	{
@@ -308,25 +322,26 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 	
     while(1)
     {   
-    	if(flag_20ms)
+    	if(ATIM_20ms_f)
 		{
-			flag_20ms = 0;
-			Key_Scan();
+			ATIM_20ms_f = 0;
+			// Key_Scan();
         }
-		if(flag_100ms)
-        {
-            flag_100ms = 0; 
-            Task_Display_Led(); 
-		}
+		// if(flag_100ms)
+        // {
+        //     flag_100ms = 0; 
+        //     Task_Display_Led(); 
+		// }
 #if 1
         if(UART0_rx_timout == 0)
         {
-#if 0//def ENABLE_PRINT_CMD_COMMAND    
+            PA03_AFx_GPIO();
+#if 1//def ENABLE_PRINT_CMD_COMMAND    
             //debug_print("<-T:", 0);
             //for(i=0;i<(UART0_rx_buff[2]+5);i++)
             //    debug_print("%x,",UART0_rx_buff[i]);  
             //debug_print("\n", 0);
-            printf("<-Tout\n", 0);
+            printf("<-Tout\n");
 #endif          
             break;
         }
@@ -334,6 +349,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         if(UART0_rx_succ)
         {
             //UART0_rx_succ = 0; 
+            PA03_AFx_GPIO();
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             if(crc == UART0_rx_crc)
             {
@@ -362,7 +378,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 					if(UART0_rx_buff[9] == 0x01)
 					//if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
 					{
-						Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// ¶ú»úÔÚºĞÄÚ×é¶Ó£¬ÏÂÒ»¸öÃüÁîĞèÒªµÈ´ı3Ãëºó²ÅÄÜËÍ              
+						Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// è€³æœºåœ¨ç›’å†…ç»„é˜Ÿï¼Œä¸‹ä¸€ä¸ªå‘½ä»¤éœ€è¦ç­‰å¾…3ç§’åæ‰èƒ½é€              
                     }
 				}  
 				#if 0
@@ -561,17 +577,17 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
     //Earphone_R_Addr_OK = 0;
     //------------------------------------------------- 
     //--------------------------
-    // ·¢×óÓÒ¶úÃüÁîÊ±£¬ÅĞ¶ÏÄÄÒ»¸ö¶ú»úÖ¸Áî·¢ËÍÊ§°Ü£¬¾Í¶ÔÄÄÒ»¸ö¶ú»úÖØ·¢Ö¸Áî
+    // å‘å·¦å³è€³å‘½ä»¤æ—¶ï¼Œåˆ¤æ–­å“ªä¸€ä¸ªè€³æœºæŒ‡ä»¤å‘é€å¤±è´¥ï¼Œå°±å¯¹å“ªä¸€ä¸ªè€³æœºé‡å‘æŒ‡ä»¤
     if(LCmdOK==0 && RCmdOK)   
     {
         UART0_rx_succ=0;
-        // ×ó¶úÊ§°Ü£¬¸ü¸Ä£ºÖ»·¢×ó¶úÖ¸Áî
+        // å·¦è€³å¤±è´¥ï¼Œæ›´æ”¹ï¼šåªå‘å·¦è€³æŒ‡ä»¤
         cmd_type = (cmd_type/2);
     }
     else if(LCmdOK && RCmdOK==0)
     {
         UART0_rx_succ=0;
-        // ÓÒ¶úÊ§°Ü£¬¸ü¸Ä£ºÖ»·¢ÓÒ¶úÖ¸Áî
+        // å³è€³å¤±è´¥ï¼Œæ›´æ”¹ï¼šåªå‘å³è€³æŒ‡ä»¤
         cmd_type = (cmd_type/2)+1;
     }
     if(UART0_rx_succ==0)
@@ -579,21 +595,22 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
         icp_cmdtype=cmd_type;
     }
 	//--------------------------  
-    //¸ºÔØ¼ì²â×´Ì¬ĞèÒªÑÓÊ±50msÖ®ºóÔÙÈ¥¶ÁÈ¡
+    //è´Ÿè½½æ£€æµ‹çŠ¶æ€éœ€è¦å»¶æ—¶50msä¹‹åå†å»è¯»å–
     //--------------------------
-    delay1ms(60);
+    // delay1ms(60);
+    SysTickDelay(60);
 }
 
 //================================================
 //
-//Õı³£Á÷³ÌÖĞ·¢ÃüÁî
+//æ­£å¸¸æµç¨‹ä¸­å‘å‘½ä»¤
 //
 //================================================
 void ICP_UART_Command(uint8_t cmd_type)
 {
     if(sy8805_st_bVOL_OCP || sy8805_st_bVOR_OCP)
     {
-        // pogopin¶ÌÂ·£¬²»ÔÙ·¢ËÍÃüÁî            
+        // pogopinçŸ­è·¯ï¼Œä¸å†å‘é€å‘½ä»¤            
         return;
     }
     ICP_UART_Command_Pro(cmd_type);
@@ -601,16 +618,16 @@ void ICP_UART_Command(uint8_t cmd_type)
     {      
         if(cmd_type==CMD_GET_LR_ADDR||cmd_type==CMD_SEND_LR_ADDR || cmd_type==CMD_SEND_L_RECORDING)
         {
-            // ËÍ×é¶ÓÃüÁîÊ§°Ü£¬²»ÔÙÖØ·¢
+            // é€ç»„é˜Ÿå‘½ä»¤å¤±è´¥ï¼Œä¸å†é‡å‘
             ICP_UART_ReCommand_Rst();
         }
         else
         {
-            // ÃüÁî·¢ËÍÊ§°Ü£¬ÔÚÖ÷³ÌĞòÄÚÃ¿¸ô1ÃëÖØ¸´Ò»´Î£¬×Ü¹²7´Î
+            // å‘½ä»¤å‘é€å¤±è´¥ï¼Œåœ¨ä¸»ç¨‹åºå†…æ¯éš”1ç§’é‡å¤ä¸€æ¬¡ï¼Œæ€»å…±7æ¬¡
             //icp_cmdtype=cmd_type;
-            icp_cmdcnt=7;       // ÖØ·¢7´Î
-            icp_cmdtimer=2;    	// ÖØ·¢¼ä¸ôÊ±¼ä1Ãë
-            Timer_500ms_count=0;
+            icp_cmdcnt=7;       // é‡å‘7æ¬¡
+            icp_cmdtimer=2;    	// é‡å‘é—´éš”æ—¶é—´1ç§’
+            // Timer_500ms_count=0;
         }
     }   
 	else
@@ -628,7 +645,7 @@ void ICP_UART_Command(uint8_t cmd_type)
 
 //================================================
 //
-//ÖØ·¢ÃüÁî¸´Î»
+//é‡å‘å‘½ä»¤å¤ä½
 //
 //================================================
 void ICP_UART_ReCommand_Rst(void)
@@ -645,16 +662,16 @@ void ICP_UART_ReCommand_Rst(void)
 
 //================================================
 //
-// Õı³£Á÷³Ì·¢ÃüÁîÊ§°Ü£¬¸Ãº¯ÊıÖ´ĞĞÖØ¸´ÃüÁî
+// æ­£å¸¸æµç¨‹å‘å‘½ä»¤å¤±è´¥ï¼Œè¯¥å‡½æ•°æ‰§è¡Œé‡å¤å‘½ä»¤
 //
 //================================================
 void ICP_UART_ReCommand(void)
 {   
 	if(Earphone_cmd_Fail)
     {
-        // ¶¨Ê±¸ø¶ú»úËÍ¹Ø¸ÇÃüÁî£¬¼ì²â¶ú»úÊÇ·ñ¿ªÊ¼Õı³£¹¤×÷           
+        // å®šæ—¶ç»™è€³æœºé€å…³ç›–å‘½ä»¤ï¼Œæ£€æµ‹è€³æœºæ˜¯å¦å¼€å§‹æ­£å¸¸å·¥ä½œ           
         Earphone_cmd_Fail_time++;
-        if(Earphone_cmd_Fail_time>=CASE_CMDFAIL_TIMESUM)   // ÉèÖÃ¼ä¸ô1·ÖÖÓ
+        if(Earphone_cmd_Fail_time>=CASE_CMDFAIL_TIMESUM)   // è®¾ç½®é—´éš”1åˆ†é’Ÿ
         {
             Earphone_cmd_Fail_time = 0;
 			ICP_UART_ReCommand_Rst();  
@@ -667,12 +684,12 @@ void ICP_UART_ReCommand(void)
         icp_cmdtimer--;
         if(sy8805_st_bVOL_OCP || sy8805_st_bVOR_OCP)
         {
-            // pogopin¶ÌÂ·£¬²»ÔÙ·¢ËÍÃüÁî
+            // pogopinçŸ­è·¯ï¼Œä¸å†å‘é€å‘½ä»¤
             ICP_UART_ReCommand_Rst();              
             return;
         }
         //---------------------------
-        // µÈ´ıÖØ¸´ËÍÃüÁî¹ı³ÌÖĞ£¬ÆäÖĞÓĞ¶ú»ú³öºĞ£¬ĞèÒª¸ü¸Ä·¢ËÍµÄÃüÁî»ò²»·¢ÃüÁî
+        // ç­‰å¾…é‡å¤é€å‘½ä»¤è¿‡ç¨‹ä¸­ï¼Œå…¶ä¸­æœ‰è€³æœºå‡ºç›’ï¼Œéœ€è¦æ›´æ”¹å‘é€çš„å‘½ä»¤æˆ–ä¸å‘å‘½ä»¤
 #if 1
         if(icp_cmdtype==CMD_SEND_LR_OPEN
             || icp_cmdtype==CMD_SEND_LR_CLOSE
@@ -684,17 +701,17 @@ void ICP_UART_ReCommand(void)
         {           
             if(Earphone_putin_f[EP_L]==0 && Earphone_putin_f[EP_R])
             {
-                // ×ó¶ú³öºĞ£¬¸ü¸Ä£ºÖ»·¢ÓÒ¶úÖ¸Áî
+                // å·¦è€³å‡ºç›’ï¼Œæ›´æ”¹ï¼šåªå‘å³è€³æŒ‡ä»¤
                 icp_cmdtype = (icp_cmdtype/2)+1;
             }
             else if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]==0)
             {
-                // ÓÒ¶ú³öºĞ£¬¸ü¸Ä£ºÖ»·¢×ó¶úÖ¸Áî
+                // å³è€³å‡ºç›’ï¼Œæ›´æ”¹ï¼šåªå‘å·¦è€³æŒ‡ä»¤
                 icp_cmdtype = icp_cmdtype/2;
             }   
             else if(Earphone_putin_f[EP_L]==0 && Earphone_putin_f[EP_R]==0)
             {
-                // Ë«¶ú³öºĞ£¬¸ü¸Ä£º²»·¢Ö¸Áî
+                // åŒè€³å‡ºç›’ï¼Œæ›´æ”¹ï¼šä¸å‘æŒ‡ä»¤
                 ICP_UART_ReCommand_Rst();              
                 return;
             }
@@ -711,7 +728,7 @@ void ICP_UART_ReCommand(void)
         {
             if(Earphone_putin_f[EP_L]==0)
             {
-                // ×ó¶ú³öºĞ£¬¸ü¸Ä£º²»·¢Ö¸Áî
+                // å·¦è€³å‡ºç›’ï¼Œæ›´æ”¹ï¼šä¸å‘æŒ‡ä»¤
                 ICP_UART_ReCommand_Rst();               
                 return;
             }
@@ -726,7 +743,7 @@ void ICP_UART_ReCommand(void)
         {
             if(Earphone_putin_f[EP_R]==0)
             {
-                // ÓÒ¶ú³öºĞ£¬¸ü¸Ä£º²»·¢Ö¸Áî               
+                // å³è€³å‡ºç›’ï¼Œæ›´æ”¹ï¼šä¸å‘æŒ‡ä»¤               
                 ICP_UART_ReCommand_Rst();                
                 return;
             }
@@ -738,9 +755,9 @@ void ICP_UART_ReCommand(void)
             icp_cmdcnt--;  
             if(UART0_rx_succ)
             {
-                // ·¢ËÍ³É¹¦     
+                // å‘é€æˆåŠŸ     
 #if 0//def CONFIG_ENABLE_CASEINFO_CMD                
-                // ¼ì²âÊÇ·ñ·¢ËÍ³äµçºĞĞÅÏ¢ÃüÁî     
+                // æ£€æµ‹æ˜¯å¦å‘é€å……ç”µç›’ä¿¡æ¯å‘½ä»¤     
                 ////if(Earphone_Lcaseinfo_wait)
                 ////    Earphone_caseinfo_delay[EP_L] = DELAY_CASEINFO_COMMAND2;
                 ////if(Earphone_Rcaseinfo_wait)
@@ -754,10 +771,10 @@ void ICP_UART_ReCommand(void)
                     && Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R])
 #endif
                 {
-                	// ·¢¸´Î»ÃüÁîÖ®Ç°·¢×é¶Ó
-                	// ¸´Î»Ö®ºóËÍ¹Ø¸ÇÃüÁî³É¹¦ºó£¬Ò²²»·¢×é¶ÓÃüÁî
-                    // Èç¹ûË«¶úÔÚºĞ£¬ÖØ·¢ĞÅÏ¢ÃüÁî³É¹¦ºó£¬½Ó×ÅËÍ×é¶ÓÃüÁî
-                    // ¹Ø¸ÇÃüÁîÊ§°ÜÖØ·¢£¬³É¹¦ºóĞèÒª²¹Æë·¢Ó²¼ş¸´Î»ÃüÁîµÄµÈ´ıÊ±¼ä
+                	// å‘å¤ä½å‘½ä»¤ä¹‹å‰å‘ç»„é˜Ÿ
+                	// å¤ä½ä¹‹åé€å…³ç›–å‘½ä»¤æˆåŠŸåï¼Œä¹Ÿä¸å‘ç»„é˜Ÿå‘½ä»¤
+                    // å¦‚æœåŒè€³åœ¨ç›’ï¼Œé‡å‘ä¿¡æ¯å‘½ä»¤æˆåŠŸåï¼Œæ¥ç€é€ç»„é˜Ÿå‘½ä»¤
+                    // å…³ç›–å‘½ä»¤å¤±è´¥é‡å‘ï¼ŒæˆåŠŸåéœ€è¦è¡¥é½å‘ç¡¬ä»¶å¤ä½å‘½ä»¤çš„ç­‰å¾…æ—¶é—´
 #ifdef ENABLE_BES_COMMAND_TO_EARPHONE
                     Earphone_reset_delay[EP_L] += (7-icp_cmdcnt)*20;
 					Earphone_reset_delay[EP_R] += (7-icp_cmdcnt)*20;
@@ -780,13 +797,6 @@ void ICP_UART_ReCommand(void)
 					Pogopin_output_TrCom0V(1);
 				#endif
 				}
-				else if(icp_cmdtype==CMD_SEND_B_PWROFF)
-				{
-					Earphone_Bpwroff_flag = 1;
-				#if 0//def CASE_POGOPIN_OUT0V_ENABLE
-					Pogopin_output_TrCom0V(1);
-				#endif
-				}
 				//else if(icp_cmdtype==CMD_SEND_LR_PWROFF)
 				//{
 				//	Earphone_Lpwroff_flag = 1;
@@ -797,8 +807,8 @@ void ICP_UART_ReCommand(void)
             }
             else if(icp_cmdcnt==0)
             {               
-                // ·¢ËÍÈ«Ê§°Ü£¬Ôò²»ÔÙ·¢ËÍ  
-                // ¼ÇÂ¼·¢ËÍÊ§°ÜµÄ¹Ø¸ÇÃüÁî£¬µÈ´ıºóÃæ¶¨Ê±·¢ËÍ£¬¼ì²â¶ú»úÊÇ·ñ¿ÉÒÔÕı³£¹¤×÷
+                // å‘é€å…¨å¤±è´¥ï¼Œåˆ™ä¸å†å‘é€  
+                // è®°å½•å‘é€å¤±è´¥çš„å…³ç›–å‘½ä»¤ï¼Œç­‰å¾…åé¢å®šæ—¶å‘é€ï¼Œæ£€æµ‹è€³æœºæ˜¯å¦å¯ä»¥æ­£å¸¸å·¥ä½œ
                 if((icp_cmdtype==CMD_SEND_L_CLOSE || icp_cmdtype==CMD_SEND_R_CLOSE || icp_cmdtype==CMD_SEND_LR_CLOSE))
                 {
                 	Earphone_cmd_Fail = icp_cmdtype;
@@ -816,7 +826,7 @@ void ICP_UART_ReCommand(void)
 
 //================================================
 //
-// Ñ­»··¢ÃüÁîloopcnt´Î
+// å¾ªç¯å‘å‘½ä»¤loopcntæ¬¡
 //
 //================================================
 void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt)

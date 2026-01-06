@@ -10,6 +10,8 @@
 #include "cw32l010_systick.h"
 #include "cw32l010.h"
 #include "cw32l010_gpio.h"
+#include "user_detection.h"
+#include "cw32l010_uart.h"
 
 #define ONEWIRE_CMD_FREEMAN		        0x91
 #define ONEWIRE_CMD_SHIP_MODE	        0x7e
@@ -81,10 +83,18 @@ typedef enum en_chx_sel
 	// Ch3AndCh4  	= 6, ///Ð¾Æ¬2Í¨µÀL and R 
 }en_chx_sel_t; 
 
+#define SY8805_COML_TX_OUT_MODE 	(PA03_AFx_UART2TXD())
+#define SY8805_COML_OUT_L			(PA03_SETLOW())
+#define SY8805_COMR_TX_OUT_MODE		(PB02_AFx_UART2TXD())
+#define SY8805_COMR_OUT_L			(PB02_SETLOW())
+
+#define SY8805_COML_RX_IN_MODE		(PA03_AFx_UART2TXD())
+#define SY8805_COMR_RX_IN_MODE		(PB02_AFx_UART2TXD())
+
 
 //=================================================
 //=================================================
-
+uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd);
 void Gpio_icp_uart_config(void);
 void ICP_Backup_Status(uint8_t chn, uint8_t backup, uint8_t bcmden);
 void ICP_UART_Receiver(uint8_t rbuf);

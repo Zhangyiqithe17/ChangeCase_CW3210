@@ -89,6 +89,17 @@ void UART_SendString(UART_TypeDef* UARTx, char* String)
     }
     while (UART_GetFlagStatus(UARTx, UART_FLAG_TXBUSY) == SET);
 }
+void UART_SendBuff(UART_TypeDef* UARTx, uint8_t* buff,uint8_t length)
+{
+    while (length)
+    {
+        length--;
+        UART_SendData_8bit(UARTx, *buff);
+        while (UART_GetFlagStatus(UARTx, UART_FLAG_TXE) == RESET);
+        buff++;
+    }
+    while (UART_GetFlagStatus(UARTx, UART_FLAG_TXBUSY) == SET);
+}
 
 /**
  * @brief 通过UARTx接收一个数据(16bit)

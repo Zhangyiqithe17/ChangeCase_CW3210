@@ -63,7 +63,13 @@ extern "C" {
 /* Private defines -----------------------------------------------------------*/
 /* USER CODE BEGIN Private defines */
 /* USER CODE END Private defines */
-
+#define HEAD_VERSION    0   // 头版本号 2：debug      0：official
+#define MAJOR_VERSION   0   // 主版本号
+#define MINOR_VERSION   1   // 次版本号
+#define HEAD_VERSION_CHAR    0   // 头版本号
+#define MAJOR_VERSION_CHAR   0   // 主版本号
+#define MINOR_VERSION_CHAR   1   // 次版本号 0：debug      1:official
+#define FAC_VERSION "AT+VC0.0.1\n"
 
 
 //********************************************
@@ -551,6 +557,7 @@ extern "C" {
 #define EAR_CHARGING_10MIN              600     // 耳机充电10分钟后，后面不再执行强制充电功能
 #define EAR_CHARGING_TIMESUM            7200    // 耳机充电总时间设置2小时
 #define EAR_LOOPSTOP_TIMESUM            600     // 耳机停止充电后再循环充电10分钟
+#define CASE_CMDFAIL_TIMESUM            120   // 送命令失败后，间隔1分钟送一次命令
 
 //全局宏 LED //////////////////////////////////////
 typedef enum _DISPLAY_STATUS
@@ -575,6 +582,11 @@ typedef enum _DISPLAY_STATUS
 //	STATUS_CHIPID_ERROR,		//chip id 错误显示
   	STATUS_MAX              
 } DISPLAY_STATUS;
+
+/// @brief main.c//////////////////////////////////////
+extern unsigned char ATIM_1000ms_f;
+extern unsigned char ATIM_20ms_f;
+extern unsigned char ATIM_500ms_f;
 
 /// @brief user_sy8805.c //////////////////////////////////////
 #if 1
@@ -703,6 +715,17 @@ extern uint8_t UART0_tx_buff[];
 extern uint8_t sy5501_cmdchx;
 extern uint8_t sy5501_cmdbit;
 extern uint8_t sy5501_cmdlen;
+extern uint8_t UART0_rx_cmd;
+extern uint8_t UART0_tx_flag;
+extern uint8_t UART0_rx_buff[];
+extern uint8_t Earphone_L_Addr[];
+extern uint8_t Earphone_R_Addr[];
+extern uint8_t BatteryEarPrecent;  
+extern uint8_t UART0_rx_timout;
+extern uint8_t UART0_rx_crc;
+extern uint8_t icp_cmdcnt;
+extern uint8_t icp_cmdtimer;
+extern uint8_t rx_buff_num;
 //////////////////////////////////////
 
 extern uint8_t chargetype;

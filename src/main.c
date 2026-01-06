@@ -128,7 +128,7 @@ int32_t main(void)
    
     ATIM_Cmd(ENABLE);
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     //配置RCC
     RCC_Configuration();
@@ -168,12 +168,13 @@ int32_t main(void)
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
-            PB02_TOG();
-            // PB03_TOG();
+            // PB02_TOG();
+            PB03_TOG();
             // printf("T:%d ",GetTick());
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
+            PA03_AFx_GPIO();
             printf("V0.0.1 ");
             ADC_VDD_Detection();
             printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
@@ -347,8 +348,11 @@ void ATIM_IRQHandlerCallBack(void)
         ATIM_ClearITPendingBit(ATIM_STATE_UIF);
         // PB02_TOG();
         ATIM_count++;
+        
         if(ATIM_count && ATIM_count%2 == 0){
             ATIM_20ms_f = TRUE;
+            if(UART0_rx_timout)
+                UART0_rx_timout--;
         }
         if(ATIM_count && ATIM_count%50 == 0){
             // PB02_TOG();

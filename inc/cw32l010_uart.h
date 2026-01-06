@@ -284,6 +284,7 @@ void UART_SendData_8bit(UART_TypeDef* UARTx, uint8_t Data);
 uint16_t UART_ReceiveData(UART_TypeDef* UARTx);
 uint8_t UART_ReceiveData_8bit(UART_TypeDef* UARTx);
 void UART_SendString(UART_TypeDef* UARTx, char* String);
+void UART_SendBuff(UART_TypeDef* UARTx, uint8_t* buff,uint8_t length);
 
 /* 初始化 */
 void UART_Init(UART_TypeDef* UARTx, UART_InitTypeDef* UART_InitStruct);

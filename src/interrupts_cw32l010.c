@@ -59,6 +59,7 @@
 extern volatile uint8_t gFlagIrq;
 extern uint16_t gCntEoc;
 
+uint8_t rx_buff_num;
 // extern uint8_t u8Senddata[];
 // extern uint8_t u8Senddata2[];
 
@@ -323,10 +324,38 @@ void UART2_IRQHandler(void)
 {
     /* USER CODE BEGIN */
     uint8_t TxRxBuffer;
+    
     if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
     {
-        TxRxBuffer = UART_ReceiveData_8bit(CW_UART2);
-        UART_SendData_8bit(CW_UART2, TxRxBuffer);
+        PB02_TOG();
+        if(rx_buff_num > RX_MAX_LEN)
+            rx_buff_num = 0;
+        UART0_rx_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);     
+        if(rx_buff_num == 0){
+            if(UART0_rx_buff[0] == 0x43 || UART0_rx_buff[0] == 0x53)
+            {                  
+                rx_buff_num++;
+            }
+        }else if(rx_buff_num == 1){
+            if(UART0_rx_buff[1]==UART0_rx_cmd)
+            {
+                rx_buff_num++;
+            }
+            else
+            {
+                rx_buff_num=0;
+            }
+        }else if(rx_buff_num >= 2){
+            rx_buff_num++;
+            if(UART0_rx_buff[2]>11)
+                UART0_rx_buff[2]=11;
+            if(rx_buff_num>=(UART0_rx_buff[2]+5))
+            {                
+                UART0_rx_crc = (UART0_rx_buff[rx_buff_num-1]<<8)|UART0_rx_buff[rx_buff_num-2];
+                rx_buff_num = 0;
+                UART0_rx_succ = 1;               
+            } 
+        }
         UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
     }
     /* USER CODE END */
