@@ -1,17 +1,17 @@
 /*******************************************************************************
 *
-* 代码许可和免责信息
+* 代码许可和免责信�?
 * 武汉芯源半导体有限公司授予您使用所有编程代码示例的非专属的版权许可，您可以由此
-* 生成根据您的特定需要而定制的相似功能。根据不能被排除的任何法定保证，武汉芯源半
-* 导体有限公司及其程序开发商和供应商对程序或技术支持（如果有）不提供任何明示或暗
+* 生成根据您的特定需要而定制的相似功能。根据不能被排除的任何法定保证，武汉芯源�?
+* 导体有限公司及其程序开发商和供应商对程序或技术支持（如果有）不提供任何明示或�?
 * 含的保证或条件，包括但不限于暗含的有关适销性、适用于某种特定用途和非侵权的保证
-* 或条件。
+* 或条件�?
 * 无论何种情形，武汉芯源半导体有限公司及其程序开发商或供应商均不对下列各项负责，
 * 即使被告知其发生的可能性时，也是如此：数据的丢失或损坏；直接的、特别的、附带的
 * 或间接的损害，或任何后果性经济损害；或利润、业务、收入、商誉或预期可节省金额的
-* 损失。
-* 某些司法辖区不允许对直接的、附带的或后果性的损害有任何的排除或限制，因此某些或
-* 全部上述排除或限制可能并不适用于您。
+* 损失�?
+* 某些司法辖区不允许对直接的、附带的或后果性的损害有任何的排除或限制，因此某些�?
+* 全部上述排除或限制可能并不适用于您�?
 *
 *******************************************************************************/
 /* Define to prevent recursive inclusion -------------------------------------*/
@@ -53,7 +53,7 @@ typedef enum
 #define GPIO_MODE_INPUT_PULLUP             (0x11)
 
 #define GPIO_MODE_OUTPUT_PP                (0x20)//推挽输出
-#define GPIO_MODE_OUTPUT_OD                (0x21)//开漏输出
+#define GPIO_MODE_OUTPUT_OD                (0x21)//开漏输�?
 
 #define GPIO_IT_NONE                       (0x80)
 #define GPIO_IT_RISING                     (0x81)
@@ -61,6 +61,7 @@ typedef enum
 
 
 //============================================================
+#if 0
 #define GPIO_PIN_0                         ((uint16_t)0x0001)   /* Pin 0    selected    */
 #define GPIO_PIN_1                         ((uint16_t)0x0002)   /* Pin 1    selected    */
 #define GPIO_PIN_2                         ((uint16_t)0x0004)   /* Pin 2    selected    */
@@ -78,7 +79,25 @@ typedef enum
 #define GPIO_PIN_14                        ((uint16_t)0x4000)   /* Pin 14   selected    */
 #define GPIO_PIN_15                        ((uint16_t)0x8000)   /* Pin 15   selected    */
 #define GPIO_PIN_All                       ((uint16_t)0xFFFF)   /* All pins selected    */
-
+#else
+#define GPIO_PIN_0                         (0x0001)   /* Pin 0    selected    */
+#define GPIO_PIN_1                         (0x0002)   /* Pin 1    selected    */
+#define GPIO_PIN_2                         (0x0004)   /* Pin 2    selected    */
+#define GPIO_PIN_3                         (0x0008)   /* Pin 3    selected    */
+#define GPIO_PIN_4                         (0x0010)   /* Pin 4    selected    */
+#define GPIO_PIN_5                         (0x0020)   /* Pin 5    selected    */
+#define GPIO_PIN_6                         (0x0040)   /* Pin 6    selected    */
+#define GPIO_PIN_7                         (0x0080)   /* Pin 7    selected    */
+#define GPIO_PIN_8                         (0x0100)   /* Pin 8    selected    */
+#define GPIO_PIN_9                         (0x0200)   /* Pin 9    selected    */
+#define GPIO_PIN_10                        (0x0400)   /* Pin 10   selected    */
+#define GPIO_PIN_11                        (0x0800)   /* Pin 11   selected    */
+#define GPIO_PIN_12                        (0x1000)   /* Pin 12   selected    */
+#define GPIO_PIN_13                        (0x2000)   /* Pin 13   selected    */
+#define GPIO_PIN_14                        (0x4000)   /* Pin 14   selected    */
+#define GPIO_PIN_15                        (0x8000)   /* Pin 15   selected    */
+#define GPIO_PIN_All                       (0xFFFF)   /* All pins selected    */
+#endif
 //============================================================
 //端口滤波定义
 #define GPIO_FLTCLK_HCLK2                  (((uint32_t)0) << 16)

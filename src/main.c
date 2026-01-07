@@ -48,10 +48,10 @@
 /******************************************************************************
  * Local function prototypes ('static')
  ******************************************************************************/
-void RCC_Configuration(void);
-void GPIO_Configuration(void);
-void UART_Configuration(void);
-void NVIC_Configuration(void);
+// void RCC_Configuration(void);
+// void GPIO_Configuration(void);
+// void UART_Configuration(void);
+// void NVIC_Configuration(void);
 void UART_SendString(UART_TypeDef *UARTx, char *String);
 void ATIM_IRQHandlerCallBack(void);
 void SYSCTRL_Configuration(void);
@@ -157,6 +157,7 @@ int32_t main(void)
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
+    printf("II:%x %x %x ",(GPIO_TypeDef*)DEBUG_UART_TX_GPIO_PORT,(GPIO_TypeDef*)CW_GPIOA,(GPIO_TypeDef*)CW_GPIOB);
     // printf("\r\nCW32L010 UART Interrupt Example\r\n");
 	UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
  //////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -174,7 +175,7 @@ int32_t main(void)
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
-            PA03_AFx_GPIO();
+            // PA03_AFx_GPIO();
             printf("V0.0.1 ");
             ADC_VDD_Detection();
             printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
@@ -191,8 +192,6 @@ int32_t main(void)
 }
 
 
-
-
 //////////////
 void SYSCTRL_Configuration(void)
 {
@@ -205,139 +204,10 @@ void SYSCTRL_Configuration(void)
     __SYSCTRL_UART1_CLK_ENABLE();
 }
 /////////////
+                        
 
-/**
- * @brief 配置RCC
- *
- */
-void RCC_Configuration(void)
-{
-    //SYSCLK = HSI = 8MHz = HCLK = PCLK
-    // SYSCTRL_HSI_Enable(SYSCTRL_HSIOSC_DIV6);
 
-    //外设时钟使能
-    SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
-    DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
-    
-}                            
 
-/**
- * @brief 配置GPIO
- *
- */
-void GPIO_Configuration(void)
-{
-    GPIO_InitTypeDef GPIO_InitStructure = {0};
-
-    ///////uart初始化
-    GPIO_InitStructure.Pins = DEBUG_UART_TX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
-
-    GPIO_InitStructure.Pins = DEBUG_UART_RX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
-
-    //UART TX RX 复用
-    DEBUG_UART_AFTX;
-    DEBUG_UART_AFRX;
-
-#if 0
-    ////1、UART1的通信引脚配置---PA06，开漏输出
-    GPIO_WritePin(CW_GPIOA, GPIO_PIN_6,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
-    GPIO_InitStructure.Pins = GPIO_PIN_6;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
-    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-     //UART TX RX 复用
-    PA06_AFx_UART1TXD();
-#else
-    Gpio_icp_uart_config();
-#endif
-
-    //////PB02 LED2引脚初始化
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Pins = GPIO_PIN_2;
-    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-
-    //////PB03 LED1引脚初始化
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Pins = GPIO_PIN_3;
-    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-
-    ///////PB04 S1按键引脚初始化
-    GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.Pins = GPIO_PIN_4;
-    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-
-    ///////PA06 S2按键引脚初始化
-    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.Pins = GPIO_PIN_6;
-    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-
-    ///IIC初始化
-    PA05_AFx_I2C1SDA();
-	PA06_AFx_I2C1SCL();
-    GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
-
-    
-}
-
-/**
- * @brief 配置UART
- *
- */
-void UART_Configuration(void)
-{
-    UART_InitTypeDef UART_InitStructure = {0};
-
-    UART_InitStructure.UART_BaudRate = DEBUG_UART_BaudRate;
-    UART_InitStructure.UART_Over = UART_Over_16;
-    UART_InitStructure.UART_Source = UART_Source_PCLK;
-    UART_InitStructure.UART_UclkFreq = DEBUG_UART_UclkFreq;
-    UART_InitStructure.UART_StartBit = UART_StartBit_FE;
-    UART_InitStructure.UART_StopBits = UART_StopBits_1;
-    UART_InitStructure.UART_Parity = UART_Parity_No ;
-    UART_InitStructure.UART_HardwareFlowControl = UART_HardwareFlowControl_None;
-    UART_InitStructure.UART_Mode = UART_Mode_Rx | UART_Mode_Tx;
-    UART_Init(DEBUG_UARTx, &UART_InitStructure);
-
-    DEBUG_UARTx->CR1_f.SIGNAL = 1;//配置串口UART2为单线半双工模式
-
-    UART_Init(CW_UART1, &UART_InitStructure);
-    CW_UART1->CR1_f.SIGNAL = 1;//配置串口UART1为单线半双工模式
-}
-
-/**
- * @brief 配置NVIC
- *
- */
-void NVIC_Configuration(void)
-{
-    __disable_irq();
-    //优先级，无优先级分组
-    NVIC_SetPriority(DEBUG_UART_IRQ, 0);
-    //UARTx中断使能
-    NVIC_EnableIRQ(DEBUG_UART_IRQ);
-
-    //////ATIMER中断使能
-    // __disable_irq();
-    NVIC_SetPriority(ATIMER_IRQ, 1);
-    NVIC_EnableIRQ(ATIMER_IRQ);
-    // __enable_irq();
-    //////
-
-    //IIC中断使能
-#if 0
-    NVIC_EnableIRQ(I2C1_IRQn);
-#endif
-    __enable_irq();
-}
 
 // ////////中断服务程序
 void ATIM_IRQHandlerCallBack(void)

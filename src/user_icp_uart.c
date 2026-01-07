@@ -16,25 +16,16 @@ uint8_t icp_cmdcnt;
 uint8_t icp_cmdtimer;
  // 传给耳机的电量百分比
 uint8_t BatteryEarPrecent;  
-void Gpio_icp_uart_config(void)
-{
-    GPIO_InitTypeDef GPIO_InitStructure = {0};
-    ////1、UART1的通信引脚配置---PA03，开漏输出
-    GPIO_WritePin(CW_GPIOA, GPIO_PIN_3,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
-    GPIO_InitStructure.Pins = GPIO_PIN_3;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
-    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-     //UART TX RX 复用
-    // PA03_AFx_UART2TXD();//PA03_AFx_GPIO()
-}
+
 
 void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 {
-    PA03_AFx_UART2TXD();//
+    COMM_TX1_UART_AFTX;//
     SysTickDelay(100);
     UART_SendBuff(CW_UART2, wdata,length);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-    PA03_AFx_GPIO();
+    // PA03_AFx_GPIO();
+    COMM_TX1_DISABLE;
     SysTickDelay(100);
 }
 
@@ -124,12 +115,13 @@ uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
 #elif 1
     UART_Write_Byte(&UART0_tx_buff[0],j);
 #else 
-    PA03_AFx_UART2TXD();//
+    COMM_TX1_UART_AFTX;//
     SysTickDelay(1000);
     // UART_SendString(CW_UART2, &UART0_tx_buff[0]);
     UART_SendBuff(CW_UART2, &UART0_tx_buff[0],j);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-    PA03_AFx_GPIO();
+    // PA03_AFx_GPIO();
+    COMM_TX1_DISABLE;
     SysTickDelay(1000);
 #endif
 	return 1;
@@ -172,9 +164,11 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         }    
 		else 
 		{
-			SY8805_COML_TX_OUT_MODE;
+			// SY8805_COML_TX_OUT_MODE;
+            COMM_TX1_UART_AFTX;
 			SY8805_COML_OUT_L;
-			SY8805_COMR_TX_OUT_MODE;
+			// SY8805_COMR_TX_OUT_MODE;
+            COMM_TX2_UART_AFTX;
 			SY8805_COMR_OUT_L;
 			// SY8805_COMR1_TX_OUT_MODE;
 			// SY8805_COMR1_OUT_L;
@@ -335,7 +329,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 #if 1
         if(UART0_rx_timout == 0)
         {
-            PA03_AFx_GPIO();
+            // PA03_AFx_GPIO();
+            COMM_TX1_DISABLE;
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
             //debug_print("<-T:", 0);
             //for(i=0;i<(UART0_rx_buff[2]+5);i++)
@@ -349,7 +344,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         if(UART0_rx_succ)
         {
             //UART0_rx_succ = 0; 
-            PA03_AFx_GPIO();
+            // PA03_AFx_GPIO();
+            COMM_TX1_DISABLE;
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             if(crc == UART0_rx_crc)
             {
