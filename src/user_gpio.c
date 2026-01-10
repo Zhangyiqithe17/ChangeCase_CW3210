@@ -1,21 +1,9 @@
 
 #include "user_gpio.h"
 
-void Gpio_icp_uart_config(void)
-{
-    GPIO_InitTypeDef GPIO_InitStructure = {0};
-    ////1¡¢UART1µÄÍ¨ĞÅÒı½ÅÅäÖÃ---PA03£¬¿ªÂ©Êä³ö
-    //TX1
-    GPIO_WritePin(COMM_UART_TX1_GPIO_PORT, COMM_UART_TX1_GPIO_PIN,GPIO_Pin_SET);    // ÉèÖÃTXDµÄÄ¬ÈÏµçÆ½Îª¸ß£¬¿ÕÏĞ
-    GPIO_InitStructure.Pins = COMM_UART_TX1_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//¿ªÂ©Êä³ö
-    GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
-     //UART TX RX ¸´ÓÃ
-    // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE()
-}
 
 /**
- * @brief ÅäÖÃRCC
+ * @brief é…ç½®RCC
  *
  */
 void RCC_Configuration(void)
@@ -23,21 +11,101 @@ void RCC_Configuration(void)
     //SYSCLK = HSI = 8MHz = HCLK = PCLK
     // SYSCTRL_HSI_Enable(SYSCTRL_HSIOSC_DIV6);
 
-    //ÍâÉèÊ±ÖÓÊ¹ÄÜ
+    //å¤–è®¾æ—¶é’Ÿä½¿èƒ½
     SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
     DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
     
 }  
 
+uint8_t Pin_to_Pin(uint8_t pin)
+{
+    return 0x1<<(pin/2);
+}
+
+GPIO_TypeDef* Pin_to_Port(uint8_t pin)
+{
+    // if(pin%2 == 0)
+    //     return CW_GPIOA;
+    // else    
+    //     return CW_GPIOB;
+    return ((pin%2)?CW_GPIOB:CW_GPIOA);
+}
+
 /**
- * @brief ÅäÖÃGPIO
+ * @brief é…ç½®LED
+ *
+ */
+void LED_Configuration(uint8_t LED_Pins)
+{
+    ////// LEDå¼•è„šåˆå§‹åŒ–
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Pins = Pin_to_Pin(LED_Pins);
+    GPIO_Init(Pin_to_Port(LED_Pins), &GPIO_InitStructure);
+} 
+
+/**
+ * @brief é…ç½®KEY
+ *
+ */
+void KEY_Configuration(uint8_t KEY_Pins)
+{
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    ////// KEYå¼•è„šåˆå§‹åŒ–
+    GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Pins = Pin_to_Pin(KEY_Pins);
+    GPIO_Init(Pin_to_Port(KEY_Pins), &GPIO_InitStructure);
+} 
+/**
+ * @brief é…ç½®UART
+ *
+ */
+void Gpio_icp_uart_config(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    ////1ã€UART1çš„é€šä¿¡å¼•è„šé…ç½®---PA03ï¼Œå¼€æ¼è¾“å‡º
+    //TX1
+    GPIO_WritePin(COMM_UART_TX1_GPIO_PORT, COMM_UART_TX1_GPIO_PIN,GPIO_Pin_SET);    // è®¾ç½®TXDçš„é»˜è®¤ç”µå¹³ä¸ºé«˜ï¼Œç©ºé—²
+    GPIO_InitStructure.Pins = COMM_UART_TX1_GPIO_PIN;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//å¼€æ¼è¾“å‡º
+    GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
+     //UART TX RX å¤ç”¨
+    // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE()
+}
+
+/**
+ * @brief é…ç½®IIC
+ *
+ */
+void IIC_Configuration(uint8_t IICx)
+{
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    if(IICx == IIC1){
+        // PA05_AFx_I2C1SDA();
+        IIC1_SDA_AFx;
+        // PA06_AFx_I2C1SCL();
+        IIC1_SCL_AFx;
+        // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
+        GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);
+        GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+        // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+        GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+    }
+    
+} 
+
+/**
+ * @brief é…ç½®GPIO
  *
  */
 void GPIO_Configuration(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
-    ///////uart³õÊ¼»¯
+    ///////uartåˆå§‹åŒ–
     GPIO_InitStructure.Pins = DEBUG_UART_TX_GPIO_PIN;
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
@@ -46,58 +114,61 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
-    //UART TX RX ¸´ÓÃ
+    //UART TX RX å¤ç”¨
     DEBUG_UART_AFTX;
     DEBUG_UART_AFRX;
 
 #if 0
-    ////1¡¢UART1µÄÍ¨ĞÅÒı½ÅÅäÖÃ---PA06£¬¿ªÂ©Êä³ö
-    GPIO_WritePin(CW_GPIOA, GPIO_PIN_6,GPIO_Pin_SET);    // ÉèÖÃTXDµÄÄ¬ÈÏµçÆ½Îª¸ß£¬¿ÕÏĞ
+    ////1ã€UART1çš„é€šä¿¡å¼•è„šé…ç½®---PA06ï¼Œå¼€æ¼è¾“å‡º
+    GPIO_WritePin(CW_GPIOA, GPIO_PIN_6,GPIO_Pin_SET);    // è®¾ç½®TXDçš„é»˜è®¤ç”µå¹³ä¸ºé«˜ï¼Œç©ºé—²
     GPIO_InitStructure.Pins = GPIO_PIN_6;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//¿ªÂ©Êä³ö
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//å¼€æ¼è¾“å‡º
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-     //UART TX RX ¸´ÓÃ
+     //UART TX RX å¤ç”¨
     PA06_AFx_UART1TXD();
 #else
     Gpio_icp_uart_config();
 #endif
+    // //PB02 LED2å¼•è„šåˆå§‹åŒ–
+    // GPIO_InitStructure.IT = GPIO_IT_NONE;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_InitStructure.Pins = GPIO_PIN_2;
+    // GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
+    LED_Configuration(PB02);
 
-    //////PB02 LED2Òı½Å³õÊ¼»¯
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Pins = GPIO_PIN_2;
-    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
+    //////PB03 LED1å¼•è„šåˆå§‹åŒ–
+    // GPIO_InitStructure.IT = GPIO_IT_NONE;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_InitStructure.Pins = GPIO_PIN_3;
+    // GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
+    LED_Configuration(PB03);
 
-    //////PB03 LED1Òı½Å³õÊ¼»¯
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Pins = GPIO_PIN_3;
-    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
+    // ///////PB04 S1æŒ‰é”®å¼•è„šåˆå§‹åŒ–
+    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Pins = GPIO_PIN_4;
+    // GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
+    KEY_Configuration(PB04);
 
-    ///////PB04 S1°´¼üÒı½Å³õÊ¼»¯
-    GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.Pins = GPIO_PIN_4;
-    GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-
-    ///////PA06 S2°´¼üÒı½Å³õÊ¼»¯
+    ///////PA06 S2æŒ‰é”®å¼•è„šåˆå§‹åŒ–
     // GPIO_InitStructure.IT = GPIO_IT_FALLING;
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     // GPIO_InitStructure.Pins = GPIO_PIN_6;
     // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+    // KEY_Configuration(PA06);
 
-    ///IIC³õÊ¼»¯
-    PA05_AFx_I2C1SDA();
-	PA06_AFx_I2C1SCL();
-    GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
-
+    ///IICåˆå§‹åŒ–
+    // PA05_AFx_I2C1SDA();
+	// PA06_AFx_I2C1SCL();
+    // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+    IIC_Configuration(IIC1);
     
 }
 
 /**
- * @brief ÅäÖÃUART
+ * @brief é…ç½®UART
  *
  */
 void UART_Configuration(void)
@@ -114,28 +185,28 @@ void UART_Configuration(void)
     UART_InitStructure.UART_HardwareFlowControl = UART_HardwareFlowControl_None;
     UART_InitStructure.UART_Mode = UART_Mode_Rx | UART_Mode_Tx;
     UART_Init(DEBUG_UARTx, &UART_InitStructure);
-    DEBUG_UARTx->CR1_f.SIGNAL = 1;//ÅäÖÃÎªµ¥Ïß°ëË«¹¤Ä£Ê½
+    DEBUG_UARTx->CR1_f.SIGNAL = 1;//é…ç½®ä¸ºå•çº¿åŠåŒå·¥æ¨¡å¼
 
     // if(DEBUG_UARTx != COMM_TX1_UARTx)
     {
         UART_InitStructure.UART_BaudRate = COMM_UART_BaudRate;
         UART_InitStructure.UART_UclkFreq = COMM_UART_UclkFreq;
         UART_Init(COMM_TX1_UARTx, &UART_InitStructure);
-        COMM_TX1_UARTx->CR1_f.SIGNAL = 1;//ÅäÖÃÎªµ¥Ïß°ëË«¹¤Ä£Ê½
+        COMM_TX1_UARTx->CR1_f.SIGNAL = 1;//é…ç½®ä¸ºå•çº¿åŠåŒå·¥æ¨¡å¼
     }
     
 }
 
 /**
- * @brief ÅäÖÃNVIC
- * ÖĞ¶ÏÊ¹ÄÜ
+ * @brief é…ç½®NVIC
+ * ä¸­æ–­ä½¿èƒ½
  */
 void NVIC_Configuration(void)
 {
     __disable_irq();
-    //ÓÅÏÈ¼¶£¬ÎŞÓÅÏÈ¼¶·Ö×é
+    //ä¼˜å…ˆçº§ï¼Œæ— ä¼˜å…ˆçº§åˆ†ç»„
     // NVIC_SetPriority(DEBUG_UART_IRQ, 0);
-    //UARTxÖĞ¶ÏÊ¹ÄÜ
+    //UARTxä¸­æ–­ä½¿èƒ½
     NVIC_EnableIRQ(DEBUG_UART_IRQ);
 #if (COMM_TX1_UART_IRQ != DEBUG_UART_IRQ)
     NVIC_EnableIRQ(COMM_TX1_UART_IRQ);
@@ -144,14 +215,14 @@ void NVIC_Configuration(void)
 #if (COMM_TX2_UART_IRQ != DEBUG_UART_IRQ)
     NVIC_EnableIRQ(COMM_TX2_UART_IRQ);
 #endif
-    //////ATIMERÖĞ¶ÏÊ¹ÄÜ
+    //////ATIMERä¸­æ–­ä½¿èƒ½
     // __disable_irq();
     NVIC_SetPriority(ATIMER_IRQ, 1);
     NVIC_EnableIRQ(ATIMER_IRQ);
     // __enable_irq();
     //////
 
-    //IICÖĞ¶ÏÊ¹ÄÜ
+    //IICä¸­æ–­ä½¿èƒ½
 #if 0
     NVIC_EnableIRQ(I2C1_IRQn);
 #endif

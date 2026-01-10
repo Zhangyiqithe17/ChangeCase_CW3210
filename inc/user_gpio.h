@@ -35,17 +35,44 @@
 // #define PB08    17 ///2=8
 ///////////////////////////////////////////
 
+/////key pin////
+#define KEY1_PIN         PB04
+#define KEY2_PIN         PA08
+////////////////
+
+/////LED pin////
+#define LED_PIN         PB02
+////////////////
+
 /////uart pin////
 #define DEBUG_TX_PIN    PB05
 #define DEBUG_RX_PIN    PB06
 #define COMM_TX1_PIN    PA03
-#define COMM_TX2_PIN    PA03
+#define COMM_TX2_PIN    PA08
 ////////////////
 
+/////IIC pin////
+#define IIC1            1
+#define IIC2            2
+//SDA: PA00 PA05 PA07 PB00 PB05
+//和sy8805通讯
+#define IIC1_SDA_PIN    PA05  
+
+//SCL: PA01 PA06 PA08 PB01 PB06
+//和sy8805通讯
+#define IIC1_SCL_PIN    PA06     
+
+////////////////
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #define IS_UART1_PIN(PINn)          ((PINn == PA00) || (PINn == PA01) || (PINn == PA05) || (PINn == PA06) || \
                                      (PINn == PA07) || (PINn == PA08) || (PINn == PB00) || (PINn == PB01) )
 #define IS_UART2_PIN(PINn)          ((PINn == PA03) || (PINn == PA04) || (PINn == PB02) || (PINn == PB03) || \
                                      (PINn == PB04) || (PINn == PB05) || (PINn == PB06) )
+
+// #define PIN_TO_PIN(PINn)            (0x1<<(pin/2))
+// #define PIN_TO_PORT(PINn)           ((pin%2)?CW_GPIOB:CW_GPIOA)
+                                  
 /////uart init////
 
 ////////////////
@@ -56,8 +83,6 @@
 #define  DEBUG_UART_APBClkENx          SYSCTRL_APBPeriphClk_Enable1
 #define  DEBUG_UART_BaudRate           9600
 #define  DEBUG_UART_UclkFreq           8000000
-
-
 
 //UARTx GPIO
 // #define  DEBUG_UART_GPIO_CLK           (SYSCTRL_AHB_PERIPH_GPIOB)
@@ -249,6 +274,7 @@
 #else
 #error("COM TX1 GPIOB define err")
 #endif
+
 #if (COMM_TX1_PIN/2 == 0)
 #define COMM_UART_TX1_GPIO_PIN          GPIO_PIN_0
 #elif (COMM_TX1_PIN/2 == 1)
@@ -279,6 +305,7 @@
 #else
 #error("COM TX2 GPIOB define err")
 #endif
+
 #if (COMM_TX2_PIN/2 == 0)
 #define COMM_UART_TX2_GPIO_PIN          GPIO_PIN_0
 #elif (COMM_TX2_PIN/2 == 1)
@@ -438,9 +465,40 @@
 #elif (IS_UART2_PIN(COMM_TX2_PIN))
 #define  COMM_TX2_UART_IRQ                UART2_IRQn
 #endif
+//////////////////////////////////////////////////////////////////////////
 
+///IIC1 SDA
+#if (IIC1_SDA_PIN == PA00)
+#define IIC1_SDA_AFx                 PA00_AFx_I2C1SDA()
+#elif (IIC1_SDA_PIN == PA05)
+#define IIC1_SDA_AFx                 PA05_AFx_I2C1SDA()
+#elif (IIC1_SDA_PIN == PA07)
+#define IIC1_SDA_AFx                 PA07_AFx_I2C1SDA()
+#elif (IIC1_SDA_PIN == PB00)
+#define IIC1_SDA_AFx                 PB00_AFx_I2C1SDA()
+#elif (IIC1_SDA_PIN == PB05)
+#define IIC1_SDA_AFx                 PB05_AFx_I2C1SDA()
+#else
+#error("IIC1 SDA Pin err")
+#endif
 
+///IIC1 SCL
+#if (IIC1_SCL_PIN == PA01)
+#define IIC1_SCL_AFx                PA01_AFx_I2C1SCL()
+#elif (IIC1_SCL_PIN == PA06)
+#define IIC1_SCL_AFx                PA06_AFx_I2C1SCL()
+#elif (IIC1_SCL_PIN == PA08)
+#define IIC1_SCL_AFx                PA08_AFx_I2C1SCL()
+#elif (IIC1_SCL_PIN == PB01)
+#define IIC1_SCL_AFx                PB01_AFx_I2C1SCL()
+#elif (IIC1_SCL_PIN == PB06)
+#define IIC1_SCL_AFx                PB06_AFx_I2C1SCL()
+#else
+#error("IIC1 SCL Pin err")
+#endif
 ///////////////////////////////////////////////////////////////////////////
+uint8_t Pin_to_Pin(uint8_t pin);
+GPIO_TypeDef* Pin_to_Port(uint8_t pin);
 void Gpio_icp_uart_config(void);
 void RCC_Configuration(void);
 void GPIO_Configuration(void);
