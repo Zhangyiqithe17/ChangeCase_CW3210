@@ -160,6 +160,9 @@ int32_t main(void)
     // printf("II:%x %x %x ",(GPIO_TypeDef*)DEBUG_UART_TX_GPIO_PORT,(GPIO_TypeDef*)CW_GPIOA,(GPIO_TypeDef*)CW_GPIOB);
     // printf("PA4:%x PB6:%x",Pin_to_Pin(PA04),(GPIO_TypeDef*)Pin_to_Port(PB06));
 	UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
+
+    
+    LED_IIC_Set();
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     while(1)
     {

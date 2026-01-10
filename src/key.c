@@ -91,12 +91,10 @@ void Task_Key_Process(void)
         {
             printf("Single click\n");
 #if 0
-            IIC_Send_p = &u8Senddata2[0];
-            IIC_Send_length = 16;
-            IIC_Comm_cnt = 1;
-#else
-            ICP_Write(0x01,0x57);
+            ICP_Write(SY8805_ADDR,0x01,0x57);
             // IIC_Comm_cnt = 1;
+#else
+            ICP_Write(SY8805_ADDR,0x01,0x57);
 #endif
             
         }
@@ -108,19 +106,20 @@ void Task_Key_Process(void)
             IIC_Send_length = 16;
             IIC_Comm_cnt = 1;       
 #else
-            ICP_Read(0x13);
+            ICP_Read(SY8805_ADDR,0x13);
             // IIC_Comm_cnt = 1; 
 #endif
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
-            PA03_AFx_UART2TXD();//
+            COMM_TX1_UART_AFTX;//
             SysTickDelay(1000);
             // UART_SendData_8bit(CW_UART2,UART1_send_Data);//
             // UART_SendString(CW_UART2, "Hello");
             UART_SendString(CW_UART2, &UART1_send_Data[0]);
 		    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-            PA03_AFx_GPIO();
+            // PA03_AFx_GPIO();
+            COMM_TX1_DISABLE;
             SysTickDelay(1000);
 			printf(" Trible click\n");		
         }

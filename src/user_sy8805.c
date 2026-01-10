@@ -57,7 +57,7 @@ uint8_t sy8805_st_bVOR_Ioff;// VOR 轻载状态
 extern I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, uint8_t* pu8Data, uint32_t u32Len);
 extern I2C_ErrorDef I2C_MasterRecDataFromSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, uint8_t* pu8Data, uint32_t u32Len);
 
-uint8_t ICP_Read(uint8_t reg)
+uint8_t ICP_Read(uint8_t Addr,uint8_t reg)
 {
     uint8_t send_ret = 0;
     uint32_t Send_Time = 0;
@@ -65,12 +65,12 @@ uint8_t ICP_Read(uint8_t reg)
     IIC_Readdata = reg; //寄存器地址
     IIC_Send_p = &IIC_Readdata;
     IIC_Send_length = 1;
-    send_ret = I2C_MasterSendDataToSlave(CW_I2C1,I2C_SLAVEADDRESS,IIC_Send_p,IIC_Send_length);
+    send_ret = I2C_MasterSendDataToSlave(CW_I2C1,Addr,IIC_Send_p,IIC_Send_length);
     printf("Re:%d-%d\n",send_ret,IIC_Readdata);
     return 0;
 }
 
-void ICP_Write(uint8_t reg, uint8_t wbuf)
+void ICP_Write(uint8_t Addr,uint8_t reg, uint8_t wbuf)
 {
     uint8_t send_ret = 0;
     uint32_t Send_Time = 0;
@@ -78,20 +78,20 @@ void ICP_Write(uint8_t reg, uint8_t wbuf)
     IIC_Writedata[0] = reg;//寄存器地址
     IIC_Writedata[1] = wbuf;//写入数值
     IIC_Send_p = &IIC_Writedata[0];
-    send_ret = I2C_MasterSendDataToSlave(CW_I2C1,I2C_SLAVEADDRESS,IIC_Send_p,IIC_Send_length);
+    send_ret = I2C_MasterSendDataToSlave(CW_I2C1,Addr,IIC_Send_p,IIC_Send_length);
     printf("Wr:%d\n",send_ret);
 }
 
 
 uint8_t IIC_TX( uint8_t reg, uint8_t wbuf)
 {
-	ICP_Write(reg, wbuf);
+	ICP_Write(SY8805_ADDR,reg, wbuf);
 	return 1;
 }
 
 uint8_t IIC_RX( uint8_t reg, uint8_t *rbuf)
 {
-	(*rbuf) =  ICP_Read(reg);
+	(*rbuf) =  ICP_Read(SY8805_ADDR,reg);
 	return 1;
 }
 
@@ -105,7 +105,7 @@ uint8_t IIC_RX( uint8_t reg, uint8_t *rbuf)
 *****************************************************************/
 void SY8805_VFLOAT_Set( VFLOAT_SET_TYPE VFLOAT_SET_NUM)
 {
-	ICP_Write(RegAddr_SY8805_VFLOAT ,VFLOAT_SET_NUM) ;
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_VFLOAT ,VFLOAT_SET_NUM) ;
 }
 
 /****************************************************************
@@ -117,7 +117,7 @@ void SY8805_VFLOAT_Set( VFLOAT_SET_TYPE VFLOAT_SET_NUM)
 *****************************************************************/
 void SY8805_ICC_Set( ICC_SET_TYPE ICC_SET_NUM )
 {
-  	ICP_Write(RegAddr_SY8805_ICC ,ICC_SET_NUM) ;
+  	ICP_Write(SY8805_ADDR,RegAddr_SY8805_ICC ,ICC_SET_NUM) ;
 }
 
 /****************************************************************
@@ -402,7 +402,7 @@ void SY8805_BOOST_En( Stat_TYPE boosten)
 {
 	sy8805_bst_comm_en &= 0xfe;
 	sy8805_bst_comm_en |= boosten;
-	ICP_Write(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
 }
 /****************************************************************
  ** Function     : set SY8805 xSen 
@@ -616,7 +616,7 @@ uint8_t SY8805_VOX_Disable_ADT( Stat_TYPE DIS_ADT)
 *****************************************************************/
 uint8_t SY8805_Get_Hall_State(void)
 {
-	if(ICP_Read(RegAddr_SY8805_ChipSTA) & SY8805_HALL)
+	if(ICP_Read(SY8805_ADDR,RegAddr_SY8805_ChipSTA) & SY8805_HALL)
 		return 1;
 	else 
 		return 0;
@@ -632,7 +632,7 @@ uint8_t SY8805_Get_Hall_State(void)
 void SY8805_InitFun(void)
 {
 	uint8_t rxdata ;
-	rxdata = ICP_Read(RegAddr_SY8805_I2C_DevID) ;
+	rxdata = ICP_Read(SY8805_ADDR,RegAddr_SY8805_I2C_DevID) ;
 	if(rxdata != 0x06)
 	{
 		//printf("err devid=%x\n", (int)rxdata);
@@ -643,8 +643,8 @@ void SY8805_InitFun(void)
 
 	// if(devid == SY8805_DEV0)
 	{
-		ICP_Write(RegAddr_SY8805_IRQ_EN0, 0xf7);//0xb7
-		ICP_Write(RegAddr_SY8805_IRQ_EN1, 0x38);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xf7);//0xb7
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0x38);
 	}
 	// else
 	// {
@@ -661,21 +661,21 @@ void SY8805_InitFun(void)
 		//VDPM_Mode_SY8805.VDPM_Sel = VDPM_VIN ;
 		//VDPM_Mode_SY8805.VDPM_Voltage_Set = VDPM_4P5V ;
 		//SY8805_VDPM_Conf(VDPM_Mode_SY8805) ;
-		ICP_Write(RegAddr_SY8805_VDPM_VDD_ChgEn, 0x20); // VDPM_VIN, VDPM_4P5V
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_VDPM_VDD_ChgEn, 0x20); // VDPM_VIN, VDPM_4P5V
 		sy8805_vdpm_vdd_chgen = 0x20;
 			
 		// config VFLOAT ,ICC ,ITC ,ITERM ,PMID
 		//SY8805_VFLOAT_Set(VFLOAT_SET_4200mV);  // VFLOAT
-		ICP_Write(RegAddr_SY8805_VFLOAT, VFLOAT_SET_4200mV);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_VFLOAT, VFLOAT_SET_4200mV);
 		//SY8805_ICC_Set(ICC_SET_40mA);  // ICC
-		ICP_Write(RegAddr_SY8805_ICC, ICC_SET_40mA);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_ICC, ICC_SET_40mA);
 		//SY8805_ITC_Set(ITC_SET_20mA);
 		//SY8805_ITERM_Set(ITERM_SET_50mA);
-		ICP_Write(RegAddr_SY8805_ITC_ITERM, ITERM_SET_50mA);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_ITC_ITERM, ITERM_SET_50mA);
 		//SY8805_PMID_Set(4600);  // PMID = 4600 mV
 		// enable BOOST auto switch to PTM
 		//SY8805_BOOST_PMID_MODE(AutoPTM) ;
-		ICP_Write(RegAddr_SY8805_VPMID, 0x34);// AutoPTM, 0x24 PMID=4.6V 0x34 5V
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_VPMID, 0x34);// AutoPTM, 0x24 PMID=4.6V 0x34 5V
 	
 		// enable HALL 0->1 edge wakeup shipmode
 		//SY8805_HALL_WakeupShipmode(HALL_PosEdge ,SetBit) ;
@@ -683,10 +683,10 @@ void SY8805_InitFun(void)
 		//SY8805_LKEY_RstVDD(SetBit) ;
 		// enable reset VDD by VIN plug in 
 		//SY8805_VINPlug_RstVDD(SetBit) ;
-		ICP_Write(RegAddr_SY8805_RstWakeup, 0x09);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_RstWakeup, 0x09);
 	}
 
-	ICP_Write(RegAddr_SY8805_VOX_Conf, 0x74);
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x74);
 	sy8805_bst_comm_en = 0;
 }
 

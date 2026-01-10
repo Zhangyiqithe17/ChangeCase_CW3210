@@ -98,6 +98,30 @@ void IIC_Configuration(uint8_t IICx)
 } 
 
 /**
+ * @brief 配置LED驱动
+ *
+ */
+void LED_IIC_Set(void)
+{
+    uint8_t LED_IIC_ADDR = 0xB6;
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Pins = Pin_to_Pin(RSTN_PIN);
+    GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
+    SysTickDelay(1);
+    PB04_SETHIGH();//RSTN拉高
+    SysTickDelay(50);
+    ICP_Write(LED_IIC_ADDR,0x02,0x00);
+    ICP_Write(LED_IIC_ADDR,0x03,0x00);
+    ICP_Write(LED_IIC_ADDR,0x11,0x90);
+#if 0 //配置为LED模式
+    ICP_Write(LED_IIC_ADDR,0x12,0x00);
+    ICP_Write(LED_IIC_ADDR,0x13,0x00);
+#endif
+}
+
+/**
  * @brief 配置GPIO
  *
  */
@@ -118,51 +142,10 @@ void GPIO_Configuration(void)
     DEBUG_UART_AFTX;
     DEBUG_UART_AFRX;
 
-#if 0
-    ////1、UART1的通信引脚配置---PA06，开漏输出
-    GPIO_WritePin(CW_GPIOA, GPIO_PIN_6,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
-    GPIO_InitStructure.Pins = GPIO_PIN_6;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
-    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-     //UART TX RX 复用
-    PA06_AFx_UART1TXD();
-#else
     Gpio_icp_uart_config();
-#endif
-    // //PB02 LED2引脚初始化
-    // GPIO_InitStructure.IT = GPIO_IT_NONE;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_InitStructure.Pins = GPIO_PIN_2;
-    // GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-    LED_Configuration(PB02);
-
-    //////PB03 LED1引脚初始化
-    // GPIO_InitStructure.IT = GPIO_IT_NONE;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_InitStructure.Pins = GPIO_PIN_3;
-    // GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-    LED_Configuration(PB03);
-
-    // ///////PB04 S1按键引脚初始化
-    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.Pins = GPIO_PIN_4;
-    // GPIO_Init(CW_GPIOB, &GPIO_InitStructure);
-    KEY_Configuration(PB04);
-
-    ///////PA06 S2按键引脚初始化
-    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.Pins = GPIO_PIN_6;
-    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-    // KEY_Configuration(PA06);
-
-    ///IIC初始化
-    // PA05_AFx_I2C1SDA();
-	// PA06_AFx_I2C1SCL();
-    // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+    // LED_Configuration(PB02);
+    // LED_Configuration(PB03);
+    KEY_Configuration(KEY2_PIN);
     IIC_Configuration(IIC1);
     
 }

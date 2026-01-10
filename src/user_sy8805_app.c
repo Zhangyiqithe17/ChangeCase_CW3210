@@ -217,11 +217,11 @@ void SY8805_IQR_Handle(void)
 
     if(1)
     {           
-        st_temp[0] = ICP_Read(RegAddr_SY8805_FAULT_STA0);
-        st_temp[1] = ICP_Read(RegAddr_SY8805_FAULT_STA1);
-        st_temp[2] = ICP_Read(RegAddr_SY8805_FAULT_STA2); 
-		st_temp[3] = ICP_Read(RegAddr_SY8805_ChipSTA);
-		st_temp[4] = ICP_Read(RegAddr_SY8805_VOX_STA);
+        st_temp[0] = ICP_Read(SY8805_ADDR,RegAddr_SY8805_FAULT_STA0);
+        st_temp[1] = ICP_Read(SY8805_ADDR,RegAddr_SY8805_FAULT_STA1);
+        st_temp[2] = ICP_Read(SY8805_ADDR,RegAddr_SY8805_FAULT_STA2); 
+		st_temp[3] = ICP_Read(SY8805_ADDR,RegAddr_SY8805_ChipSTA);
+		st_temp[4] = ICP_Read(SY8805_ADDR,RegAddr_SY8805_VOX_STA);
 		sy8805_fault_sta0 = st_temp[0];
 		sy8805_fault_sta1 = st_temp[1];
 		sy8805_fault_sta2 = st_temp[2];
@@ -258,11 +258,11 @@ void SY8805_IQR_Handle(void)
 
 		if(st_temp[0]&0xe0)
 		{
-			ICP_Write(RegAddr_SY8805_FAULT_STA0, 0xe0);
+			ICP_Write(SY8805_ADDR,RegAddr_SY8805_FAULT_STA0, 0xe0);
 		}
 		if(st_temp[0]&SY8805_I2C_WDT_WC)
 		{
-			ICP_Write(RegAddr_SY8805_FAULT_STA1, SY8805_I2C_WDT_WC);
+			ICP_Write(SY8805_ADDR,RegAddr_SY8805_FAULT_STA1, SY8805_I2C_WDT_WC);
 		}
 #ifdef ENABLE_FACTORY_TEST
         if(uart_testmode)
@@ -389,7 +389,7 @@ void SY8805_Case_Charge_Setting(void)
     {
         // 设置恒流充电电流1C
 		// Ntc_big_current_flag = true;
-		ICP_Write(RegAddr_SY8805_ICC ,USB_CHARGING_FULL_CURRENT) ;
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_ICC ,USB_CHARGING_FULL_CURRENT) ;
         #ifdef ENABLE_PRINT_CHARGE
         printf("full_chg\n");
         #endif
@@ -408,7 +408,7 @@ void SY8805_Case_Charge_Setting(void)
     {
 		// Ntc_big_current_flag = false;
         // 设置恒流充电电流0.5C
-		ICP_Write(RegAddr_SY8805_ICC ,USB_CHARGING_HALF_CURRENT) ;
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_ICC ,USB_CHARGING_HALF_CURRENT) ;
         #ifdef ENABLE_PRINT_CHARGE
         printf("half_chg\n");
         #endif
@@ -427,7 +427,7 @@ void SY8805_Case_Charge_Setting(void)
     else if(chargeset == CASE_MIN_CHARGE)
     {
         // 设置恒流充电电流0.1C
-		ICP_Write(RegAddr_SY8805_ICC ,CHARGING_MIN_CURRENT) ;
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_ICC ,CHARGING_MIN_CURRENT) ;
         #ifdef ENABLE_PRINT_CHARGE
         printf("min_chg\n");
         #endif
@@ -436,7 +436,7 @@ void SY8805_Case_Charge_Setting(void)
     else if(chargeset == CASE_MIN_CHARGE)
     {
 		// Ntc_big_current_flag = false;
-		ICP_Write(RegAddr_SY8805_ICC ,CHARGING_MIN_CURRENT) ;
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_ICC ,CHARGING_MIN_CURRENT) ;
         // #ifdef ENABLE_PRINT_CHARGE
         // printf("close_chg\n");
         // #endif

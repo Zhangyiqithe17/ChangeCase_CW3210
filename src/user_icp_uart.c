@@ -145,7 +145,7 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         	{
         		//SY8805_VOXL_COMM_En(SetBit);
         		sy8805_bst_comm_en |= SY8805_EnCOMVOL;
-				ICP_Write(RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
+				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
 				// SY8805_COML_TX_OUT_MODE;
 				// SY8805_COML_OUT_L;
 				Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
@@ -154,7 +154,7 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 			{
 				//SY8805_VOXR_COMM_En(SetBit);
 				sy8805_bst_comm_en |= SY8805_EnCOMVOR;
-				ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
 				// SY8805_COMR_TX_OUT_MODE;
 				// SY8805_COMR_OUT_L;
 				Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
@@ -174,7 +174,7 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 			// SY8805_COMR1_OUT_L;
 			// 升压模式
 			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOL|SY8805_EN_VOR);
-			ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+			ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
 	        // delay1ms(20);
             SysTickDelay(20);
 		}
@@ -185,8 +185,8 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         Earphone_stop_cnt[EP_R] = 0;
 		sy8805_bst_comm_en = temp_data;
 		{
-			ICP_Write(RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
-			// ICP_Write(RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+			ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
+			// ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
 		}
     	SleepTimer = DELAY_TO_SLEEP;
     }

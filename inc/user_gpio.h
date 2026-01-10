@@ -41,6 +41,7 @@
 ////////////////
 
 /////LED pin////
+#define RSTN_PIN        PB04
 #define LED_PIN         PB02
 ////////////////
 
@@ -497,10 +498,24 @@
 #error("IIC1 SCL Pin err")
 #endif
 ///////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////
+#if (KEY2_PIN == PA08)
+#define KEY_S1_PRESS()                  (PA08_GETVALUE() == FALSE)
+#define KEY_S1_RELEASE()                (PA08_GETVALUE() == TRUE)
+#endif
+// #define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
+// #define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
+// #define KEY_S2_PRESS()                  (PA06_GETVALUE() == FALSE)
+// #define KEY_S2_RELEASE()                (PA06_GETVALUE() == TRUE)
+
+
 uint8_t Pin_to_Pin(uint8_t pin);
 GPIO_TypeDef* Pin_to_Port(uint8_t pin);
 void Gpio_icp_uart_config(void);
 void RCC_Configuration(void);
+void LED_IIC_Set(void);
 void GPIO_Configuration(void);
 void UART_Configuration(void);
 void NVIC_Configuration(void);

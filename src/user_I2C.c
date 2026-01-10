@@ -24,7 +24,7 @@ void I2C_Configuration(void)
 	I2C_InitTypeDef I2C_InitStruct = {0};
 	
 	//I2C初始化
-	I2C_InitStruct.PCLK_Freq    = 8000000;
+	I2C_InitStruct.PCLK_Freq    = 8000000;//8000000
     I2C_InitStruct.I2C_SCL_Freq = I2C_SCL_FREQ;//100kHZ
     I2C_InitStruct.I2C_SCL_Source = I2C_SCL_SRC_GPIO;
     I2C_InitStruct.I2C_SDA_Source = I2C_SDA_SRC_GPIO;

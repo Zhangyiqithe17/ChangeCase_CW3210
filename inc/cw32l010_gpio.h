@@ -491,11 +491,7 @@ typedef enum
 
 //============================================================
 
-/////////////////////////////////////////
-#define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
-#define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
-// #define KEY_S2_PRESS()                  (PA06_GETVALUE() == FALSE)
-// #define KEY_S2_RELEASE()                (PA06_GETVALUE() == TRUE)
+
 
 void GPIO_RST2GPIO(void);
 void GPIO_GPIO2RST(void);
