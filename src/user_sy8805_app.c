@@ -211,9 +211,10 @@ uint8_t SY8805_Vin_Chargefull(void)
 // 读SY8805状态和检测USB拔插和检测充电是否异常
 //
 //================================================
+uint8_t st_temp[5];
 void SY8805_IQR_Handle(void)
 {     
-    uint8_t st_temp[5];
+ 
 
     if(1)
     {           

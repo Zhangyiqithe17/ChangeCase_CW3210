@@ -140,7 +140,8 @@ void Det_putin_reflash_delay(uint8_t EP_n)
 {
     if(Earphone_putin_f[EP_n])
     {       
-        Earphone_In_Deal(EP_n, 1);// 关盖                                
+        Earphone_In_Deal(EP_n, 1);// 关盖  
+        printf("zyq1 ");                              
         Earphone_hall_delay[EP_n]=DELAY_CLOSE_COMMAND;
         #ifdef ENABLE_BES_COMMAND_TO_EARPHONE
         Earphone_reset_delay[EP_n]=DELAY_RESET_COMMAND;
@@ -187,7 +188,7 @@ void Task_Hall_Scan(void)
             if(Hall_Status==CLOSE_STATUS)
             {
                 Hall_Status = OPEN_STATUS;    // CLOSE->OPEN   
-                // printf("OP H ");   
+                printf("OP H ");   
 #ifdef ENABLE_TIMER_WAKE_SLEEP_FOR_CHARGE
 				Earphone_Wake_Number = 0;
 #endif    
@@ -259,7 +260,7 @@ void Task_Hall_Scan(void)
             {
                 Hall_Status = CLOSE_STATUS;    // OPEN->CLOSE 
                 Hall_change_config();    
-                // printf("cl H ");           
+                printf("cl H ");           
                 if(Earphone_putin_f[EP_L] || Earphone_putin_f[EP_R])
                 {
                 	/*
@@ -380,6 +381,7 @@ void Earphone_Out_Deal(uint8_t EP_n)
         if(Earphone_putin_f[EP_n])
         {                                                   
             Earphone_putin_f[EP_n] = 0;   // 清右耳入仓标志
+            printf("%d out\n",EP_n);
             if(EP_n == EP_L){
                 Earphone_L_Stopf = 0;
                 Earphone_L_recharge = 0;
@@ -498,7 +500,8 @@ void Ep_Det_Charge_State(uint8_t EP_n)
         {
             Earphone_stop_cnt[EP_n] = 0;      
             if(Batterylow) 
-                printf("low close5V");                
+                printf("low close5V"); 
+            printf("stop C%d ",EP_n);               
             //if(Earphone_R_Stopf == 0)                    
             {                
             #if 0//def ENABLE_EAR_CHARGE_LOOP                                    
@@ -565,7 +568,8 @@ void Ep_Det_Load_State(uint8_t EP_n)
                 Earphone_putin_count[EP_n] = 0;
                 if(Earphone_putin_f[EP_n] == 0)
                 {                    
-                    Earphone_putin_f[EP_n] = 1;   //此处判断入仓                
+                    Earphone_putin_f[EP_n] = 1;   //此处判断入仓    
+                    printf("%d in\n",EP_n);            
                     Earphone_stop_cnt[EP_n] = 0; 
 //                    Earphone_L_Addr_OK = 0;					
                     Earphone_In_Deal(EP_n,1);	// 正常检测到负载
@@ -870,13 +874,13 @@ void Earphone_In_And_Out_Detection(void)
             } else{//不在充电状态
                 // printf("L ");
                 // if(Earphone_cmd_Fail)
-                if(icp_cmdtype != 0xff)
-                {
-                    if(icp_cmdtype==CMD_SEND_L_OPEN){//Earphone_cmd_Fail
-                        SY8805_BOOST_VOL_EN(1);
-                        // printf("5V wakeup L\n");
-                    }
-                }
+                // if(icp_cmdtype != 0xff)
+                // {
+                //     if(icp_cmdtype==CMD_SEND_L_OPEN){//Earphone_cmd_Fail
+                //         SY8805_BOOST_VOL_EN(1);
+                //         // printf("5V wakeup L\n");
+                //     }
+                // }
             }       
         }               
     }
@@ -951,19 +955,18 @@ void Earphone_In_And_Out_Detection(void)
             {                      
                 Ep_Det_Charge_State(EP_R);
             }else{
-                // printf("R ");
-                // if(Earphone_cmd_Fail)
-                if(icp_cmdtype != 0xff)
-                {
-                    if(icp_cmdtype==CMD_SEND_R_OPEN){//Earphone_cmd_Fail
-                        SY8805_BOOST_VOR_EN(1);
-                        //  printf("5V wakeup R\n");
-                    }else if(icp_cmdtype==CMD_SEND_LR_OPEN){
-                        SY8805_BOOST_VOL_EN(1);
-                        SY8805_BOOST_VOR_EN(1);
-                        // printf("5V wakeup LR\n");
-                    }
-                }
+
+                // if(icp_cmdtype != 0xff)
+                // {
+                //     if(icp_cmdtype==CMD_SEND_R_OPEN){//Earphone_cmd_Fail
+                //         SY8805_BOOST_VOR_EN(1);
+                //         //  printf("5V wakeup R\n");
+                //     }else if(icp_cmdtype==CMD_SEND_LR_OPEN){
+                //         SY8805_BOOST_VOL_EN(1);
+                //         SY8805_BOOST_VOR_EN(1);
+                //         // printf("5V wakeup LR\n");
+                //     }
+                // }
             }
         }
     }

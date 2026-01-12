@@ -351,19 +351,22 @@ void SY8805_VOX_POW_En( Stat_TYPE StaVOL, Stat_TYPE StaVOR)
 {
 	sy8805_bst_comm_en &= 0xf9;
 	sy8805_bst_comm_en |= ((StaVOL<<SY8805_EN_VOLSt)|(StaVOR<<SY8805_EN_VORSt));
-	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	// IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en);
 }
 void SY8805_VOXL_POW_En( Stat_TYPE StaVOL)
 {
 	sy8805_bst_comm_en &= 0xfd;
 	sy8805_bst_comm_en |= (StaVOL<<SY8805_EN_VOLSt);
-	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	// IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en);
 }
 void SY8805_VOXR_POW_En( Stat_TYPE StaVOR)
 {
 	sy8805_bst_comm_en &= 0xfb;
 	sy8805_bst_comm_en |= (StaVOR<<SY8805_EN_VORSt);
-	IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	// IIC_TX(RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en) ;
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_BST_COMM_EN ,sy8805_bst_comm_en);
 }
 
 /****************************************************************

@@ -524,8 +524,11 @@ extern "C" {
 //********************************************
 #define RegAddr_SY8805_UserRAM            0x5C
 
+#define SY8805_ADDR			0x0C
+#define LED_DRIVER_ADDR		0xB6
 
-
+#define ENABLE_PRINT_EAR_INOUT ////////////////打印
+#define ENABLE_PRINT_POGOPIN_BST
 
 #define EP_L				0
 #define EP_R				1
@@ -568,6 +571,7 @@ typedef enum _DISPLAY_STATUS
 /// @brief main.c//////////////////////////////////////
 extern unsigned char ATIM_1000ms_f;
 extern unsigned char ATIM_20ms_f;
+extern unsigned char ATIM_50ms_f;
 extern unsigned char ATIM_500ms_f;
 
 /// @brief user_sy8805.c //////////////////////////////////////
@@ -712,7 +716,7 @@ extern uint8_t rx_buff_num;
 
 extern uint8_t chargetype;
 extern uint8_t chargeset;
-
+extern uint8_t st_temp[];
 
 #ifdef __cplusplus
 }

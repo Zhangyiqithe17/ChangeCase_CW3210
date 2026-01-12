@@ -99,6 +99,7 @@ void GTIM_Init(void)
  **
  ******************************************************************************/
 unsigned char ATIM_1000ms_f;
+unsigned char ATIM_50ms_f;
 unsigned char ATIM_20ms_f;
 unsigned char ATIM_500ms_f;
 
@@ -170,13 +171,18 @@ int32_t main(void)
     {
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
+            
             // Task_Key_Process();
+        }
+        if(ATIM_50ms_f){
+            ATIM_50ms_f = false;
+            SY8805_IQR_Handle();
+            Earphone_In_And_Out_Detection();
+			Task_Hall_Scan();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
-            // SY8805_IQR_Handle();
-            // Earphone_In_And_Out_Detection();
-			// Task_Hall_Scan();
+            
             // PB03_TOG();
             // printf("T:%d ",GetTick());
         }
@@ -190,8 +196,10 @@ int32_t main(void)
             // ADC_TEMP_Detection(&valueAdc);
             // fTsDegree = ADC_GetTs(3.3, valueAdc);
             // printf("TsD:%.3f ",fTsDegree);
-            // printf("L:%d R:%d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R]);
-            printf("%x ",ICP_Read(SY8805_ADDR,0x21));//st_temp[4]
+            printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
+            printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
+            printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
+            // printf("%x ",ICP_Read(SY8805_ADDR,0x21));//st_temp[4]
             
 #if 0
             LED_time++;
@@ -218,24 +226,24 @@ int32_t main(void)
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
             }
 #else
-            LED_time++;
-            if(LED_time == 1){
-                ICP_Write(SY8805_ADDR,0x21,0x04);
-            }else if(LED_time == 2){
-                // LED_time = 0;
-                ICP_Write(SY8805_ADDR,0x21,0x05);
-            }
-            else if(LED_time == 3){
-                // LED_time = 0;
-                ICP_Write(SY8805_ADDR,0x21,0x06); 
-            }else if(LED_time == 4){
-                // LED_time = 0;
-                ICP_Write(SY8805_ADDR,0x21,0x07);
-            }else if(LED_time == 5){
-                LED_time = 0;
-                ICP_Write(SY8805_ADDR,0x21,0x08);
-            }
-            temp = ICP_Read(SY8805_ADDR,0x21);
+            // LED_time++;
+            // if(LED_time == 1){
+            //     ICP_Write(SY8805_ADDR,0x21,0x04);
+            // }else if(LED_time == 2){
+            //     // LED_time = 0;
+            //     ICP_Write(SY8805_ADDR,0x21,0x05);
+            // }
+            // else if(LED_time == 3){
+            //     // LED_time = 0;
+            //     ICP_Write(SY8805_ADDR,0x21,0x06); 
+            // }else if(LED_time == 4){
+            //     // LED_time = 0;
+            //     ICP_Write(SY8805_ADDR,0x21,0x07);
+            // }else if(LED_time == 5){
+            //     LED_time = 0;
+            //     ICP_Write(SY8805_ADDR,0x21,0x08);
+            // }
+            temp = ICP_Read(SY8805_ADDR,0x27);
             printf("temp:%x ",temp);
 #endif   
             printf("\n");
@@ -275,6 +283,9 @@ void ATIM_IRQHandlerCallBack(void)
             ATIM_20ms_f = TRUE;
             if(UART0_rx_timout)
                 UART0_rx_timout--;
+        }
+        if(ATIM_count && ATIM_count%5 == 0){
+            ATIM_50ms_f = TRUE;
         }
         if(ATIM_count && ATIM_count%50 == 0){
             // PB02_TOG();
