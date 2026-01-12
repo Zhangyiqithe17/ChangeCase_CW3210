@@ -65,8 +65,8 @@ uint8_t ICP_Read(uint8_t Addr,uint8_t reg)
     IIC_Readdata = reg; //寄存器地址
     IIC_Send_p = &IIC_Readdata;
     IIC_Send_length = 1;
-    I2C_MasterSendDataToSlave(CW_I2C1,Addr,IIC_Send_p,IIC_Send_length);
-    // printf("Re:%d-%d\n",send_ret,IIC_Readdata);
+    send_ret= I2C_MasterSendDataToSlave(CW_I2C1,Addr,IIC_Send_p,IIC_Send_length);
+    printf("Re:%d-%d\n",send_ret,IIC_Readdata);
     return IIC_Readdata;
 }
 

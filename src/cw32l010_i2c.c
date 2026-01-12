@@ -467,18 +467,29 @@ I2C_ErrorDef I2C_MasterRecDataFromSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, u
                 break;
             case 0x40:   //发送完SLA+R信号，开始接收数据               
                 I2C_AcknowledgeConfig(I2Cx,ENABLE);
+                // if (u32Len == 1)
+                // {
+                //     I2C_AcknowledgeConfig(I2Cx,DISABLE);
+                // }
+                break;
+            case 0x50:   //接收完一字节数据，在接收最后1字节数据之前设置AA=0;
                 if (u32Len == 1)
                 {
                     I2C_AcknowledgeConfig(I2Cx,DISABLE);
+                    pu8Data[u8i] = I2C_ReceiveData(I2Cx);
+                    
+                    // I2C_GenerateSTOP(I2Cx);
+                    // I2C_ClearIrq(I2Cx);
+                    // return I2C_BUSY;
+                }else {
+                    pu8Data[u8i++] = I2C_ReceiveData(I2Cx);
+                    timeout = I2C_TIMEOUT;
+                    if(u8i==u32Len-1)
+                    {
+                        I2C_AcknowledgeConfig(I2Cx,DISABLE);
+                    }
                 }
-                break;
-            case 0x50:   //接收完一字节数据，在接收最后1字节数据之前设置AA=0;
-                pu8Data[u8i++] = I2C_ReceiveData(I2Cx);
-                timeout = I2C_TIMEOUT;
-                if(u8i==u32Len-1)
-                {
-                    I2C_AcknowledgeConfig(I2Cx,DISABLE);
-                }
+                
                 break;
             case 0x58:   //接收到一个数据字节，且NACK已回应
                 pu8Data[u8i] = I2C_ReceiveData(I2Cx);
@@ -549,11 +560,18 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 // printf("now1:%d %x ",u32Len,u8State);
                 break;
             case 0x18:   //发送完SLA+W信号,并收到ACK
+                // if(u32Len == 1)
+                {
+                    I2C_SendData(I2Cx,*pu8Data);
+                    // printf("now2:%d %x ",u32Len,u8State);
+                    timeout = I2C_TIMEOUT;
+                }
+                break;
             case 0x28:   //发送完1字节数据,并收到ACK
                 
                 if(u32Len == 1){
                     recv_Ret = I2C_MasterRecDataFromSlave(I2Cx,u8SlaveAddr,&IIC_Readdata,1);
-                    // printf("recv:%d %d %x ",recv_Ret,u32Len,u8State);
+                    printf("recv:%d %x ",recv_Ret,u8State);
                     I2C_GenerateSTOP(I2Cx);
                     I2C_ClearIrq(I2Cx);
                     return I2C_NO_ERROR;
@@ -573,7 +591,7 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 
                 break;
             case 0x20:   //发送完SLA+W后从机返回NACK
-#if 0//无回复不往下发
+#if 1//无回复不往下发
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_ADDR_NACK;       
@@ -594,7 +612,7 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_ARBITRATION_LOST;
             case 0x30://已发送数据，返回NACK
-#if 0//无回复不往下发
+#if 1//无回复不往下发
                 I2C_GenerateSTOP(I2Cx);
                 I2C_ClearIrq(I2Cx);
                 return I2C_MT_DATA_NACK;

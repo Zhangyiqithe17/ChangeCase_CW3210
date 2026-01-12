@@ -63,7 +63,8 @@ typedef enum
 	I2C_SR_DATA_NACK,                     // J
 	I2C_SR_STOP,                          // K
 	I2C_BUS_ERROR,                        // L
-    I2C_BUSY    
+    I2C_BUSY,
+    I2C_TEST,
 }I2C_ErrorDef;
 /**
  ******************************************************************************

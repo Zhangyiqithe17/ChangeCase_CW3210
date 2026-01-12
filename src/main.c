@@ -190,9 +190,9 @@ int32_t main(void)
             // fTsDegree = ADC_GetTs(3.3, valueAdc);
             // printf("TsD:%.3f ",fTsDegree);
             // printf("L:%d R:%d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R]);
-            // printf("%x ",ICP_Read(SY8805_ADDR,0x14));//st_temp[4]
+            printf("%x ",ICP_Read(SY8805_ADDR,0x14));//st_temp[4]
             printf("\n");
-#if 1
+#if 0
             LED_time++;
             if(LED_time == 1){
                 ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
