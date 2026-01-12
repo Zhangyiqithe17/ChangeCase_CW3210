@@ -112,8 +112,8 @@ void LED_IIC_Set(void)
     SysTickDelay(1);
     PB04_SETHIGH();//RSTN拉高
     SysTickDelay(50);
-    ICP_Write(LED_IIC_ADDR,0x02,0x00);
-    ICP_Write(LED_IIC_ADDR,0x03,0x00);
+    // ICP_Write(LED_IIC_ADDR,0x02,0x00);
+    // ICP_Write(LED_IIC_ADDR,0x03,0x00);
     ICP_Write(LED_IIC_ADDR,0x11,0x90);
 #if 0 //配置为LED模式
     ICP_Write(LED_IIC_ADDR,0x12,0x00);

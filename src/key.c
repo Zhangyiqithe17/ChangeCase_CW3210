@@ -94,7 +94,8 @@ void Task_Key_Process(void)
             ICP_Write(SY8805_ADDR,0x01,0x57);
             // IIC_Comm_cnt = 1;
 #else
-            ICP_Write(SY8805_ADDR,0x01,0x57);
+            // ICP_Write(SY8805_ADDR,0x01,0x57);
+            
 #endif
             
         }
@@ -106,7 +107,7 @@ void Task_Key_Process(void)
             IIC_Send_length = 16;
             IIC_Comm_cnt = 1;       
 #else
-            ICP_Read(SY8805_ADDR,0x13);
+            // ICP_Read(SY8805_ADDR,0x13);
             // IIC_Comm_cnt = 1; 
 #endif
         }

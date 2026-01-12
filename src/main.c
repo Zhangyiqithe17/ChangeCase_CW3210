@@ -107,6 +107,7 @@ int32_t main(void)
 {
     float fTsDegree;
     uint16_t valueAdc;
+    uint8_t LED_time = 0;
     InitTick(4000000);
     /////////////////////////////////////////////////////////////////////////////////////
     ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
@@ -168,28 +169,54 @@ int32_t main(void)
     {
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE;
-            Task_Key_Process();
+            // Task_Key_Process();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
-            // PB02_TOG();
-            PB03_TOG();
+            // SY8805_IQR_Handle();
+            // Earphone_In_And_Out_Detection();
+			// Task_Hall_Scan();
+            // PB03_TOG();
             // printf("T:%d ",GetTick());
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
             printf("V0.0.1 ");
-            ADC_VDD_Detection();
-            printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
+            // ADC_VDD_Detection();
+            // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
-            ADC_TEMP_Detection(&valueAdc);
-            fTsDegree = ADC_GetTs(3.3, valueAdc);
-            printf("TsD:%.3f ",fTsDegree);
-
+            // ADC_TEMP_Detection(&valueAdc);
+            // fTsDegree = ADC_GetTs(3.3, valueAdc);
+            // printf("TsD:%.3f ",fTsDegree);
+            // printf("L:%d R:%d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R]);
+            // printf("%x ",ICP_Read(SY8805_ADDR,0x14));//st_temp[4]
             printf("\n");
-
-            
+#if 1
+            LED_time++;
+            if(LED_time == 1){
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
+            }else if(LED_time == 2){
+                // LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
+            }
+            else if(LED_time == 3){
+                // LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
+                
+            }else if(LED_time == 4){
+                // LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+            }else if(LED_time == 5){
+                LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            }
+#endif   
         }
     }
 }
