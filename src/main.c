@@ -108,6 +108,7 @@ int32_t main(void)
     float fTsDegree;
     uint16_t valueAdc;
     uint8_t LED_time = 0;
+    uint8_t temp;
     InitTick(4000000);
     /////////////////////////////////////////////////////////////////////////////////////
     ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
@@ -191,7 +192,7 @@ int32_t main(void)
             // printf("TsD:%.3f ",fTsDegree);
             // printf("L:%d R:%d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R]);
             printf("%x ",ICP_Read(SY8805_ADDR,0x21));//st_temp[4]
-            printf("\n");
+            
 #if 0
             LED_time++;
             if(LED_time == 1){
@@ -216,7 +217,28 @@ int32_t main(void)
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
             }
+#else
+            LED_time++;
+            if(LED_time == 1){
+                ICP_Write(SY8805_ADDR,0x21,0x04);
+            }else if(LED_time == 2){
+                // LED_time = 0;
+                ICP_Write(SY8805_ADDR,0x21,0x05);
+            }
+            else if(LED_time == 3){
+                // LED_time = 0;
+                ICP_Write(SY8805_ADDR,0x21,0x06); 
+            }else if(LED_time == 4){
+                // LED_time = 0;
+                ICP_Write(SY8805_ADDR,0x21,0x07);
+            }else if(LED_time == 5){
+                LED_time = 0;
+                ICP_Write(SY8805_ADDR,0x21,0x08);
+            }
+            temp = ICP_Read(SY8805_ADDR,0x21);
+            printf("temp:%x ",temp);
 #endif   
+            printf("\n");
         }
     }
 }
