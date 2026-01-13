@@ -185,7 +185,7 @@ int32_t main(void)
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
-            
+            ICP_UART_ReCommand();   // 重发命令
             // PB03_TOG();
             // printf("T:%d ",GetTick());
         }

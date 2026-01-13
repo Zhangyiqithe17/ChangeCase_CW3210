@@ -21,12 +21,12 @@ uint8_t BatteryEarPrecent;
 void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 {
     COMM_TX1_UART_AFTX;//
-    SysTickDelay(100);
+    SysTickDelay(30);
     UART_SendBuff(CW_UART2, wdata,length);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
     // PA03_AFx_GPIO();
-    COMM_TX1_DISABLE;
-    SysTickDelay(100);
+    // COMM_TX1_DISABLE;
+    SysTickDelay(2);
 }
 
 #if 0
@@ -110,20 +110,9 @@ uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
 	sy5501_cmdchx = chx_sel;
 	sy5501_cmdbit = 0x80;
 	sy5501_cmdlen = 0;
-#if 1
+
 	while(sy5501_cmdlen<CMDLEN_MAX);	// 中断内发数据
-#elif 1
-    UART_Write_Byte(&UART0_tx_buff[0],j);
-#else 
-    COMM_TX1_UART_AFTX;//
-    SysTickDelay(1000);
-    // UART_SendString(CW_UART2, &UART0_tx_buff[0]);
-    UART_SendBuff(CW_UART2, &UART0_tx_buff[0],j);
-    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-    // PA03_AFx_GPIO();
-    COMM_TX1_DISABLE;
-    SysTickDelay(1000);
-#endif
+
 	return 1;
 }
 
@@ -145,27 +134,25 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         	{
         		//SY8805_VOXL_COMM_En(SetBit);
         		sy8805_bst_comm_en |= SY8805_EnCOMVOL;
-				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
-				// SY8805_COML_TX_OUT_MODE;
-				// SY8805_COML_OUT_L;
-                SysTickDelay(2);
-                printf("0x27:%x ",ICP_Read(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL));
-                SysTickDelay(2);
-				Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
-                COMM_TX1_UART_AFTX;
-                SY8805_COML_OUT_L;
+				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);        
         	}
-			// else //if(chx_sel == OnlyCh2)
-			// {
-			// 	//SY8805_VOXR_COMM_En(SetBit);
-			// 	sy8805_bst_comm_en |= SY8805_EnCOMVOR;
-			// 	ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
-			// 	// SY8805_COMR_TX_OUT_MODE;
-			// 	// SY8805_COMR_OUT_L;
-			// 	Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
-			// }
+			else //if(chx_sel == OnlyCh2)
+			{
+				//SY8805_VOXR_COMM_En(SetBit);
+				sy8805_bst_comm_en |= SY8805_EnCOMVOR;
+				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+				// SY8805_COMR_TX_OUT_MODE;
+				// SY8805_COMR_OUT_L;
+				// Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
+			}
 			// delay_1ms(1);
-            SysTickDelay(10);
+            PB05_AFx_GPIO();
+            PB06_AFx_GPIO();
+            Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
+            // SysTickDelay(1);
+            COMM_TX1_UART_AFTX;
+            SY8805_COML_OUT_L;	
+            SysTickDelay(1);
         }    
 		else 
 		{
@@ -182,11 +169,13 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOL|SY8805_EN_VOR);
 			ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
 	        // delay1ms(20);
-            SysTickDelay(20);
+            SysTickDelay(5);
 		}
     }
     else
     {
+        PB05_AFx_UART2TXD();
+        PB06_AFx_UART2RXD();
         Earphone_stop_cnt[EP_L] = 0;
         Earphone_stop_cnt[EP_R] = 0;
 		sy8805_bst_comm_en = temp_data;
@@ -221,7 +210,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     debug_print("->Cmd: %x\n", cmd);
 #endif 	
 
-    ICP_Backup_Status(chx_sel, 1, 1);
+    // ICP_Backup_Status(chx_sel, 1, 1);
     
     UART0_rx_cmd = cmd;
     UART0_tx_flag = 1;
@@ -277,6 +266,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     crc = cmd_checksum(UART0_rx_buff,j);
     UART0_rx_buff[j++]=crc;
     UART0_rx_buff[j++]=crc>>8;
+    ICP_Backup_Status(chx_sel, 1, 1);
     //-------------------------------------------------
     // 透传发送数据   
 #if 0//def ENABLE_PRINT_CMD_COMMAND
@@ -311,14 +301,14 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 	//	UART0_rx_buff[i]=0;
     UART0_rx_timout = 8;    // set rec timout
     UART0_rx_succ = 0;
-	if(chx_sel == OnlyCh1)
+	// if(chx_sel == OnlyCh1)
 	{
 		SY8805_COML_RX_IN_MODE;
 	}
-	else //if(chx_sel == OnlyCh2)
-	{
-		SY8805_COMR_RX_IN_MODE;
-	}
+	// else //if(chx_sel == OnlyCh2)
+	// {
+	// 	SY8805_COMR_RX_IN_MODE;
+	// }
 	
     while(1)
     {   
@@ -355,7 +345,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             if(crc == UART0_rx_crc)
             {
-#if 0//def ENABLE_PRINT_CMD_COMMAND    
+#if 1//def ENABLE_PRINT_CMD_COMMAND    
 				printf("<-Ack:");
 				for(i=0;i<(UART0_rx_buff[2]+5);i++)
 					  printf("%x,",(int)UART0_rx_buff[i]);  

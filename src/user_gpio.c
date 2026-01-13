@@ -151,6 +151,14 @@ void GPIO_Configuration(void)
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
     PA02_SETHIGH();
 
+    //PA04
+    GPIO_InitStructure.Pins = GPIO_PIN_4;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//GPIO_MODE_INPUT
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+
     Gpio_icp_uart_config();
     // LED_Configuration(PB02);
     // LED_Configuration(PB03);
