@@ -73,7 +73,7 @@ void Gpio_icp_uart_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
     GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
      //UART TX RX 复用
-    // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE()
+    // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE
 }
 
 /**
@@ -138,9 +138,18 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
+    
     //UART TX RX 复用
     DEBUG_UART_AFTX;
     DEBUG_UART_AFRX;
+
+    //PA02
+    GPIO_InitStructure.Pins = GPIO_PIN_2;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+    PA02_SETHIGH();
 
     Gpio_icp_uart_config();
     // LED_Configuration(PB02);

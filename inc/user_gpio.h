@@ -259,7 +259,7 @@
 
 //COMM ///////////////////////和耳机通讯/////////////////////////////////////
 #define COMM_UART_APBClkENx          	SYSCTRL_APBPeriphClk_Enable1
-#define COMM_UART_BaudRate           	9600//自定义
+#define COMM_UART_BaudRate           	38400//自定义
 #define COMM_UART_UclkFreq           	8000000
 // #define COMM_UART_TX1_GPIO_PORT			CW_GPIOB//自定义
 // #define COMM_UART_TX1_GPIO_PIN        	GPIO_PIN_5//自定义

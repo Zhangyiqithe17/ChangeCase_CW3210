@@ -148,28 +148,32 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
 				// SY8805_COML_TX_OUT_MODE;
 				// SY8805_COML_OUT_L;
+                COMM_TX1_UART_AFTX;
+                SY8805_COML_OUT_L;
+                SysTickDelay(2);
 				Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
         	}
-			else //if(chx_sel == OnlyCh2)
-			{
-				//SY8805_VOXR_COMM_En(SetBit);
-				sy8805_bst_comm_en |= SY8805_EnCOMVOR;
-				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
-				// SY8805_COMR_TX_OUT_MODE;
-				// SY8805_COMR_OUT_L;
-				Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
-			}
+			// else //if(chx_sel == OnlyCh2)
+			// {
+			// 	//SY8805_VOXR_COMM_En(SetBit);
+			// 	sy8805_bst_comm_en |= SY8805_EnCOMVOR;
+			// 	ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+			// 	// SY8805_COMR_TX_OUT_MODE;
+			// 	// SY8805_COMR_OUT_L;
+			// 	Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
+			// }
 			// delay_1ms(1);
             SysTickDelay(10);
         }    
 		else 
 		{
 			// SY8805_COML_TX_OUT_MODE;
-            COMM_TX1_UART_AFTX;
+            // COMM_TX1_UART_AFTX;
+            COMM_TX1_DISABLE;
 			SY8805_COML_OUT_L;
 			// SY8805_COMR_TX_OUT_MODE;
-            COMM_TX2_UART_AFTX;
-			SY8805_COMR_OUT_L;
+            // COMM_TX2_UART_AFTX;
+			// SY8805_COMR_OUT_L;
 			// SY8805_COMR1_TX_OUT_MODE;
 			// SY8805_COMR1_OUT_L;
 			// 升压模式
