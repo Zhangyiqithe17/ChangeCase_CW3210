@@ -123,7 +123,7 @@ int32_t main(void)
     ATIM_InitStruct.CounterOPMode = ATIM_OP_MODE_REPETITIVE;    //连续运行模式   
     ATIM_InitStruct.Prescaler = 80-1;    // 80分频
     // ATIM_InitStruct.ReloadValue = 9999;                 // 重载周期9999+1
-    ATIM_InitStruct.ReloadValue = 1000-1;
+    ATIM_InitStruct.ReloadValue = 100-1;
     ATIM_InitStruct.RepetitionCounter = 0;              // 重复周期0
 
     ATIM_Init(&ATIM_InitStruct);
@@ -166,6 +166,7 @@ int32_t main(void)
 
     
     LED_IIC_Set();
+    SY8805_InitFun();
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     while(1)
     {
@@ -189,7 +190,7 @@ int32_t main(void)
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
-            printf("V0.0.1 ");
+            printf("V0.0.1 %d ",LED_f);
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
@@ -201,29 +202,42 @@ int32_t main(void)
             printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
             // printf("%x ",ICP_Read(SY8805_ADDR,0x21));//st_temp[4]
             
-#if 0
-            LED_time++;
-            if(LED_time == 1){
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-            }else if(LED_time == 2){
-                // LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
-            }
-            else if(LED_time == 3){
-                // LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
+#if 1
+            // LED_time++;
+            // if(LED_time == 1){
+            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
+            //     ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
+            // }else if(LED_time == 2){
+            //     // LED_time = 0;
+            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
+            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
+            // }
+            // else if(LED_time == 3){
+            //     // LED_time = 0;
+            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
+            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
                 
-            }else if(LED_time == 4){
-                // LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
-            }else if(LED_time == 5){
-                LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            // }else if(LED_time == 4){
+            //     // LED_time = 0;
+            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
+            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+            // }else if(LED_time == 5){
+            //     LED_time = 0;
+            //     ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
+            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            // }
+            if(LED_f){
+                LED_time++;
+                if(LED_time == 1){
+                    ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
+                    ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
+                }
+                if(LED_time == 3){
+                    LED_time = 0;
+                    LED_f = 0;
+                    ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
+                    ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+                }
             }
 #else
             // LED_time++;
@@ -243,8 +257,8 @@ int32_t main(void)
             //     LED_time = 0;
             //     ICP_Write(SY8805_ADDR,0x21,0x08);
             // }
-            temp = ICP_Read(SY8805_ADDR,0x27);
-            printf("temp:%x ",temp);
+            // temp = ICP_Read(SY8805_ADDR,0x27);
+            // printf("temp:%x ",temp);
 #endif   
             printf("\n");
         }
@@ -272,26 +286,48 @@ void SYSCTRL_Configuration(void)
 // ////////中断服务程序
 void ATIM_IRQHandlerCallBack(void)
 {
-    static unsigned char ATIM_count;
+    static uint16_t ATIM_count;
     if (ATIM_GetITStatus(ATIM_STATE_UIF))
     {
         ATIM_ClearITPendingBit(ATIM_STATE_UIF);
         // PB02_TOG();
         ATIM_count++;
         
-        if(ATIM_count && ATIM_count%2 == 0){
+#if 1
+        if(sy5501_cmdlen<CMDLEN_MAX)
+        {
+            if(UART0_tx_buff[sy5501_cmdlen]&sy5501_cmdbit)
+            {
+                // SY8805_COML_OUT_H;
+                PA03_SETHIGH();
+            }
+            else
+            {
+                // SY8805_COML_OUT_L;
+                PA03_SETLOW();
+            }
+            sy5501_cmdbit>>=1;
+            if(sy5501_cmdbit==0)
+            {
+                // 下一个字节
+                sy5501_cmdbit=0x80;
+                sy5501_cmdlen++;
+            }
+        }
+#endif
+        if(ATIM_count && ATIM_count%20 == 0){
             ATIM_20ms_f = TRUE;
             if(UART0_rx_timout)
                 UART0_rx_timout--;
         }
-        if(ATIM_count && ATIM_count%5 == 0){
+        if(ATIM_count && ATIM_count%50 == 0){
             ATIM_50ms_f = TRUE;
         }
-        if(ATIM_count && ATIM_count%50 == 0){
+        if(ATIM_count && ATIM_count%500 == 0){
             // PB02_TOG();
             ATIM_500ms_f = TRUE;
         }
-        if(ATIM_count == 100)
+        if(ATIM_count == 1000)
         {
             ATIM_count = 0;
             // PB02_TOG();

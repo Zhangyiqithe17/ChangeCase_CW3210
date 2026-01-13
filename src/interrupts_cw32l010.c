@@ -60,6 +60,7 @@ extern volatile uint8_t gFlagIrq;
 extern uint16_t gCntEoc;
 
 uint8_t rx_buff_num;
+uint8_t LED_f;
 // extern uint8_t u8Senddata[];
 // extern uint8_t u8Senddata2[];
 
@@ -327,13 +328,14 @@ void UART2_IRQHandler(void)
     
     if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
     {
-        PB02_TOG();
+        // PB02_TOG();//°åÉÏµÆ
         if(rx_buff_num > RX_MAX_LEN)
             rx_buff_num = 0;
         UART0_rx_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);     
         if(rx_buff_num == 0){
             if(UART0_rx_buff[0] == 0x43 || UART0_rx_buff[0] == 0x53)
-            {                  
+            {   
+                LED_f = true;               
                 rx_buff_num++;
             }
         }else if(rx_buff_num == 1){

@@ -110,7 +110,7 @@ uint8_t Send_SY5501_Private_Command(en_chx_sel_t chx_sel, uint8_t sy5501_cmd)
 	sy5501_cmdchx = chx_sel;
 	sy5501_cmdbit = 0x80;
 	sy5501_cmdlen = 0;
-#if 0
+#if 1
 	while(sy5501_cmdlen<CMDLEN_MAX);	// 中断内发数据
 #elif 1
     UART_Write_Byte(&UART0_tx_buff[0],j);
@@ -148,10 +148,12 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
 				// SY8805_COML_TX_OUT_MODE;
 				// SY8805_COML_OUT_L;
-                COMM_TX1_UART_AFTX;
-                SY8805_COML_OUT_L;
+                SysTickDelay(2);
+                printf("0x27:%x ",ICP_Read(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL));
                 SysTickDelay(2);
 				Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
+                COMM_TX1_UART_AFTX;
+                SY8805_COML_OUT_L;
         	}
 			// else //if(chx_sel == OnlyCh2)
 			// {

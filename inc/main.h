@@ -717,7 +717,7 @@ extern uint8_t rx_buff_num;
 extern uint8_t chargetype;
 extern uint8_t chargeset;
 extern uint8_t st_temp[];
-
+extern uint8_t LED_f;
 #ifdef __cplusplus
 }
 #endif

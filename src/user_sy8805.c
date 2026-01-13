@@ -689,7 +689,7 @@ void SY8805_InitFun(void)
 		ICP_Write(SY8805_ADDR,RegAddr_SY8805_RstWakeup, 0x09);
 	}
 
-	ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x74);
+	ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x70);//0x74 //0x44
 	sy8805_bst_comm_en = 0;
 }
 

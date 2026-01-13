@@ -73,7 +73,7 @@ void Gpio_icp_uart_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
     GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
      //UART TX RX 复用
-    // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE
+    PA03_AFx_UART2TXD();//COMM_TX1_DISABLE
 }
 
 /**
