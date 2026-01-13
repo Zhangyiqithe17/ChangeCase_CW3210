@@ -167,6 +167,7 @@ int32_t main(void)
     
     LED_IIC_Set();
     SY8805_InitFun();
+    chargetype = CASE_FULL_CHARGE;
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     while(1)
     {
@@ -180,6 +181,7 @@ int32_t main(void)
             SY8805_IQR_Handle();
             Earphone_In_And_Out_Detection();
 			Task_Hall_Scan();
+            Task_USB_Scan();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
@@ -191,12 +193,14 @@ int32_t main(void)
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
             printf("V0.0.1 %d ",LED_f);
+            SY8805_Case_Charge_Setting();
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
             // ADC_TEMP_Detection(&valueAdc);
             // fTsDegree = ADC_GetTs(3.3, valueAdc);
             // printf("TsD:%.3f ",fTsDegree);
+            printf("u:%d %d %x ",USBstatus,sy8805_st_bVbusUVL,ICP_Read(SY8805_ADDR,0x27));
             printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
             printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
             printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
