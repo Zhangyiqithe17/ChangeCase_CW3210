@@ -144,12 +144,12 @@ void GPIO_Configuration(void)
     DEBUG_UART_AFRX;
 
     //PA02
-    GPIO_InitStructure.Pins = GPIO_PIN_2;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-    PA02_SETHIGH();
+    // GPIO_InitStructure.Pins = GPIO_PIN_2;
+    // // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_InitStructure.IT = GPIO_IT_NONE;
+    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+    // PA02_SETHIGH();
 
     //PA04
     GPIO_InitStructure.Pins = GPIO_PIN_4;
