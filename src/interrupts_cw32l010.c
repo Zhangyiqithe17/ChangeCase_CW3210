@@ -360,7 +360,6 @@ void UART2_IRQHandler(void)
             }else if(rx_buff_num == 1){
                 if(ep_return_buff[1]==UART0_rx_cmd)
                 {
-                    LED_f = true;
                     rx_buff_num++;
                 }
                 else

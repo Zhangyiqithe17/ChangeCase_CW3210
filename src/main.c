@@ -206,42 +206,38 @@ int32_t main(void)
             printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
             printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
 
-            printf(">>%d %x--",UART0_rx_succ,ep_return_buff[2]+5);
-            for(i=0;i<(ep_return_buff[2]+5);i++)
-               printf("%x,",ep_return_buff[i]);  
-            // if(rx_buff_num >=5 ){
-            //     printf(">>%x ",UART0_rx_buff[2]+5);
-            //     for(i=0;i<(UART0_rx_buff[2]+5);i++)
-            //         printf("%x,",UART0_rx_buff[i]); 
-            //    rx_buff_num = 0; 
-            // }
+            // printf(">>%d %x--",UART0_rx_succ,ep_return_buff[2]+5);
+            // for(i=0;i<(ep_return_buff[2]+5);i++)
+            //    printf("%x,",ep_return_buff[i]);  
+            
             printf("\n");
-            // printf("%x ",ICP_Read(SY8805_ADDR,0x21));//st_temp[4]
             
 #if 1
-            // LED_time++;
-            // if(LED_time == 1){
-            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
-            //     ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-            // }else if(LED_time == 2){
-            //     // LED_time = 0;
-            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
-            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
-            // }
-            // else if(LED_time == 3){
-            //     // LED_time = 0;
-            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
-            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
+            if(LED_f)
+                LED_time++;
+            if(LED_time == 1){//red
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
+            }else if(LED_time == 2){//blue
+                // LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
+            }
+            else if(LED_time == 3){//green
+                // LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
                 
-            // }else if(LED_time == 4){
-            //     // LED_time = 0;
-            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
-            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
-            // }else if(LED_time == 5){
-            //     LED_time = 0;
-            //     ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
-            //     ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-            // }
+            }else if(LED_time == 4){//white
+                // LED_time = 0;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+            }else if(LED_time == 5){//no
+                LED_time = 0;
+                LED_f = false;
+                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            }
             // if(LED_f){
             //     LED_time++;
             //     if(LED_time == 1){

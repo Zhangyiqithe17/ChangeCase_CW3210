@@ -378,6 +378,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 				else if(ep_return_buff[1] == ONEWIRE_CMD_ENTER_TWS_L_PAIR)
 				{
 				    Earphone_LRTWS_time=0;
+                    LED_f = true;
 					if(ep_return_buff[9] == 0x01)
 					//if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
 					{
