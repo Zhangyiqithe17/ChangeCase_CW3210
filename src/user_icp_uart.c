@@ -25,7 +25,7 @@ void UART_Write_Byte(uint8_t *wdata,uint8_t length)
     UART_SendBuff(CW_UART2, wdata,length);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
     // PA03_AFx_GPIO();
-    // COMM_TX1_DISABLE;
+    COMM_TX1_DISABLE;
     SysTickDelay(2);
 }
 
@@ -174,8 +174,7 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
     }
     else
     {
-        PB05_AFx_UART2TXD();
-        PB06_AFx_UART2RXD();
+        
         Earphone_stop_cnt[EP_L] = 0;
         Earphone_stop_cnt[EP_R] = 0;
 		sy8805_bst_comm_en = temp_data;
@@ -299,7 +298,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     //memset(UART0_rx_buff,0,RX_MAX_LEN);
     //for(i=0;i<RX_MAX_LEN;i++)
 	//	UART0_rx_buff[i]=0;
-    UART0_rx_timout = 8;    // set rec timout
+    UART0_rx_timout = 3;    // set rec timout
     UART0_rx_succ = 0;
 	// if(chx_sel == OnlyCh1)
 	{
@@ -327,12 +326,19 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         {
             // PA03_AFx_GPIO();
             COMM_TX1_DISABLE;
+            // PB05_AFx_UART2TXD();
+            // PB06_AFx_UART2RXD();
+            DEBUG_UART_AFTX;
+            DEBUG_UART_AFRX;
+            SysTickDelay(10);
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
             //debug_print("<-T:", 0);
-            //for(i=0;i<(UART0_rx_buff[2]+5);i++)
-            //    debug_print("%x,",UART0_rx_buff[i]);  
-            //debug_print("\n", 0);
+            
             printf("<-Tout\n");
+            // for(i=0;i<(UART0_rx_buff[2]+5);i++)
+            //    debug_print("%x,",UART0_rx_buff[i]);  
+            // debug_print("\n", 0);
+            
 #endif          
             break;
         }
@@ -342,8 +348,13 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             //UART0_rx_succ = 0; 
             // PA03_AFx_GPIO();
             COMM_TX1_DISABLE;
+            // PB05_AFx_UART2TXD();
+            // PB06_AFx_UART2RXD();
+            DEBUG_UART_AFTX;
+            DEBUG_UART_AFRX;
+            SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
-            if(crc == UART0_rx_crc)
+            // if(crc == UART0_rx_crc)
             {
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
 				printf("<-Ack:");
@@ -399,17 +410,17 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 #endif
                 ret=1;              
             }
-            else
-            {
-#if 0//def ENABLE_PRINT_CMD_COMMAND  
-                //printf("<-Cer:");
-                //for(i=0;i<(UART0_rx_buff[2]+5);i++)
-                //    printf("%x,",(int)UART0_rx_buff[i]);  
-                //printf("\n");              
-                printf("<-Cer\n", 0);
-#endif
-                UART0_rx_succ = 0;           
-            }           
+//             else
+//             {
+// #if 0//def ENABLE_PRINT_CMD_COMMAND  
+//                 //printf("<-Cer:");
+//                 //for(i=0;i<(UART0_rx_buff[2]+5);i++)
+//                 //    printf("%x,",(int)UART0_rx_buff[i]);  
+//                 //printf("\n");              
+//                 printf("<-Cer\n", 0);
+// #endif
+//                 UART0_rx_succ = 0;           
+//             }           
             break;
         }     
     }

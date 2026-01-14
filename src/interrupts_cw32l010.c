@@ -61,6 +61,7 @@ extern uint16_t gCntEoc;
 
 uint8_t rx_buff_num;
 uint8_t LED_f;
+uint8_t ep_return_buff[20];
 // extern uint8_t u8Senddata[];
 // extern uint8_t u8Senddata2[];
 
@@ -324,40 +325,62 @@ void UART1_IRQHandler(void)
 void UART2_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-    uint8_t TxRxBuffer;
-    
+    uint8_t Recv_buff = 0;
     if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
     {
         // PB02_TOG();//°åÉÏµÆ
         if(rx_buff_num > RX_MAX_LEN)
             rx_buff_num = 0;
-        UART0_rx_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);     
-        if(rx_buff_num == 0){
-            if(UART0_rx_buff[0] == 0x43 || UART0_rx_buff[0] == 0x53)
-            {   
-                LED_f = true;               
+        // UART0_rx_buff[rx_buff_num++]= UART_ReceiveData_8bit(CW_UART2);    
+        // if(UART0_rx_buff[0] == 0x43 || UART0_rx_buff[0] == 0x53){
+        //     LED_f = true;
+        // }
+            
+        // if(rx_buff_num==(UART0_rx_buff[2]+5))
+        // {                
+        //     UART0_rx_crc = (UART0_rx_buff[rx_buff_num-1]<<8)|UART0_rx_buff[rx_buff_num-2];
+        //     rx_buff_num = 0;
+        //     UART0_rx_succ = 1;               
+        // } 
+        // Recv_buff = UART_ReceiveData_8bit(CW_UART2);
+        if(UART0_rx_succ == 0){
+            ep_return_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);  
+            if(rx_buff_num == 0){
+                if(ep_return_buff[0] == 0x43 || ep_return_buff[0] == 0x53)
+                // if(Recv_buff == 0x43 || Recv_buff == 0x53)
+                {  
+                    // ep_return_buff[0] = Recv_buff;
+                                
+                    rx_buff_num++;
+                }else{
+                    // ep_return_buff[0] = 0;
+                    rx_buff_num = 0;
+                    // return;
+                }
+            }else if(rx_buff_num == 1){
+                if(ep_return_buff[1]==UART0_rx_cmd)
+                {
+                    LED_f = true;
+                    rx_buff_num++;
+                }
+                else
+                {
+                    rx_buff_num=0;
+                }
+            }else if(rx_buff_num < 20){
                 rx_buff_num++;
+                if(ep_return_buff[2]>11)
+                    ep_return_buff[2]=11;
+                if(rx_buff_num>=(ep_return_buff[2]+5))
+                {                
+                    UART0_rx_crc = (ep_return_buff[rx_buff_num-1]<<8)|ep_return_buff[rx_buff_num-2];
+                    rx_buff_num = 0;
+                    UART0_rx_succ = 1;               
+                } 
             }
-        }else if(rx_buff_num == 1){
-            if(UART0_rx_buff[1]==UART0_rx_cmd)
-            {
-                rx_buff_num++;
-            }
-            else
-            {
-                rx_buff_num=0;
-            }
-        }else if(rx_buff_num >= 2){
-            rx_buff_num++;
-            if(UART0_rx_buff[2]>11)
-                UART0_rx_buff[2]=11;
-            if(rx_buff_num>=(UART0_rx_buff[2]+5))
-            {                
-                UART0_rx_crc = (UART0_rx_buff[rx_buff_num-1]<<8)|UART0_rx_buff[rx_buff_num-2];
-                rx_buff_num = 0;
-                UART0_rx_succ = 1;               
-            } 
         }
+        
+        
         UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
     }
     /* USER CODE END */
