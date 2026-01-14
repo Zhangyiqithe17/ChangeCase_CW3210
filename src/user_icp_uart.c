@@ -358,27 +358,27 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             {
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
 				printf("<-Ack:");
-				for(i=0;i<(UART0_rx_buff[2]+5);i++)
-					  printf("%x,",(int)UART0_rx_buff[i]);  
+				for(i=0;i<(ep_return_buff[2]+5);i++)
+					  printf("%x,",(int)ep_return_buff[i]);  
 				printf("\n");
 //				debug_print("<-Ack:\n");
 #endif    
-                if(UART0_rx_buff[1] == ONEWIRE_CMD_GET_TWS_L_ADDR && chx_sel==OnlyCh1)
+                if(ep_return_buff[1] == ONEWIRE_CMD_GET_TWS_L_ADDR && chx_sel==OnlyCh1)
                 {                            
                     for(i=0,j=3;i<6;i++,j++)
-                        Earphone_L_Addr[i] = UART0_rx_buff[j];
+                        Earphone_L_Addr[i] = ep_return_buff[j];
                     Earphone_L_Addr_OK = 1;
                 }	    
-                else if(UART0_rx_buff[1] == ONEWIRE_CMD_GET_TWS_R_ADDR && chx_sel==OnlyCh2)
+                else if(ep_return_buff[1] == ONEWIRE_CMD_GET_TWS_R_ADDR && chx_sel==OnlyCh2)
                 {                              
                     for(i=0,j=3;i<6;i++,j++)
-                        Earphone_R_Addr[i] = UART0_rx_buff[j];                
+                        Earphone_R_Addr[i] = ep_return_buff[j];                
                     Earphone_R_Addr_OK = 1;
                 }
-				else if(UART0_rx_buff[1] == ONEWIRE_CMD_ENTER_TWS_L_PAIR)
+				else if(ep_return_buff[1] == ONEWIRE_CMD_ENTER_TWS_L_PAIR)
 				{
 				    Earphone_LRTWS_time=0;
-					if(UART0_rx_buff[9] == 0x01)
+					if(ep_return_buff[9] == 0x01)
 					//if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
 					{
 						Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
