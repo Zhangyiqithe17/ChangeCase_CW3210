@@ -173,9 +173,8 @@ int32_t main(void)
     while(1)
     {
         if(ATIM_20ms_f){
-            ATIM_20ms_f = FALSE;
-            
-            // Task_Key_Process();
+            ATIM_20ms_f = FALSE;     
+            Task_Key_Process();
         }
         if(ATIM_50ms_f){
             ATIM_50ms_f = false;
@@ -187,6 +186,7 @@ int32_t main(void)
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
             ICP_UART_ReCommand();   // 重发命令
+            Task_Display_Led();
             // PB03_TOG();
             // printf("T:%d ",GetTick());
         }

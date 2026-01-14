@@ -565,6 +565,10 @@ typedef enum _DISPLAY_STATUS
 	STATUS_USB_NTC_PROTECT,     // USB充电时，USB座子端过温保护
 	STATUS_BATTERY_ERROR,		// 电池错误显示
 //	STATUS_CHIPID_ERROR,		//chip id 错误显示
+	STATUS_EP_L_IN,
+	STATUS_EP_R_IN,
+	STATUS_EP_L_OUT,
+	STATUS_EP_R_OUT,
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
@@ -719,6 +723,7 @@ extern uint8_t chargeset;
 extern uint8_t st_temp[];
 extern uint8_t LED_f;
 extern uint8_t ep_return_buff[];
+extern uint8_t LED_Show_Time;
 #ifdef __cplusplus
 }
 #endif

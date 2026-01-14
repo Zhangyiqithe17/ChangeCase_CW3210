@@ -90,6 +90,8 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
+            ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
 #if 0
             ICP_Write(SY8805_ADDR,0x01,0x57);
             // IIC_Comm_cnt = 1;
@@ -102,26 +104,11 @@ void Task_Key_Process(void)
         else if(KeyValue==DOUBLECLICK_KEY)
         {                   
 			printf("Double click\n");
-#if 0
-            IIC_Send_p = &u8Senddata[0];	
-            IIC_Send_length = 16;
-            IIC_Comm_cnt = 1;       
-#else
-            // ICP_Read(SY8805_ADDR,0x13);
-            // IIC_Comm_cnt = 1; 
-#endif
+            ICP_Write(LED_DRIVER_ADDR,0x02,0x04);//white
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
-            COMM_TX1_UART_AFTX;//
-            SysTickDelay(1000);
-            // UART_SendData_8bit(CW_UART2,UART1_send_Data);//
-            // UART_SendString(CW_UART2, "Hello");
-            UART_SendString(CW_UART2, &UART1_send_Data[0]);
-		    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-            // PA03_AFx_GPIO();
-            COMM_TX1_DISABLE;
-            SysTickDelay(1000);
 			printf(" Trible click\n");		
         }
         else if(KeyValue==FOURCLICK_KEY)
