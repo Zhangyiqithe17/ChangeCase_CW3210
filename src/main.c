@@ -108,7 +108,7 @@ int32_t main(void)
 {
     float fTsDegree;
     uint16_t valueAdc;
-    uint8_t LED_time = 0;
+    // uint8_t LED_time = 0;
     uint8_t temp;
     uint8_t i;
     InitTick(4000000);
@@ -204,7 +204,7 @@ int32_t main(void)
             printf("u:%d %d %d ",USBstatus,sy8805_st_bVbusUVL,LED_f);
             printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
             printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
-            printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
+            // printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
 
             // printf(">>%d %x--",UART0_rx_succ,ep_return_buff[2]+5);
             // for(i=0;i<(ep_return_buff[2]+5);i++)
@@ -212,7 +212,7 @@ int32_t main(void)
             
             printf("\n");
             
-#if 1
+#if 0
             if(LED_f)
                 LED_time++;
             if(LED_time == 1){//red
@@ -238,39 +238,7 @@ int32_t main(void)
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
             }
-            // if(LED_f){
-            //     LED_time++;
-            //     if(LED_time == 1){
-            //         ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
-            //         ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-            //     }
-            //     if(LED_time == 2){
-            //         LED_time = 0;
-            //         LED_f = 0;
-            //         ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
-            //         ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-            //     }
-            // }
-#else
-            // LED_time++;
-            // if(LED_time == 1){
-            //     ICP_Write(SY8805_ADDR,0x21,0x04);
-            // }else if(LED_time == 2){
-            //     // LED_time = 0;
-            //     ICP_Write(SY8805_ADDR,0x21,0x05);
-            // }
-            // else if(LED_time == 3){
-            //     // LED_time = 0;
-            //     ICP_Write(SY8805_ADDR,0x21,0x06); 
-            // }else if(LED_time == 4){
-            //     // LED_time = 0;
-            //     ICP_Write(SY8805_ADDR,0x21,0x07);
-            // }else if(LED_time == 5){
-            //     LED_time = 0;
-            //     ICP_Write(SY8805_ADDR,0x21,0x08);
-            // }
-            // temp = ICP_Read(SY8805_ADDR,0x27);
-            // printf("temp:%x ",temp);
+            
 #endif   
             printf("\n");
         }

@@ -206,7 +206,35 @@ uint8_t LED_Show_Time;
 void Task_Display_Led(void)	
 {
     static uint8_t prev_led_st;
-    if(prev_led_st != DisplayStatus){
+    static uint8_t LED_time = 0;
+    if(LED_f){//tws
+        LED_time++;
+        DisplayTimer = 0;
+        if(LED_time == 1){//red
+            ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
+            ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
+        }else if(LED_time == 2){//blue
+            // LED_time = 0;
+            ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
+        }
+        else if(LED_time == 3){//green
+            // LED_time = 0;
+            ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
+            
+        }else if(LED_time == 4){//white
+            // LED_time = 0;
+            ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+        }else if(LED_time == 5){//no
+            LED_time = 0;
+            LED_f = false;
+            ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+        }
+    }else{
+        if(prev_led_st != DisplayStatus){
         prev_led_st = DisplayStatus;
         switch(DisplayStatus){
             case STATUS_OPEN_CASE:
@@ -245,12 +273,15 @@ void Task_Display_Led(void)
                 break;
         }
     }
-    if(DisplayTimer){
-        DisplayTimer--;
-        if(DisplayTimer == 0){
-            DisplayStatus = STATUS_IDLE;
-            // ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
-            // ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+        if(DisplayTimer){
+            DisplayTimer--;
+            if(DisplayTimer == 0){
+                DisplayStatus = STATUS_IDLE;
+                // ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
+                // ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            }
         }
     }
+            
+    
 }
