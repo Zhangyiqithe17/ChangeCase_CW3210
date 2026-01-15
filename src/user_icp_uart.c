@@ -145,14 +145,13 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 				// SY8805_COMR_OUT_L;
 				// Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
 			}
-			// delay_1ms(1);
-            PB05_AFx_GPIO();
-            PB06_AFx_GPIO();
+            COMM_TX1_DISABLE;//作为普通io口发私有协议
+            SysTickDelay(1);
             Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
-            // SysTickDelay(1);
+            SysTickDelay(1);
             COMM_TX1_UART_AFTX;
             SY8805_COML_OUT_L;	
-            SysTickDelay(1);
+            
         }    
 		else 
 		{

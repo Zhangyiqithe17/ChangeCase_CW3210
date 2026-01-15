@@ -46,7 +46,8 @@
 ////////////////
 
 /////uart pin////
-#define DEBUG_TX_PIN    PB05
+// #define DEBUG_TX_PIN    PB05
+#define DEBUG_TX_PIN    PA03
 #define DEBUG_RX_PIN    PB06
 #define COMM_TX1_PIN    PA03
 #define COMM_TX2_PIN    PA08

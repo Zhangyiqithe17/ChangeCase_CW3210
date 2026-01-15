@@ -201,16 +201,20 @@ int32_t main(void)
             // ADC_TEMP_Detection(&valueAdc);
             // fTsDegree = ADC_GetTs(3.3, valueAdc);
             // printf("TsD:%.3f ",fTsDegree);
-            printf("u:%d %d %d ",USBstatus,sy8805_st_bVbusUVL,LED_f);
-            printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
-            printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
-            // printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
+            // if()
+            {
+                printf("u:%d ",USBstatus);
+                printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
+                printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
+                // printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
 
-            // printf(">>%d %x--",UART0_rx_succ,ep_return_buff[2]+5);
-            // for(i=0;i<(ep_return_buff[2]+5);i++)
-            //    printf("%x,",ep_return_buff[i]);  
+                // printf(">>%d %x--",UART0_rx_succ,ep_return_buff[2]+5);
+                // for(i=0;i<(ep_return_buff[2]+5);i++)
+                //    printf("%x,",ep_return_buff[i]);  
+                
+                printf("\n");
+            }
             
-            printf("\n");
             
 #if 0
             if(LED_f)
@@ -240,7 +244,6 @@ int32_t main(void)
             }
             
 #endif   
-            printf("\n");
         }
     }
 }

@@ -242,10 +242,10 @@ void Task_Display_Led(void)
                 ICP_Write(LED_DRIVER_ADDR,0x02,0x07);//no
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
                 break;
-            case STATUS_EARPHONE_INOUT:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x00);//no
-                ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-                break;
+            // case STATUS_EARPHONE_INOUT:
+            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x00);//no
+            //     ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
+            //     break;
             case STATUS_EP_L_IN:
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//green wu wu
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xfd);
@@ -264,11 +264,17 @@ void Task_Display_Led(void)
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xfc);//wu red wu
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xf7);
                 break;
+            
+            case STATUS_USB_PLUGIN:
+                ICP_Write(LED_DRIVER_ADDR,0x02,0xef);//wu blue wu
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+                break;
 
             case STATUS_IDLE:
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
                 break;
+                
             default:
                 break;
         }

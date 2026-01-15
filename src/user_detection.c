@@ -84,7 +84,7 @@ void Task_USB_Scan(void)
 	if(USBstatus==0 && sy8805_st_bVbusUVL==0)
 	{
 		USBstatus = 1;
-		// LED_USBCharge_Display();
+		LED_USBCharge_Display();
         //SY8805_ChargeEn();
 		printf("USBIN\n");
 	}
