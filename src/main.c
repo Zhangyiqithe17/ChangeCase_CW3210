@@ -141,13 +141,14 @@ int32_t main(void)
     GPIO_Configuration();
 
     //配置UART
-    UART_Configuration();
+    // UART_Configuration();
+    UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
 	//配置NVIC 中断使能
 	NVIC_Configuration();
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
     //ADC初始化配置
-    ADC_Init_Configuartion();
+    // ADC_Init_Configuartion();
 
     GTIM_Init();
     //ADC外部中断触发源配置
@@ -182,6 +183,7 @@ int32_t main(void)
             Earphone_In_And_Out_Detection();
 			Task_Hall_Scan();
             Task_USB_Scan();
+            Task_BES2710_Reset();
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;

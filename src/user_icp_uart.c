@@ -853,6 +853,18 @@ void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt)
 //
 //================================================
 
+uint8_t BES2710_Reset_f;
+uint8_t BES2710_LOW_Time;
+void Task_BES2710_Reset(void)
+{
+    if(BES2710_Reset_f){
+        BES2710_LOW_Time--;
+        if(BES2710_LOW_Time == 0){
+            BES2710_Reset_f = false;
+            PA01_SETHIGH();
+        }
+    }
+}
 
 
 #endif

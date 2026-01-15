@@ -60,6 +60,19 @@ void KEY_Configuration(uint8_t KEY_Pins)
     GPIO_Init(Pin_to_Port(KEY_Pins), &GPIO_InitStructure);
 } 
 /**
+ * @brief 配置BT_ON
+ *
+ */
+void BT_PIN_Configuration(uint8_t BT_ON_Pin)
+{
+    //BT_ON_PIN
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_Pin);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;//推挽输出
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_Init(Pin_to_Port(BT_ON_Pin), &GPIO_InitStructure);
+}
+/**
  * @brief 配置UART
  *
  */
@@ -143,7 +156,7 @@ void GPIO_Configuration(void)
     DEBUG_UART_AFTX;
     DEBUG_UART_AFRX;
 
-    //PA02
+    //PA02 //取消原先的外部上拉
     // GPIO_InitStructure.Pins = GPIO_PIN_2;
     // // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
     // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
@@ -160,9 +173,9 @@ void GPIO_Configuration(void)
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
 
     Gpio_icp_uart_config();
-    // LED_Configuration(PB02);
-    // LED_Configuration(PB03);
+    // KEY_Configuration(KEY1_PIN);
     KEY_Configuration(KEY2_PIN);
+    BT_PIN_Configuration(BT_ON_PIN);
     IIC_Configuration(IIC1);
     
 }
@@ -186,16 +199,34 @@ void UART_Configuration(void)
     UART_InitStructure.UART_Mode = UART_Mode_Rx | UART_Mode_Tx;
     UART_Init(DEBUG_UARTx, &UART_InitStructure);
     DEBUG_UARTx->CR1_f.SIGNAL = 1;//配置为单线半双工模式
-
-    // if(DEBUG_UARTx != COMM_TX1_UARTx)
-    {
-        UART_InitStructure.UART_BaudRate = COMM_UART_BaudRate;
-        UART_InitStructure.UART_UclkFreq = COMM_UART_UclkFreq;
-        UART_Init(COMM_TX1_UARTx, &UART_InitStructure);
-        COMM_TX1_UARTx->CR1_f.SIGNAL = 1;//配置为单线半双工模式
-    }
     
 }
+
+void UART2_mode_Set(uint8_t direction,uint8_t mode)
+{
+    UART_InitTypeDef UART_InitStructure = {0};
+
+    UART_InitStructure.UART_BaudRate = DEBUG_UART_BaudRate;
+    UART_InitStructure.UART_Over = UART_Over_16;
+    UART_InitStructure.UART_Source = UART_Source_PCLK;
+    UART_InitStructure.UART_UclkFreq = DEBUG_UART_UclkFreq;
+    UART_InitStructure.UART_StartBit = UART_StartBit_FE;
+    UART_InitStructure.UART_StopBits = UART_StopBits_1;
+    UART_InitStructure.UART_Parity = UART_Parity_No ;
+    UART_InitStructure.UART_HardwareFlowControl = UART_HardwareFlowControl_None;
+    UART_InitStructure.UART_Mode = direction;
+    UART_Init(DEBUG_UARTx, &UART_InitStructure);
+    if(mode == UART_SINGLE)
+        CW_UART2->CR1_f.SIGNAL = 1;
+        // DEBUG_UARTx->CR1_f.SYNC = 1;
+    else if(mode == UART_DOUBLE){
+        CW_UART2->CR1_f.SIGNAL = 0;
+        CW_UART2->CR1_f.SYNC = 0;
+    }
+        
+}
+
+
 
 /**
  * @brief 配置NVIC

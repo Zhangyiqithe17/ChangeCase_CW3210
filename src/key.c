@@ -120,10 +120,19 @@ void Task_Key_Process(void)
 		else if(KeyValue==FIVECLICK_KEY)
         {
             printf("Penta click\n");
+            PA01_SETLOW();
 		}
         if(KeyValue==LONG_KEY)
         {               
             printf("long key\n");
+            if(BES2710_Reset_f == false){
+                BES2710_Reset_f = true;
+                BES2710_LOW_Time = 10;
+                PA01_SETLOW();
+                DisplayTimer = 4;
+                DisplayStatus = STATUS_BT_ON;
+            }
+            
         }
         // else if(KeyValue==ULTRA_LONG_KEY)
         // {              

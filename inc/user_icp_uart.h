@@ -102,5 +102,5 @@ void ICP_UART_ReCommand_Rst(void);
 void ICP_UART_ReCommand(void);
 void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt);
 
-
+void Task_BES2710_Reset(void);
 #endif

@@ -569,6 +569,7 @@ typedef enum _DISPLAY_STATUS
 	STATUS_EP_R_IN,
 	STATUS_EP_L_OUT,
 	STATUS_EP_R_OUT,
+	STATUS_BT_ON,
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
@@ -724,6 +725,13 @@ extern uint8_t st_temp[];
 extern uint8_t LED_f;
 extern uint8_t ep_return_buff[];
 extern uint8_t LED_Show_Time;
+
+
+//////////////BES2710///////////////////
+extern uint8_t BES2710_Reset_f;
+extern uint8_t BES2710_LOW_Time;
+
+
 #ifdef __cplusplus
 }
 #endif

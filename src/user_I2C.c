@@ -266,6 +266,7 @@ void Task_Display_Led(void)
                 break;
             
             case STATUS_USB_PLUGIN:
+            case STATUS_BT_ON:
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xef);//wu blue wu
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
                 break;

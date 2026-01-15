@@ -51,7 +51,21 @@
 #define DEBUG_RX_PIN    PB06
 #define COMM_TX1_PIN    PA03
 #define COMM_TX2_PIN    PA08
+
+#define DIRECTION_TX    1
+#define DIRECTION_RX    2
+#define DIRECTION_TRX   3
+
+#define UART_SINGLE     1//单线半双工
+#define UART_DOUBLE     2//异步全双工
+
 ////////////////
+
+////////BT_ON PIN////////
+#define BT_ON_PIN       PA01//高电平唤醒BES2710
+
+////////////////
+
 
 /////IIC pin////
 #define IIC1            1
@@ -83,7 +97,7 @@
 // #define  DEBUG_UARTx                   CW_UART2
 // #define  DEBUG_UART_CLK                SYSCTRL_APB1_PERIPH_UART2
 #define  DEBUG_UART_APBClkENx          SYSCTRL_APBPeriphClk_Enable1
-#define  DEBUG_UART_BaudRate           9600
+#define  DEBUG_UART_BaudRate           38400
 #define  DEBUG_UART_UclkFreq           8000000
 
 //UARTx GPIO
@@ -505,6 +519,8 @@
 #if (KEY2_PIN == PA08)
 #define KEY_S1_PRESS()                  (PA08_GETVALUE() == FALSE)
 #define KEY_S1_RELEASE()                (PA08_GETVALUE() == TRUE)
+// #define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
+// #define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
 #endif
 // #define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
 // #define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
@@ -519,5 +535,6 @@ void RCC_Configuration(void);
 void LED_IIC_Set(void);
 void GPIO_Configuration(void);
 void UART_Configuration(void);
+void UART2_mode_Set(uint8_t direction,uint8_t mode);
 void NVIC_Configuration(void);
 #endif
