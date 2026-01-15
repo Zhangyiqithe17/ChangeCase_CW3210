@@ -77,6 +77,8 @@ void Key_Scan(void)
 * EntryParameter : None
 * ReturnValue    : None
 **************************************************************************************/
+uint8_t BES2710_COMM_f;
+uint8_t BES2710_COMM_KeyState;
 void Task_Key_Process(void)
 {
     // uint8_t UART1_send_Data = 0x51;
@@ -90,8 +92,11 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
-            ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            
+            if(BES2710_COMM_f == false){
+                BES2710_COMM_f = true;
+                BES2710_COMM_KeyState = KeyValue;
+            }
 #if 0
             ICP_Write(SY8805_ADDR,0x01,0x57);
             // IIC_Comm_cnt = 1;
@@ -109,7 +114,9 @@ void Task_Key_Process(void)
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
-			printf(" Trible click\n");		
+			printf(" Trible click\n");	
+            ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
+            ICP_Write(LED_DRIVER_ADDR,0x03,0xff);	
         }
         else if(KeyValue==FOURCLICK_KEY)
         {        

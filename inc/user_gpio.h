@@ -50,7 +50,7 @@
 #define DEBUG_TX_PIN    PA03
 #define DEBUG_RX_PIN    PB06
 #define COMM_TX1_PIN    PA03
-#define COMM_TX2_PIN    PA08
+// #define COMM_TX2_PIN    PA08
 
 #define DIRECTION_TX    1
 #define DIRECTION_RX    2
@@ -58,7 +58,12 @@
 
 #define UART_SINGLE     1//单线半双工
 #define UART_DOUBLE     2//异步全双工
-
+#define COMM_TX2_PIN    PB05
+#define COMM_RX2_PIN    PB06
+// #define COMM_TX2_UART_AFTX      PB05_AFx_UART2TXD()  
+#define COMM_RX2_UART_AFRX      PB06_AFx_UART2RXD()
+#define COMM_TX2_DISABLE        PB05_AFx_GPIO()
+#define COMM_RX2_DISABLE        PB06_AFx_GPIO()
 ////////////////
 
 ////////BT_ON PIN////////

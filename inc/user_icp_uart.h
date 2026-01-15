@@ -32,6 +32,8 @@
 #define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// 查询耳机NTC保护标志
 #define ONEWIRE_CMD_RECORDING			0xe6	// 录音
 
+#define ONEWIRE_CMD_KEYEVENT			0xe8
+
 #define CMD_GET_LR_ADDR          0
 #define CMD_SEND_LR_ADDR         8
 
@@ -71,6 +73,7 @@
 #define CMD_SEND_R_RECORDING        27
 #define CMD_SEND_LR_RECORDING       53
 
+#define CMD_SEND_BES2710_KEY		100
 
 typedef enum en_chx_sel
 {	
@@ -78,7 +81,7 @@ typedef enum en_chx_sel
     OnlyCh2    	= 2, ///芯片1通道R
 	Ch1AndCh2  	= 3, ///芯片1通道L and R  
 	
-	// OnlyCh3		= 4, ///芯片2通道L
+	OnlyCh3		= 4, ///芯片2通道L
 	// OnlyCh4		= 5, ///芯片2通道R
 	// Ch3AndCh4  	= 6, ///芯片2通道L and R 
 }en_chx_sel_t; 
