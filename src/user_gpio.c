@@ -157,9 +157,12 @@ void GPIO_Configuration(void)
     DEBUG_UART_AFRX;
 
     //PB05 PB06 BES2710
-    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
 
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
