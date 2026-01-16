@@ -29,6 +29,22 @@ void UART_Write_Byte(uint8_t *wdata,uint8_t length)
     SysTickDelay(2);
 }
 
+void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
+{
+    COMM_TX2_UART_AFTX;//
+    COMM_RX2_UART_AFRX;
+    // COMM_TX1_DISABLE;
+    SysTickDelay(30);
+    UART_SendBuff(CW_UART2, wdata,length);
+    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
+    // PA03_AFx_GPIO();
+    // COMM_TX1_DISABLE;
+    COMM_TX2_DISABLE;
+    COMM_RX2_DISABLE;
+    // COMM_TX1_UART_AFTX;
+    SysTickDelay(2);
+}
+
 #if 0
 void ICP_UART_Command(u8 cmd_type)
 {
@@ -41,7 +57,7 @@ void ICP_UART_Command(u8 cmd_type)
 //
 //================================================
 // CRC16/CCITT-FLASE  
-static uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size)
+uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size)
 {
     uint16_t crc = 0xFFFF;
 	if(size > RX_MAX_LEN)
@@ -146,6 +162,8 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 				// Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
 			}
             COMM_TX1_DISABLE;//作为普通io口发私有协议
+            COMM_TX2_DISABLE;
+            COMM_RX2_DISABLE;
             SysTickDelay(1);
             Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
             SysTickDelay(1);
@@ -155,15 +173,8 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         }    
 		else 
 		{
-			// SY8805_COML_TX_OUT_MODE;
-            // COMM_TX1_UART_AFTX;
             COMM_TX1_DISABLE;
 			SY8805_COML_OUT_L;
-			// SY8805_COMR_TX_OUT_MODE;
-            // COMM_TX2_UART_AFTX;
-			// SY8805_COMR_OUT_L;
-			// SY8805_COMR1_TX_OUT_MODE;
-			// SY8805_COMR1_OUT_L;
 			// 升压模式
 			sy8805_bst_comm_en |= (SY8805_EN_BT|SY8805_EN_VOL|SY8805_EN_VOR);
 			ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
@@ -329,6 +340,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             // PB06_AFx_UART2RXD();
             DEBUG_UART_AFTX;
             DEBUG_UART_AFRX;
+            COMM_TX2_UART_AFTX;
+            COMM_RX2_UART_AFRX;
             SysTickDelay(10);
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
             //debug_print("<-T:", 0);
@@ -351,6 +364,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             // PB06_AFx_UART2RXD();
             DEBUG_UART_AFTX;
             DEBUG_UART_AFRX;
+            COMM_TX2_UART_AFTX;
+            COMM_RX2_UART_AFRX;
             SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             // if(crc == UART0_rx_crc)

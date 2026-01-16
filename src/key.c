@@ -79,9 +79,11 @@ void Key_Scan(void)
 **************************************************************************************/
 uint8_t BES2710_COMM_f;
 uint8_t BES2710_COMM_KeyState;
+uint8_t BES2710_SendBuff[6];
 void Task_Key_Process(void)
 {
     // uint8_t UART1_send_Data = 0x51;
+    uint16_t crc;
     uint8_t UART1_send_Data[] = {0x48,0x65,0x6C,0x6C,0x6F,0x51};
 #if 1
     Key_Scan();
@@ -92,11 +94,6 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
-            
-            if(BES2710_COMM_f == false){
-                BES2710_COMM_f = true;
-                BES2710_COMM_KeyState = KeyValue;
-            }
 #if 0
             ICP_Write(SY8805_ADDR,0x01,0x57);
             // IIC_Comm_cnt = 1;
@@ -150,6 +147,20 @@ void Task_Key_Process(void)
             
 
         }
+        // if(BES2710_COMM_f == false)
+        {
+            BES2710_COMM_f = true;
+            BES2710_COMM_KeyState = KeyValue;
+            BES2710_SendBuff[0] = 0x37;
+            BES2710_SendBuff[1] = ONEWIRE_CMD_KEYEVENT;
+            BES2710_SendBuff[2] = 0x01;
+            BES2710_SendBuff[3] = BES2710_COMM_KeyState;
+            crc = cmd_checksum(BES2710_SendBuff,4);
+            BES2710_SendBuff[4] = crc;
+            BES2710_SendBuff[5] = crc>>8;
+        }
+
+        BES2710_Write_Byte(&BES2710_SendBuff[0],6);
 		
         KeyValue = NO_KEY;
         key_id = 0;

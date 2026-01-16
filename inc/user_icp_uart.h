@@ -32,7 +32,7 @@
 #define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// 查询耳机NTC保护标志
 #define ONEWIRE_CMD_RECORDING			0xe6	// 录音
 
-#define ONEWIRE_CMD_KEYEVENT			0xe8
+#define ONEWIRE_CMD_KEYEVENT			0xe8 //向2710发送按键事件
 
 #define CMD_GET_LR_ADDR          0
 #define CMD_SEND_LR_ADDR         8
@@ -104,6 +104,8 @@ void ICP_UART_Command(uint8_t cmd_type);
 void ICP_UART_ReCommand_Rst(void);
 void ICP_UART_ReCommand(void);
 void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt);
+uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size);
 
 void Task_BES2710_Reset(void);
+void BES2710_Write_Byte(uint8_t *wdata,uint8_t length);
 #endif

@@ -195,7 +195,7 @@ int32_t main(void)
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
-            printf("V0.0.1 %d ",LED_f);
+            printf("V0.0.2 %d ",LED_f);
             SY8805_Case_Charge_Setting();
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
@@ -216,36 +216,7 @@ int32_t main(void)
                 
                 printf("\n");
             }
-            
-            
-#if 0
-            if(LED_f)
-                LED_time++;
-            if(LED_time == 1){//red
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-            }else if(LED_time == 2){//blue
-                // LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
-            }
-            else if(LED_time == 3){//green
-                // LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
-                
-            }else if(LED_time == 4){//white
-                // LED_time = 0;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
-            }else if(LED_time == 5){//no
-                LED_time = 0;
-                LED_f = false;
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-            }
-            
-#endif   
+              
         }
     }
 }
