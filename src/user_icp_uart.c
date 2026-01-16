@@ -31,18 +31,28 @@ void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 
 void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
 {
-    COMM_TX2_UART_AFTX;//
-    COMM_RX2_UART_AFRX;
+
+    // PB05_SETHIGH();
+    UART2_mode_Set(DIRECTION_TX,UART_DOUBLE);
     // COMM_TX1_DISABLE;
+    COMM_TX2_UART_AFTX;//
+    PB05_SETLOW();
     SysTickDelay(30);
+    // COMM_RX2_UART_AFRX;
     UART_SendBuff(CW_UART2, wdata,length);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-    // PA03_AFx_GPIO();
+    // PB05_SETHIGH();
     // COMM_TX1_DISABLE;
+    PB05_SETLOW();
+    SysTickDelay(30);
+
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
+    PB05_SETHIGH();
+    UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
+    // SysTickDelay(30);
     // COMM_TX1_UART_AFTX;
-    SysTickDelay(2);
+    
 }
 
 #if 0
