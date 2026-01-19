@@ -148,7 +148,6 @@ typedef struct
 	COMX_Rup_TYPE   COMX_Rup_Set ;
 }COMM_SET_TypeDef ;
 
-
 typedef enum
 {
 	xSen_IVOL = 0 ,
@@ -216,6 +215,7 @@ typedef enum
 uint8_t ICP_Read(uint8_t Addr,uint8_t reg);
 void ICP_Write(uint8_t Addr,uint8_t reg, uint8_t wbuf);
 
+uint16_t SY8805_GetSenseADC(xSen_TYPE Sen_Sel);
 void SY8805_ICC_Set( ICC_SET_TYPE ICC_SET_NUM ) ;
 void SY8805_VFLOAT_Set( VFLOAT_SET_TYPE VFLOAT_SET_NUM) ;
 uint8_t SY8805_PMID_Set( uint16_t VPMID_mV) ;

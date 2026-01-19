@@ -71,6 +71,10 @@
 
 ////////////////
 
+/////////ADC///////////
+#define XSEN_PIN    PB03
+
+
 
 /////IIC pin////
 #define IIC1            1

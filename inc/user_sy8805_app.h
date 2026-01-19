@@ -18,7 +18,7 @@
 
 //=================================================
 //=================================================
-//extern uint16_t SY8805_GetSenseADC( xSen_TYPE Sen_Sel);
+
 
 void SY8805_VOL_DI(void);   
 void SY8805_BOOST_VOL_EN(uint8_t boost_timer_en);

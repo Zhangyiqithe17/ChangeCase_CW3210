@@ -111,6 +111,8 @@ int32_t main(void)
     // uint8_t LED_time = 0;
     uint8_t temp;
     uint8_t i;
+    uint16_t AD_V;
+    uint8_t AD_St = 0;
     InitTick(4000000);
     /////////////////////////////////////////////////////////////////////////////////////
     ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
@@ -148,7 +150,7 @@ int32_t main(void)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
     //ADC初始化配置
-    // ADC_Init_Configuartion();
+    ADC_Init_Configuartion();
 
     GTIM_Init();
     //ADC外部中断触发源配置
@@ -191,12 +193,32 @@ int32_t main(void)
             Task_Display_Led();
             // PB03_TOG();
             // printf("T:%d ",GetTick());
+            
+            switch(AD_St){
+                case 0:
+                    AD_St++;
+                    AD_V = SY8805_GetSenseADC(xSen_VBAT);
+                    break;
+                case 1:
+                    AD_St++;
+                    Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
+                    break;
+                case 2:
+                    Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
+                    AD_St = 0;
+                    break;
+                default:
+                    break;
+            }
+            
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
             printf("V0.0.2 %d ",LED_f);
             SY8805_Case_Charge_Setting();
+            // Get_Battery_Percent();
+          
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
@@ -208,12 +230,10 @@ int32_t main(void)
                 printf("u:%d ",USBstatus);
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
                 printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
-                // printf("st:%x %x %x %x %x ",st_temp[0],st_temp[1],st_temp[2],st_temp[3],st_temp[4]);
-
-                // printf(">>%d %x--",UART0_rx_succ,ep_return_buff[2]+5);
-                // for(i=0;i<(ep_return_buff[2]+5);i++)
-                //    printf("%x,",ep_return_buff[i]);  
-                
+                // Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
+                // Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
+                printf("BAD%d L:%d R:%d",AD_V,Earphone_Current[EP_L],Earphone_Current[EP_R]); 
+                //BatteryPrecent
                 printf("\n");
             }
               

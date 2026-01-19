@@ -36,6 +36,7 @@ extern "C" {
 #include "user_I2C.h"
 #include "user_icp_uart.h"
 #include "user_gpio.h"
+#include "user_ADC.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -573,6 +574,8 @@ typedef enum _DISPLAY_STATUS
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
+
+
 /// @brief main.c//////////////////////////////////////
 extern unsigned char ATIM_1000ms_f;
 extern unsigned char ATIM_20ms_f;
@@ -730,6 +733,15 @@ extern uint8_t LED_Show_Time;
 //////////////BES2710///////////////////
 extern uint8_t BES2710_Reset_f;
 extern uint8_t BES2710_LOW_Time;
+
+///////////////ADC Battery////////////////////
+extern uint16_t BatteryValue;    // 电池电压值
+extern uint16_t BatteryVoltage;	// 电池电压ADC值
+extern uint8_t BatteryPrecent;		// 电池剩余百分比
+extern uint16_t BatteryPrecent2;
+extern uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值
+extern uint8_t Ntc_big_current_flag;
+
 
 
 #ifdef __cplusplus

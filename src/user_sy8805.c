@@ -94,7 +94,28 @@ uint8_t IIC_RX( uint8_t reg, uint8_t *rbuf)
 	(*rbuf) =  ICP_Read(SY8805_ADDR,reg);
 	return 1;
 }
+/**
+ *******************************************************************************
+ ** \brief 1108Sen通道AD转换
+ **
+ ** \param [in]  Sen_Sel:通道选择
+ **							 
+ **
+ ** \retval uint16_t            返回平均的AD值
+ ******************************************************************************/
+uint16_t SY8805_GetSenseADC(xSen_TYPE Sen_Sel)////此处获取ADC数值函数还需要补充
+{
+ 	uint16_t AD_Value;
+	uint8_t u8dat=0;
 
+	SY8805_xSen_En(SetBit, Sen_Sel);
+	// delay1ms(1);	
+    SysTickDelay(4);			
+	AD_Value = ADC_Get_Value(10);//SY8805_SEN_ADC_CH
+	SY8805_xSen_En(ClrBit, Sen_Sel);
+		
+	return AD_Value;
+}
 
 /****************************************************************
  ** Function     : set SY8805 VFLOAT
