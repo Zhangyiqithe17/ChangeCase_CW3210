@@ -36,7 +36,7 @@
 ///////////////////////////////////////////
 
 /////key pin////
-#define KEY1_PIN         PB04
+#define KEY1_PIN         PA07
 #define KEY2_PIN         PA08
 ////////////////
 
@@ -529,8 +529,8 @@
 #endif
 // #define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
 // #define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
-// #define KEY_S2_PRESS()                  (PA06_GETVALUE() == FALSE)
-// #define KEY_S2_RELEASE()                (PA06_GETVALUE() == TRUE)
+#define KEY_S2_PRESS()                  (PA07_GETVALUE() == FALSE)
+#define KEY_S2_RELEASE()                (PA07_GETVALUE() == TRUE)
 
 
 uint8_t Pin_to_Pin(uint8_t pin);

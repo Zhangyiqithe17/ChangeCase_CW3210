@@ -167,6 +167,9 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
+
+    COMM_TX2_DISABLE;
+    COMM_RX2_DISABLE;
     // COMM_TX2_UART_AFTX;//使能TX 看log
 
     //PA02 //取消原先的外部上拉
@@ -186,7 +189,7 @@ void GPIO_Configuration(void)
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
 
     Gpio_icp_uart_config();
-    // KEY_Configuration(KEY1_PIN);
+    KEY_Configuration(KEY1_PIN);
     KEY_Configuration(KEY2_PIN);
     BT_PIN_Configuration(BT_ON_PIN);
     IIC_Configuration(IIC1);

@@ -576,11 +576,11 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
 	{
 		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SET_BT_PAIRING);
 	}
-	//else if(cmd_type==CMD_SEND_LR_SET_BT_PAIRING)
-    //{   
-	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_SET_BT_PAIRING);  
-    //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SET_BT_PAIRING);  
-	//} 
+	else if(cmd_type==CMD_SEND_LR_SET_BT_PAIRING)
+    {   
+		LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_SET_BT_PAIRING);  
+       RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_SET_BT_PAIRING);  
+	} 
 	else if(cmd_type==CMD_SEND_L_FAC_RESET)
 	{			
 		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_RESET);	    

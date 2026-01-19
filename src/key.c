@@ -12,7 +12,7 @@ uint8_t key_id = 0;
 
 void Key_Scan(void)
 {
-    if (KEY_S1_PRESS() /*|| KEY_S2_PRESS()*/)		 //key pressed
+    if (KEY_S1_PRESS() || KEY_S2_PRESS())		 //key pressed
     {
         eKey_Release_Count=KEY_CLICK_INTERVAL;
         if(KeyCounter<=KEY_ULTRA_LONG_LONG_PRESS)
@@ -32,9 +32,9 @@ void Key_Scan(void)
             KeyValue = ULTRA_LONG_LONG_KEY;
         eKey_Last_Value=KeyValue;
 
-        // key_id = 1;
-        // if(KEY_S2_PRESS())
-        //     key_id = 2;
+        key_id = 1;
+        if(KEY_S2_PRESS())
+            key_id = 2;
     }
     else
     {
@@ -94,13 +94,8 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
-#if 0
-            ICP_Write(SY8805_ADDR,0x01,0x57);
-            // IIC_Comm_cnt = 1;
-#else
-            // ICP_Write(SY8805_ADDR,0x01,0x57);
-            
-#endif
+            if(key_id == 2)
+                ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
             
         }
         else if(KeyValue==DOUBLECLICK_KEY)
@@ -148,6 +143,7 @@ void Task_Key_Process(void)
 
         }
         // if(BES2710_COMM_f == false)
+        if(key_id == 1)
         {
             BES2710_COMM_f = true;
             BES2710_COMM_KeyState = KeyValue;
