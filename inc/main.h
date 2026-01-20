@@ -535,7 +535,7 @@ extern "C" {
 #define EP_L				0
 #define EP_R				1
 
-#define DELAY_TO_SLEEP 20//休眠时间
+#define DELAY_TO_SLEEP 5//休眠时间
 #define DELAY_TO_SLEEP2 40
 
 #define RX_MAX_LEN  20

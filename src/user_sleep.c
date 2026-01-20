@@ -66,9 +66,11 @@ void Gpio_Sleep_config(void)
 
 
     //// Gpio_icp_uart_config();
-    GPIO_InitStructure.Pins = COMM_UART_TX1_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
+    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX1_PIN);//COMM_UART_TX1_GPIO_PIN
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//up no
+    // GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
+    GPIO_Init(Pin_to_Port(COMM_TX1_PIN), &GPIO_InitStructure);
+    
 
     //// BT_PIN_Configuration(BT_ON_PIN);
     GPIO_InitStructure.Pins = Pin_to_Pin(PA01);
@@ -186,18 +188,33 @@ void Task_Sleep_Process(void)
         Gpio_Sleep_config();
         __SYSCTRL_ADC_CLK_DISABLE();
         __SYSCTRL_GTIM1_CLK_DISABLE();
+
+        __SYSCTRL_ATIM_CLK_DISABLE();
+        __SYSCTRL_GPIOB_CLK_DISABLE();//ok
+        __SYSCTRL_GPIOA_CLK_DISABLE();//ok
+        // __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
+        // __SYSCTRL_UART1_CLK_DISABLE();//no
+
         SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
         DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
 		while(1)//进入休眠
     	{  	
 			// SCB->SCR = 0x04;
             // __WFI();
-            SYSCTRL_GotoSleep();
+            // SYSCTRL_GotoSleep();
+            SYSCTRL_GotoDeepSleep();
     	}
         //相关初始化
 		SleepTimer = DELAY_TO_SLEEP; 
         __SYSCTRL_ADC_CLK_ENABLE();
         __SYSCTRL_GTIM1_CLK_ENABLE();
+
+        __SYSCTRL_ATIM_CLK_ENABLE();
+        __SYSCTRL_GPIOB_CLK_ENABLE();//ok
+        __SYSCTRL_GPIOA_CLK_ENABLE();//ok
+        // __SYSCTRL_I2C_CLK_ENABLE(); //使能IIC模块时钟  no
+        // __SYSCTRL_UART1_CLK_ENABLE();//no
+
         RCC_Configuration();
         NVIC_EnableIRQ(I2C1_IRQn);
         NVIC_EnableIRQ(UART2_IRQn); 
