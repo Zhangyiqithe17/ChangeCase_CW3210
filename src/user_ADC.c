@@ -317,7 +317,6 @@ void Get_Battery_Percent(void)
 	uint16_t comp_bValue = 3200;
  
 	BatteryVoltage = SY8805_GetSenseADC(xSen_VBAT);//xSen_VBAT
-    BV_fValue = BatteryVoltage/750*512;
 	// 以下算法误差小（0mV~15mV)
 	if(BatteryVoltage>=LOW_BATTERY_ADC)
 	{

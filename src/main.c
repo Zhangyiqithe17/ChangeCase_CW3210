@@ -106,61 +106,44 @@ unsigned char ATIM_500ms_f;
 
 int32_t main(void)
 {
-    float fTsDegree;
-    uint16_t valueAdc;
+    // float fTsDegree;
+    // uint16_t valueAdc;
     // uint8_t LED_time = 0;
     uint8_t temp;
     uint8_t i;
     uint16_t AD_V;
     uint8_t AD_St = 0;
-    InitTick(4000000);
-    /////////////////////////////////////////////////////////////////////////////////////
-    ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
-
     /* System Clocks Configuration */
     SYSCTRL_Configuration();//时钟使能
 
-    ATIM_InitStruct.BufferState = ENABLE;               //使能缓存寄存器    
-    ATIM_InitStruct.CounterAlignedMode = ATIM_COUNT_ALIGN_MODE_EDGE;    //边沿对齐
-    ATIM_InitStruct.CounterDirection = ATIM_COUNTING_UP;        //向上计数；
-    ATIM_InitStruct.CounterOPMode = ATIM_OP_MODE_REPETITIVE;    //连续运行模式   
-    ATIM_InitStruct.Prescaler = 80-1;    // 80分频
-    // ATIM_InitStruct.ReloadValue = 9999;                 // 重载周期9999+1
-    ATIM_InitStruct.ReloadValue = 100-1;
-    ATIM_InitStruct.RepetitionCounter = 0;              // 重复周期0
-
-    ATIM_Init(&ATIM_InitStruct);
-    ATIM_ITConfig(ATIM_IT_UIE, ENABLE);             // 有重复计数器溢出产生进入中断
-   
-    ATIM_Cmd(ENABLE);
-
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    InitTick(4000000);
+    
+    ATIM_Configuration();
+    GTIM_Init();
+    GTIM_Cmd(CW_GTIM1, ENABLE);
     //配置RCC
     RCC_Configuration();
 
     //配置GPIO 引脚初始化
     GPIO_Configuration();
-
-    //配置UART
-    // UART_Configuration();
-    UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
+ 
 	//配置NVIC 中断使能
 	NVIC_Configuration();
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
     //ADC初始化配置
-    ADC_Init_Configuartion();
-
-    GTIM_Init();
+    ADC_Init_Configuartion();  
     //ADC外部中断触发源配置
     ADC_ExtTrigCfg(ADC_TRIG_GTIM1TRGO, ENABLE);
     SysTickDelay(2);
-    GTIM_Cmd(CW_GTIM1, ENABLE);
+    
 
     //IIC初始化配置
     I2C_Configuration();
 
+    //配置UART
+    // UART_Configuration();
+    UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
@@ -171,6 +154,7 @@ int32_t main(void)
     
     LED_IIC_Set();
     SY8805_InitFun();
+    SleepTimer = DELAY_TO_SLEEP;
     chargetype = CASE_FULL_CHARGE;
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     while(1)
@@ -222,6 +206,7 @@ int32_t main(void)
             // PA03_AFx_GPIO();
             printf("V0.0.2 %d ",LED_f);
             SY8805_Case_Charge_Setting();
+            Task_Sleep_Process();
             // Get_Battery_Percent();
           
             // ADC_VDD_Detection();
@@ -232,9 +217,9 @@ int32_t main(void)
             // printf("TsD:%.3f ",fTsDegree);
             // if()
             {
-                printf("u:%d ",USBstatus);
+                printf("u:%d Sl:%d ",USBstatus,SleepTimer);
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
-                printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
+                // printf("%d %d ",sy8805_st_bVOL_Ioff,sy8805_st_bVOR_Ioff);
                 // Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
                 // Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
                 printf("BAD%d L:%d R:%d",AD_V,Earphone_Current[EP_L],Earphone_Current[EP_R]); 

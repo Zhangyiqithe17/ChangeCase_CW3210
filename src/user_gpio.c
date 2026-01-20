@@ -1,7 +1,27 @@
 
 #include "user_gpio.h"
 
+void ATIM_Configuration(void)
+{
+    /////////////////////////////////////////////////////////////////////////////////////
+    ATIM_InitTypeDef ATIM_InitStruct = {DISABLE,0};
 
+    ATIM_InitStruct.BufferState = ENABLE;               //使能缓存寄存器    
+    ATIM_InitStruct.CounterAlignedMode = ATIM_COUNT_ALIGN_MODE_EDGE;    //边沿对齐
+    ATIM_InitStruct.CounterDirection = ATIM_COUNTING_UP;        //向上计数；
+    ATIM_InitStruct.CounterOPMode = ATIM_OP_MODE_REPETITIVE;    //连续运行模式   
+    ATIM_InitStruct.Prescaler = 80-1;    // 80分频
+    // ATIM_InitStruct.ReloadValue = 9999;                 // 重载周期9999+1
+    ATIM_InitStruct.ReloadValue = 100-1;
+    ATIM_InitStruct.RepetitionCounter = 0;              // 重复周期0
+
+    ATIM_Init(&ATIM_InitStruct);
+    ATIM_ITConfig(ATIM_IT_UIE, ENABLE);             // 有重复计数器溢出产生进入中断
+   
+    ATIM_Cmd(ENABLE);
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////
+}
 /**
  * @brief 配置RCC
  *
@@ -179,6 +199,13 @@ void GPIO_Configuration(void)
     // GPIO_InitStructure.IT = GPIO_IT_NONE;
     // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
     // PA02_SETHIGH();
+
+    ///IRQ PB02
+    GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.IT = GPIO_IT_RISING;
+    GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
+
 
     //PA04
     GPIO_InitStructure.Pins = GPIO_PIN_4;

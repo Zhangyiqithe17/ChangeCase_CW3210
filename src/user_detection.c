@@ -26,6 +26,7 @@ uint8_t Earphone_L_recharge;
 uint8_t Earphone_R_recharge;
 
 uint8_t Ntc_Protectf;
+uint8_t Ntc_Protect_Timer;
 uint8_t DisplayStatus;
 uint8_t DisplayTimer;
 

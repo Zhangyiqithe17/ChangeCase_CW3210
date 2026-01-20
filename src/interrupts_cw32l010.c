@@ -192,7 +192,10 @@ void GPIOA_IRQHandler(void)
 void GPIOB_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-
+    if (CW_GPIOB->ISR_f.PIN2)
+    {
+        GPIOA_INTFLAG_CLR(bv2);
+    }
     /* USER CODE END */
 }
 

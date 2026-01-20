@@ -37,6 +37,7 @@ extern "C" {
 #include "user_icp_uart.h"
 #include "user_gpio.h"
 #include "user_ADC.h"
+#include "user_sleep.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -675,14 +676,18 @@ extern uint8_t Earphone_L_recharge;
 extern uint8_t Earphone_R_recharge;
 
 extern uint8_t Ntc_Protectf;
+extern uint8_t Ntc_Protect_Timer;
 
 extern uint8_t DisplayStatus;
 extern uint8_t DisplayTimer;
 
 extern uint8_t Batteryfullcnt; 
+extern uint8_t Batterypoweroff;
 extern uint8_t Batterypoweroffcnt;
 extern uint8_t Batterylow;
 extern uint8_t BatterylowDelay;
+extern uint8_t Batterylowcnt;
+extern uint8_t Recharge_flag;
 
 extern uint8_t Earphone_Ntc_Protectf;
 

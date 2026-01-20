@@ -26,9 +26,9 @@
 //全局宏
 // 请选择电池类型
 //#define CASE_BAT4_45V_ENABLE                     // 使能4.45V电池
-//#define CASE_BAT4_4V_ENABLE                     // 使能4.40V电池
+#define CASE_BAT4_4V_ENABLE                     // 使能4.40V电池
 //#define CASE_BAT4_35V_ENABLE                    // 使能4.35V电池
-#define CASE_BAT4_20V_ENABLE                    // 使能4.20V电池
+// #define CASE_BAT4_20V_ENABLE                    // 使能4.20V电池
 
 //------------
 /*电池分配新级别：
@@ -98,7 +98,14 @@
 #define HALF_VIRTUAL_VOL1 100	// 0.5C电流，虚高90mV
 
 #elif defined(CASE_BAT4_4V_ENABLE) 
+#define USBIN_BAT_LEVEL0    	30  // 30%  // 
+#define USBIN_BAT_LEVEL1    	99  // 99%  // 
 
+#define USBOUT_BAT_LEVEL0    	10 // 10%  // 
+#define USBOUT_BAT_LEVEL1    	30 // 30%  // 
+
+#define FULL_VIRTUAL_VOL1 140	// 全流，虚高180mV
+#define HALF_VIRTUAL_VOL1 70	// 0.5C电流，虚高90mV
 #elif defined(CASE_BAT4_35V_ENABLE) 
 
 #elif defined(CASE_BAT4_20V_ENABLE) 

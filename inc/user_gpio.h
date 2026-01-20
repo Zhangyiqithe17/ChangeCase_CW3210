@@ -74,7 +74,8 @@
 /////////ADC///////////
 #define XSEN_PIN    PB03
 
-
+/////////IRQ///////////
+#define IRQ_PIN     PB02
 
 /////IIC pin////
 #define IIC1            1
@@ -541,6 +542,7 @@ uint8_t Pin_to_Pin(uint8_t pin);
 GPIO_TypeDef* Pin_to_Port(uint8_t pin);
 void Gpio_icp_uart_config(void);
 void RCC_Configuration(void);
+void ATIM_Configuration(void);
 void LED_IIC_Set(void);
 void GPIO_Configuration(void);
 void UART_Configuration(void);
