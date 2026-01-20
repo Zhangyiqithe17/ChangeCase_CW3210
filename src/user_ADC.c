@@ -8,6 +8,9 @@ uint16_t BGR_1_2V_value;
 
 uint16_t BatteryValue;    // 电池电压值
 uint16_t BatteryVoltage;	// 电池电压ADC值
+float BV_fValue;
+float EPL_fValue;
+float EPR_fValue;
 uint8_t BatteryPrecent;		// 电池剩余百分比
 uint16_t BatteryPrecent2;
 uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值
@@ -312,12 +315,14 @@ void Get_Battery_Percent(void)
 	uint32_t mm;
 	uint8_t i;
 	uint16_t comp_bValue = 3200;
+ 
 	BatteryVoltage = SY8805_GetSenseADC(xSen_VBAT);//xSen_VBAT
+    BV_fValue = BatteryVoltage/750*512;
 	// 以下算法误差小（0mV~15mV)
 	if(BatteryVoltage>=LOW_BATTERY_ADC)
 	{
-		mm = ((u32)(BatteryVoltage-LOW_BATTERY_ADC))*((u32)1000);
-        BatteryPrecent2 = mm/((u32)(FULL_BATTERY_ADC-LOW_BATTERY_ADC));
+		mm = ((uint32_t)(BatteryVoltage-LOW_BATTERY_ADC))*((uint32_t)1000);
+        BatteryPrecent2 = mm/((uint32_t)(FULL_BATTERY_ADC-LOW_BATTERY_ADC));
 		if(BatteryPrecent2>1000)
 		{
 			BatteryPrecent2 = 1000;

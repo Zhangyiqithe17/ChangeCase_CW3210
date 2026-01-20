@@ -186,6 +186,26 @@ int32_t main(void)
 			Task_Hall_Scan();
             Task_USB_Scan();
             Task_BES2710_Reset();
+            switch(AD_St){
+                case 0:
+                    AD_St++;
+                    AD_V = SY8805_GetSenseADC(xSen_VBAT);
+                    BV_fValue = AD_V/512.0*750;
+                    // BV_fValue = BV_fValue1*750.0;
+                    break;
+                case 1:
+                    AD_St++;
+                    Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
+                    EPL_fValue = Earphone_Current[EP_L]*375.0/2048;
+                    break;
+                case 2:
+                    Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
+                    EPR_fValue = Earphone_Current[EP_R]*375.0/2048;
+                    AD_St = 0;
+                    break;
+                default:
+                    break;
+            }
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
@@ -194,22 +214,7 @@ int32_t main(void)
             // PB03_TOG();
             // printf("T:%d ",GetTick());
             
-            switch(AD_St){
-                case 0:
-                    AD_St++;
-                    AD_V = SY8805_GetSenseADC(xSen_VBAT);
-                    break;
-                case 1:
-                    AD_St++;
-                    Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
-                    break;
-                case 2:
-                    Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
-                    AD_St = 0;
-                    break;
-                default:
-                    break;
-            }
+            
             
         }
         if(ATIM_1000ms_f){
@@ -233,6 +238,7 @@ int32_t main(void)
                 // Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
                 // Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
                 printf("BAD%d L:%d R:%d",AD_V,Earphone_Current[EP_L],Earphone_Current[EP_R]); 
+                printf("BVf:%.1f Lf:%.1f Rf:%.1f",BV_fValue,EPL_fValue,EPR_fValue);
                 //BatteryPrecent
                 printf("\n");
             }
