@@ -58,8 +58,10 @@
 
 #define UART_SINGLE     1//单线半双工
 #define UART_DOUBLE     2//异步全双工
-#define COMM_TX2_PIN    PB05
-#define COMM_RX2_PIN    PB06
+// #define COMM_TX2_PIN    PB05
+// #define COMM_RX2_PIN    PB06
+#define COMM_TX2_PIN    PB01
+#define COMM_RX2_PIN    PB00
 // #define COMM_TX2_ENABLE      PB05_AFx_UART2TXD()  
 #define COMM_RX2_ENABLE      PB06_AFx_UART2RXD()
 // #define COMM_TX2_DISABLE        PB05_AFx_GPIO()

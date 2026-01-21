@@ -190,10 +190,14 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
-
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
-    // COMM_TX2_ENABLE;//使能TX 看log
+    
+#if (COMM_TX2_PIN != PB05)
+    GPIO_InitStructure.Pins = Pin_to_Pin(PB05) | Pin_to_Pin(PB06);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_Init(Pin_to_Port(PB05), &GPIO_InitStructure);
+#endif
 
     //PA02 //取消原先的外部上拉
     // GPIO_InitStructure.Pins = GPIO_PIN_2;

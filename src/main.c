@@ -205,7 +205,7 @@ int32_t main(void)
             // PA03_AFx_GPIO();
             printf("V0.0.2 %d ",LED_f);
             SY8805_Case_Charge_Setting();
-            Task_Sleep_Process();
+            // Task_Sleep_Process();
           
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
