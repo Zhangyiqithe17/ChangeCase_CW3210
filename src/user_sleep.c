@@ -36,18 +36,22 @@ void Gpio_Sleep_config(void)
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
     ///////uart初始化
-    GPIO_InitStructure.Pins = DEBUG_UART_TX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
+    GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
+    // GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
 
-    GPIO_InitStructure.Pins = DEBUG_UART_RX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
+    GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_RX_PIN);//DEBUG_UART_RX_GPIO_PIN;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//up?
+    GPIO_Init(Pin_to_Port(DEBUG_RX_PIN), &GPIO_InitStructure);
+    // GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
 
     //PB05 PB06 BES2710
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
 
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
@@ -66,17 +70,17 @@ void Gpio_Sleep_config(void)
 
 
     //// Gpio_icp_uart_config();
-    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX1_PIN);//COMM_UART_TX1_GPIO_PIN
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//up no
-    // GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
-    GPIO_Init(Pin_to_Port(COMM_TX1_PIN), &GPIO_InitStructure);
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX1_PIN);//COMM_UART_TX1_GPIO_PIN
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//up no
+    // // GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
+    // GPIO_Init(Pin_to_Port(COMM_TX1_PIN), &GPIO_InitStructure);
     
 
     //// BT_PIN_Configuration(BT_ON_PIN);
-    GPIO_InitStructure.Pins = Pin_to_Pin(PA01);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//推挽输出
+    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//推挽输出
     GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_Init(Pin_to_Port(PA01), &GPIO_InitStructure);
+    GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
     // PA01_SETLOW();
 
 #if 1
