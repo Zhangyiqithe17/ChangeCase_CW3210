@@ -86,13 +86,13 @@ typedef enum en_chx_sel
 	// Ch3AndCh4  	= 6, ///Ð¾Æ¬2Í¨µÀL and R 
 }en_chx_sel_t; 
 
-// #define SY8805_COML_TX_OUT_MODE 	(COMM_TX1_UART_AFTX)
-#define SY8805_COML_OUT_L			(PA03_SETLOW())
-// #define SY8805_COMR_TX_OUT_MODE		(COMM_TX2_UART_AFTX)
+// #define SY8805_COML_TX_OUT_MODE 	(COMM_TX1_ENABLE)
+#define SY8805_COML_OUT_L			(COMM_TX1_SETLOW)// //PA03_SETLOW()
+// #define SY8805_COMR_TX_OUT_MODE		(COMM_TX2_ENABLE)
 #define SY8805_COMR_OUT_L			(PB02_SETLOW())
 
-#define SY8805_COML_RX_IN_MODE		(COMM_TX1_UART_AFTX)
-#define SY8805_COMR_RX_IN_MODE		(COMM_TX2_UART_AFTX)
+#define SY8805_COML_RX_IN_MODE		(COMM_TX1_ENABLE)
+#define SY8805_COMR_RX_IN_MODE		(COMM_TX2_ENABLE)
 
 
 //=================================================

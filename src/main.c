@@ -198,18 +198,14 @@ int32_t main(void)
             ATIM_500ms_f = FALSE;
             ICP_UART_ReCommand();   // 重发命令
             Task_Display_Led();
-            // PB03_TOG();
-            // printf("T:%d ",GetTick());
-            
-            
-            
+            // printf("T:%d ",GetTick());                
         }
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
             printf("V0.0.2 %d ",LED_f);
             SY8805_Case_Charge_Setting();
-            // Task_Sleep_Process();
+            Task_Sleep_Process();
           
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
@@ -268,12 +264,14 @@ void ATIM_IRQHandlerCallBack(void)
             if(UART0_tx_buff[sy5501_cmdlen]&sy5501_cmdbit)
             {
                 // SY8805_COML_OUT_H;
-                PA03_SETHIGH();
+                // PA03_SETHIGH();
+                COMM_TX1_SETHIGH;
             }
             else
             {
                 // SY8805_COML_OUT_L;
-                PA03_SETLOW();
+                // PA03_SETLOW();
+                COMM_TX1_SETLOW;
             }
             sy5501_cmdbit>>=1;
             if(sy5501_cmdbit==0)

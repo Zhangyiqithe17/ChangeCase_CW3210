@@ -56,7 +56,7 @@ void Gpio_Sleep_config(void)
 
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
-    // COMM_TX2_UART_AFTX;//使能TX 看log
+    // COMM_TX2_ENABLE;//使能TX 看log
 
     ///IRQ PB02
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
@@ -197,8 +197,8 @@ void Task_Sleep_Process(void)
         //IO口设置
 		//=======================================
         // 
-        // ADC_DeInit();
-        // ADC_Disable();
+        ADC_DeInit();
+        ADC_Disable();
         GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
         SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
         NVIC_DisableIRQ(I2C1_IRQn); 
@@ -238,7 +238,7 @@ void Task_Sleep_Process(void)
         NVIC_EnableIRQ(UART2_IRQn); 
 		SY8805_VDDbypass_En(0);
         GPIO_Configuration();
-        // ADC_Init_Configuartion();
+        ADC_Init_Configuartion();
 #ifdef CASE_POGOPIN_OUT0V_ENABLE
 		SY8805_VOX_Disable_ADT(SY8805_DEV0, ClrBit);
 #endif

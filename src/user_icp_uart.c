@@ -20,7 +20,7 @@ uint8_t BatteryEarPrecent;
 
 void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 {
-    COMM_TX1_UART_AFTX;//
+    COMM_TX1_ENABLE;//
     SysTickDelay(30);
     UART_SendBuff(CW_UART2, wdata,length);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
@@ -33,8 +33,9 @@ void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
-    COMM_TX2_UART_AFTX;//
-    PB05_SETLOW();
+    COMM_TX2_ENABLE;//
+    // PB05_SETLOW();
+    COMM_TX2_SETLOW;
     SysTickDelay(5);
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
@@ -42,10 +43,11 @@ void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
     UART2_mode_Set(DIRECTION_TX,UART_DOUBLE);
 
     
-    // COMM_RX2_UART_AFRX;
+    // COMM_RX2_ENABLE;
     UART_SendBuff(CW_UART2, wdata,length);
     while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-    PB05_SETLOW();
+    // PB05_SETLOW();
+    COMM_TX2_SETLOW;
     SysTickDelay(30);
 
     // COMM_TX2_DISABLE;
@@ -58,7 +60,7 @@ void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
     // PB05_SETHIGH();
     UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
     // SysTickDelay(30);
-    // COMM_TX1_UART_AFTX;
+    // COMM_TX1_ENABLE;
     
 }
 
@@ -184,7 +186,7 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
             SysTickDelay(1);
             Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
             SysTickDelay(1);
-            COMM_TX1_UART_AFTX;
+            COMM_TX1_ENABLE;
             SY8805_COML_OUT_L;	
             
         }    
@@ -357,8 +359,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             // PB06_AFx_UART2RXD();
             DEBUG_UART_AFTX;
             DEBUG_UART_AFRX;
-            COMM_TX2_UART_AFTX;
-            COMM_RX2_UART_AFRX;
+            // COMM_TX2_ENABLE;
+            // COMM_RX2_ENABLE;
             SysTickDelay(10);
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
             //debug_print("<-T:", 0);
@@ -381,8 +383,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             // PB06_AFx_UART2RXD();
             DEBUG_UART_AFTX;
             DEBUG_UART_AFRX;
-            COMM_TX2_UART_AFTX;
-            COMM_RX2_UART_AFRX;
+            // COMM_TX2_ENABLE;
+            // COMM_RX2_ENABLE;
             SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             // if(crc == UART0_rx_crc)

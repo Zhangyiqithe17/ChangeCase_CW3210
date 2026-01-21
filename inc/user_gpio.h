@@ -60,9 +60,9 @@
 #define UART_DOUBLE     2//异步全双工
 #define COMM_TX2_PIN    PB05
 #define COMM_RX2_PIN    PB06
-// #define COMM_TX2_UART_AFTX      PB05_AFx_UART2TXD()  
-#define COMM_RX2_UART_AFRX      PB06_AFx_UART2RXD()
-#define COMM_TX2_DISABLE        PB05_AFx_GPIO()
+// #define COMM_TX2_ENABLE      PB05_AFx_UART2TXD()  
+#define COMM_RX2_ENABLE      PB06_AFx_UART2RXD()
+// #define COMM_TX2_DISABLE        PB05_AFx_GPIO()
 #define COMM_RX2_DISABLE        PB06_AFx_GPIO()
 ////////////////
 
@@ -369,20 +369,32 @@
 #if (COMM_TX1_PIN%2 == 0)//A
 #if (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_1) 
 #define COMM_TX1_UARTx                  CW_UART1
-#define COMM_TX1_UART_AFTX              PA01_AFx_UART1TXD()//使能uart功能
+#define COMM_TX1_ENABLE              PA01_AFx_UART1TXD()//使能uart功能
 #define COMM_TX1_DISABLE                PA01_AFx_GPIO()//关闭使能，作为普通io口
+#define COMM_TX1_SETLOW                 PA01_SETLOW()
+#define COMM_TX1_SETHIGH                PA01_SETHIGH()
+
 #elif (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_3)
 #define COMM_TX1_UARTx                  CW_UART2
-#define COMM_TX1_UART_AFTX              PA03_AFx_UART2TXD()
+#define COMM_TX1_ENABLE              PA03_AFx_UART2TXD()
 #define COMM_TX1_DISABLE                PA03_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PA03_SETLOW()
+#define COMM_TX1_SETHIGH                PA03_SETHIGH()
+
 #elif (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_6)
 #define COMM_TX1_UARTx                  CW_UART1
-#define COMM_TX1_UART_AFTX              PA06_AFx_UART1TXD()
+#define COMM_TX1_ENABLE              PA06_AFx_UART1TXD()
 #define COMM_TX1_DISABLE                PA06_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PA06_SETLOW()
+#define COMM_TX1_SETHIGH                PA06_SETHIGH()
+
 #elif ((COMM_UART_TX1_GPIO_PIN == GPIO_PIN_8))
 #define COMM_TX1_UARTx                  CW_UART1
-#define COMM_TX1_UART_AFTX              PA08_AFx_UART1TXD()
+#define COMM_TX1_ENABLE              PA08_AFx_UART1TXD()
 #define COMM_TX1_DISABLE                PA08_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PA08_SETLOW()
+#define COMM_TX1_SETHIGH                PA08_SETHIGH()
+
 #else
 #error("Comm TX1 pin define err")
 #endif
@@ -391,20 +403,31 @@
 #else//B
 #if (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_1)
 #define COMM_TX1_UARTx                  CW_UART1
-#define COMM_TX1_UART_AFTX              PB01_AFx_UART1TXD()
+#define COMM_TX1_ENABLE              PB01_AFx_UART1TXD()
 #define COMM_TX1_DISABLE                PB01_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PB01_SETLOW()
+#define COMM_TX1_SETHIGH                PB01_SETHIGH()
+
 #elif (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_2)
 #define COMM_TX1_UARTx                  CW_UART2
-#define COMM_TX1_UART_AFTX              PB02_AFx_UART2TXD()
+#define COMM_TX1_ENABLE              PB02_AFx_UART2TXD()
 #define COMM_TX1_DISABLE                PB02_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PB02_SETLOW()
+#define COMM_TX1_SETHIGH                PB02_SETHIGH()
+
 #elif (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_4)
 #define COMM_TX1_UARTx                  CW_UART2
-#define COMM_TX1_UART_AFTX              PB04_AFx_UART2TXD()
+#define COMM_TX1_ENABLE              PB04_AFx_UART2TXD()
 #define COMM_TX1_DISABLE                PB04_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PB04_SETLOW()
+#define COMM_TX1_SETHIGH                PB04_SETHIGH()
+
 #elif (COMM_UART_TX1_GPIO_PIN == GPIO_PIN_5)
 #define COMM_TX1_UARTx                  CW_UART2
-#define COMM_TX1_UART_AFTX              PB05_AFx_UART2TXD()
+#define COMM_TX1_ENABLE              PB05_AFx_UART2TXD()
 #define COMM_TX1_DISABLE                PB05_AFx_GPIO()
+#define COMM_TX1_SETLOW                 PB05_SETLOW()
+#define COMM_TX1_SETHIGH                PB05_SETHIGH()
 #else
 #error("Comm TX1 pin define err")
 #endif
@@ -416,20 +439,31 @@
 #if (COMM_TX2_PIN%2 == 0)//A
 #if (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_1) 
 #define COMM_TX2_UARTx                  CW_UART1
-#define COMM_TX2_UART_AFTX              PA01_AFx_UART1TXD()
+#define COMM_TX2_ENABLE              PA01_AFx_UART1TXD()
 #define COMM_TX2_DISABLE                PA01_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PA01_SETLOW()
+#define COMM_TX2_SETHIGH                PA01_SETHIGH()
+
 #elif (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_3)
 #define COMM_TX2_UARTx                  CW_UART2
-#define COMM_TX2_UART_AFTX              PA03_AFx_UART2TXD()
+#define COMM_TX2_ENABLE              PA03_AFx_UART2TXD()
 #define COMM_TX2_DISABLE                PA03_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PA03_SETLOW()
+#define COMM_TX2_SETHIGH                PA03_SETHIGH()
+
 #elif (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_6)
 #define COMM_TX2_UARTx                  CW_UART1
-#define COMM_TX2_UART_AFTX              PA06_AFx_UART1TXD()
+#define COMM_TX2_ENABLE              PA06_AFx_UART1TXD()
 #define COMM_TX2_DISABLE                PA06_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PA06_SETLOW()
+#define COMM_TX2_SETHIGH                PA06_SETHIGH()
+
 #elif (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_8)
 #define COMM_TX2_UARTx                  CW_UART1
-#define COMM_TX2_UART_AFTX              PA08_AFx_UART1TXD()
+#define COMM_TX2_ENABLE              PA08_AFx_UART1TXD()
 #define COMM_TX2_DISABLE                PA08_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PA08_SETLOW()
+#define COMM_TX2_SETHIGH                PA08_SETHIGH()
 #else
 #error("Comm TX2 pin define err")
 #endif
@@ -438,20 +472,31 @@
 #else //B
 #if (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_1)
 #define COMM_TX2_UARTx                  CW_UART1
-#define COMM_TX2_UART_AFTX              PB01_AFx_UART1TXD()
+#define COMM_TX2_ENABLE              PB01_AFx_UART1TXD()
 #define COMM_TX2_DISABLE                PB01_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PB01_SETLOW()
+#define COMM_TX2_SETHIGH                PB01_SETHIGH()
+
 #elif (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_2)
 #define COMM_TX2_UARTx                  CW_UART2
-#define COMM_TX2_UART_AFTX              PB02_AFx_UART2TXD()
+#define COMM_TX2_ENABLE              PB02_AFx_UART2TXD()
 #define COMM_TX2_DISABLE                PB02_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PB02_SETLOW()
+#define COMM_TX2_SETHIGH                PB02_SETHIGH()
+
 #elif (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_4)
 #define COMM_TX2_UARTx                  CW_UART2
-#define COMM_TX2_UART_AFTX              PB04_AFx_UART2TXD()
+#define COMM_TX2_ENABLE              PB04_AFx_UART2TXD()
 #define COMM_TX2_DISABLE                PB04_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PB04_SETLOW()
+#define COMM_TX2_SETHIGH                PB04_SETHIGH()
+
 #elif (COMM_UART_TX2_GPIO_PIN == GPIO_PIN_5)
 #define COMM_TX2_UARTx                  CW_UART2
-#define COMM_TX2_UART_AFTX              PB05_AFx_UART2TXD()
+#define COMM_TX2_ENABLE              PB05_AFx_UART2TXD()
 #define COMM_TX2_DISABLE                PB05_AFx_GPIO()
+#define COMM_TX2_SETLOW                 PB05_SETLOW()
+#define COMM_TX2_SETHIGH                PB05_SETHIGH()
 #else
 #error("Comm TX2 pin define err")
 #endif
