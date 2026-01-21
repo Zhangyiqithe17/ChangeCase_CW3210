@@ -143,13 +143,13 @@ int32_t main(void)
 
     //配置UART
     // UART_Configuration();
-    UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
+    UART_mode_Set(DEBUG_UARTx,DIRECTION_TRX,UART_SINGLE);
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
     // printf("II:%x %x %x ",(GPIO_TypeDef*)DEBUG_UART_TX_GPIO_PORT,(GPIO_TypeDef*)CW_GPIOA,(GPIO_TypeDef*)CW_GPIOB);
     // printf("PA4:%x PB6:%x",Pin_to_Pin(PA04),(GPIO_TypeDef*)Pin_to_Port(PB06));
-	UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
+	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
 
     
     LED_IIC_Set();

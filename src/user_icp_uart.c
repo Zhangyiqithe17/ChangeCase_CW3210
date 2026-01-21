@@ -22,8 +22,8 @@ void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 {
     COMM_TX1_ENABLE;//
     SysTickDelay(30);
-    UART_SendBuff(CW_UART2, wdata,length);
-    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
+    UART_SendBuff(COMM_TX1_UARTx, wdata,length);
+    while(UART_GetFlagStatus(COMM_TX1_UARTx, UART_FLAG_TXE) == RESET);
     // PA03_AFx_GPIO();
     COMM_TX1_DISABLE;
     SysTickDelay(2);
@@ -34,42 +34,26 @@ void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
     COMM_TX2_ENABLE;//
-    // PB05_SETLOW();
     COMM_TX2_SETLOW;
     SysTickDelay(5);
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    UART2_mode_Set(DIRECTION_TX,UART_DOUBLE);
-
-    
-    // COMM_RX2_ENABLE;
-    UART_SendBuff(CW_UART2, wdata,length);
-    while(UART_GetFlagStatus(CW_UART2, UART_FLAG_TXE) == RESET);
-    // PB05_SETLOW();
+    UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TX,UART_DOUBLE);
+  
+    UART_SendBuff(COMM_TX2_UARTx, wdata,length);
+    while(UART_GetFlagStatus(COMM_TX2_UARTx , UART_FLAG_TXE) == RESET);
     COMM_TX2_SETLOW;
     SysTickDelay(30);
 
-    // COMM_TX2_DISABLE;
-    // COMM_RX2_DISABLE;
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
-    // PB05_SETHIGH();
-    UART2_mode_Set(DIRECTION_TRX,UART_SINGLE);
-    // SysTickDelay(30);
-    // COMM_TX1_ENABLE;
-    
+    UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TRX,UART_SINGLE);    
 }
 
-#if 0
-void ICP_UART_Command(u8 cmd_type)
-{
-    
-}
-#else
 //================================================
 //
 //
@@ -357,8 +341,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             COMM_TX1_DISABLE;
             // PB05_AFx_UART2TXD();
             // PB06_AFx_UART2RXD();
-            DEBUG_UART_AFTX;
-            DEBUG_UART_AFRX;
+            DEBUG_TX_ENABLE;
+            DEBUG_RX_ENABLE;
             // COMM_TX2_ENABLE;
             // COMM_RX2_ENABLE;
             SysTickDelay(10);
@@ -381,8 +365,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             COMM_TX1_DISABLE;
             // PB05_AFx_UART2TXD();
             // PB06_AFx_UART2RXD();
-            DEBUG_UART_AFTX;
-            DEBUG_UART_AFRX;
+            DEBUG_TX_ENABLE;
+            DEBUG_RX_ENABLE;
             // COMM_TX2_ENABLE;
             // COMM_RX2_ENABLE;
             SysTickDelay(10);
@@ -900,5 +884,3 @@ void Task_BES2710_Reset(void)
     }
 }
 
-
-#endif

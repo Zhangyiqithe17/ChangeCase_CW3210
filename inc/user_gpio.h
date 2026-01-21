@@ -118,8 +118,8 @@
 // #define  DEBUG_UART_RX_GPIO_PIN        GPIO_PIN_6
 
 //GPIO AF
-// #define  DEBUG_UART_AFTX               PB05_AFx_UART2TXD()
-// #define  DEBUG_UART_AFRX               PB06_AFx_UART2RXD()
+// #define  DEBUG_TX_ENABLE               PB05_AFx_UART2TXD()
+// #define  DEBUG_RX_ENABLE               PB06_AFx_UART2RXD()
 
 /////DEBUG TX
 #if (DEBUG_TX_PIN%2 == 0)//A    
@@ -189,16 +189,16 @@
 
 #if (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_1) 
 #define DEBUG_UARTx                     CW_UART1
-#define DEBUG_UART_AFTX                 PA01_AFx_UART1TXD()
+#define DEBUG_TX_ENABLE                 PA01_AFx_UART1TXD()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_3)
 #define DEBUG_UARTx                     CW_UART2
-#define DEBUG_UART_AFTX                 PA03_AFx_UART2TXD()
+#define DEBUG_TX_ENABLE                 PA03_AFx_UART2TXD()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_6)
 #define DEBUG_UARTx                     CW_UART1
-#define DEBUG_UART_AFTX                 PA06_AFx_UART1TXD()
+#define DEBUG_TX_ENABLE                 PA06_AFx_UART1TXD()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_8)
 #define DEBUG_UARTx                     CW_UART1
-#define DEBUG_UART_AFTX                 PA08_AFx_UART1TXD()
+#define DEBUG_TX_ENABLE                 PA08_AFx_UART1TXD()
 #else
 #error("DEBUG TX pin define err GPIOA")
 #endif
@@ -207,16 +207,16 @@
 #else//B
 #if (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_1)
 #define DEBUG_UARTx                     CW_UART1
-#define DEBUG_UART_AFTX                 PB01_AFx_UART1TXD()
+#define DEBUG_TX_ENABLE                 PB01_AFx_UART1TXD()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_2)
 #define DEBUG_UARTx                     CW_UART2
-#define DEBUG_UART_AFTX                 PB02_AFx_UART2TXD()
+#define DEBUG_TX_ENABLE                 PB02_AFx_UART2TXD()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_4)
 #define DEBUG_UARTx                     CW_UART2
-#define DEBUG_UART_AFTX                 PB04_AFx_UART2TXD()
+#define DEBUG_TX_ENABLE                 PB04_AFx_UART2TXD()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_5)
 #define DEBUG_UARTx                     CW_UART2
-#define DEBUG_UART_AFTX                 PB05_AFx_UART2TXD()
+#define DEBUG_TX_ENABLE                 PB05_AFx_UART2TXD()
 #else
 #error("DEBUG TX pin define err GPIOB")
 #endif
@@ -229,13 +229,13 @@
 // #if ((DEBUG_UART_RX_GPIO_PORT == CW_GPIOA))
 #if (DEBUG_RX_PIN%2 == 0)//A
 #if ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_0) /*&& (DEBUG_UARTx == CW_UART1)*/) 
-#define DEBUG_UART_AFRX                 PA00_AFx_UART1RXD()
+#define DEBUG_RX_ENABLE                 PA00_AFx_UART1RXD()
 #elif ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_4) /*&& (DEBUG_UARTx == CW_UART2)*/)
-#define DEBUG_UART_AFRX                 PA04_AFx_UART2RXD()
+#define DEBUG_RX_ENABLE                 PA04_AFx_UART2RXD()
 #elif ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_5) /*&& (DEBUG_UARTx == CW_UART1)*/)
-#define DEBUG_UART_AFRX                 PA05_AFx_UART1RXD()
+#define DEBUG_RX_ENABLE                 PA05_AFx_UART1RXD()
 #elif ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_7) /*&& (DEBUG_UARTx == CW_UART1)*/)
-#define DEBUG_UART_AFRX                 PA07_AFx_UART1RXD()
+#define DEBUG_RX_ENABLE                 PA07_AFx_UART1RXD()
 #else
 #error("DEBUG RX pin define err GPIOA or UARTx")
 #endif
@@ -243,11 +243,11 @@
 // #elif ((DEBUG_UART_RX_GPIO_PORT == CW_GPIOB))
 #else
 #if ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_0) /*&& (DEBUG_UARTx == CW_UART1)*/)
-#define DEBUG_UART_AFRX                 PB00_AFx_UART1RXD()
+#define DEBUG_RX_ENABLE                 PB00_AFx_UART1RXD()
 #elif ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_3) /*&& (DEBUG_UARTx == CW_UART2)*/)
-#define DEBUG_UART_AFRX                 PB03_AFx_UART2RXD()
+#define DEBUG_RX_ENABLE                 PB03_AFx_UART2RXD()
 #elif ((DEBUG_UART_RX_GPIO_PIN == GPIO_PIN_6) /*&& (DEBUG_UARTx == CW_UART2)*/)
-#define DEBUG_UART_AFRX                 PB06_AFx_UART2RXD()
+#define DEBUG_RX_ENABLE                 PB06_AFx_UART2RXD()
 #else
 #error("DEBUG TX pin define err GPIOB or UARTx")
 #endif
@@ -591,6 +591,7 @@ void ATIM_Configuration(void);
 void LED_IIC_Set(void);
 void GPIO_Configuration(void);
 void UART_Configuration(void);
-void UART2_mode_Set(uint8_t direction,uint8_t mode);
+// void UART2_mode_Set(uint8_t direction,uint8_t mode);
+void UART_mode_Set(UART_TypeDef* UARTx,uint8_t direction,uint8_t mode);
 void NVIC_Configuration(void);
 #endif

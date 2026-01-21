@@ -133,7 +133,7 @@ void Task_Key_Process(void)
                 BES2710_Reset_f = true;
                 BES2710_LOW_Time = 10;
                 PA01_SETLOW();
-                PA00_SETHIGH();
+                // PA00_SETHIGH();
                 DisplayTimer = 4;
                 DisplayStatus = STATUS_BT_ON;
             }

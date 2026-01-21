@@ -176,8 +176,8 @@ void GPIO_Configuration(void)
 
     
     //UART TX RX 复用
-    DEBUG_UART_AFTX;
-    DEBUG_UART_AFRX;
+    DEBUG_TX_ENABLE;
+    DEBUG_RX_ENABLE;
 
     //PB05 PB06 BES2710
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
@@ -248,7 +248,7 @@ void UART_Configuration(void)
     
 }
 
-void UART2_mode_Set(uint8_t direction,uint8_t mode)
+void UART_mode_Set(UART_TypeDef* UARTx,uint8_t direction,uint8_t mode)
 {
     UART_InitTypeDef UART_InitStructure = {0};
 
@@ -261,13 +261,13 @@ void UART2_mode_Set(uint8_t direction,uint8_t mode)
     UART_InitStructure.UART_Parity = UART_Parity_No ;
     UART_InitStructure.UART_HardwareFlowControl = UART_HardwareFlowControl_None;
     UART_InitStructure.UART_Mode = direction;
-    UART_Init(DEBUG_UARTx, &UART_InitStructure);
+    UART_Init(UARTx, &UART_InitStructure);
     if(mode == UART_SINGLE)
-        CW_UART2->CR1_f.SIGNAL = 1;
+        UARTx->CR1_f.SIGNAL = 1;
         // DEBUG_UARTx->CR1_f.SYNC = 1;
     else if(mode == UART_DOUBLE){
-        CW_UART2->CR1_f.SIGNAL = 0;
-        CW_UART2->CR1_f.SYNC = 0;
+        UARTx->CR1_f.SIGNAL = 0;
+        UARTx->CR1_f.SYNC = 0;
     }
         
 }
