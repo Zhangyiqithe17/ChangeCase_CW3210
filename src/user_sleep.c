@@ -79,12 +79,28 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(PA01), &GPIO_InitStructure);
     // PA01_SETLOW();
 
+#if 1
     //// IIC_Configuration(IIC1);
     // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
     GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
     GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+#else
+    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+    GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+    PA05_AFx_GPIO();
+    PA05_SETLOW();
+    
+    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SCL_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+    GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+    PA06_AFx_GPIO();
+    PA06_SETLOW();
+#endif
 }
 
 void Task_Sleep_Process(void)
@@ -180,6 +196,9 @@ void Task_Sleep_Process(void)
 	 	//=======================================
         //IO口设置
 		//=======================================
+        // 
+        // ADC_DeInit();
+        // ADC_Disable();
         GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
         SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
         NVIC_DisableIRQ(I2C1_IRQn); 
@@ -214,12 +233,12 @@ void Task_Sleep_Process(void)
         __SYSCTRL_GPIOA_CLK_ENABLE();//ok
         // __SYSCTRL_I2C_CLK_ENABLE(); //使能IIC模块时钟  no
         // __SYSCTRL_UART1_CLK_ENABLE();//no
-
         RCC_Configuration();
         NVIC_EnableIRQ(I2C1_IRQn);
         NVIC_EnableIRQ(UART2_IRQn); 
 		SY8805_VDDbypass_En(0);
         GPIO_Configuration();
+        // ADC_Init_Configuartion();
 #ifdef CASE_POGOPIN_OUT0V_ENABLE
 		SY8805_VOX_Disable_ADT(SY8805_DEV0, ClrBit);
 #endif

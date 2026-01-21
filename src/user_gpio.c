@@ -83,14 +83,14 @@ void KEY_Configuration(uint8_t KEY_Pins)
  * @brief 配置BT_ON
  *
  */
-void BT_PIN_Configuration(uint8_t BT_ON_Pin)
+void BT_PIN_Configuration(void)
 {
     //BT_ON_PIN
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_Pin);
+    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN) | Pin_to_Pin(BT_RST_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;//推挽输出
     GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_Init(Pin_to_Port(BT_ON_Pin), &GPIO_InitStructure);
+    GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
 }
 /**
  * @brief 配置UART
@@ -218,7 +218,7 @@ void GPIO_Configuration(void)
     Gpio_icp_uart_config();
     KEY_Configuration(KEY1_PIN);
     KEY_Configuration(KEY2_PIN);
-    BT_PIN_Configuration(BT_ON_PIN);
+    BT_PIN_Configuration();
     IIC_Configuration(IIC1);
     
 }

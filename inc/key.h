@@ -16,9 +16,9 @@
 //È«¾Öºê
 // *20ms
 #define KEY_DEBOUNCE				3
-#define KEY_LONG_PRESS				150		// 3sec
-#define KEY_ULTRA_LONG_PRESS 		500		// 10sec
-#define KEY_ULTRA_LONG_LONG_PRESS 	1500	// 30sec
+#define KEY_LONG_PRESS				100		// 2sec
+#define KEY_ULTRA_LONG_PRESS 		250		// 5sec
+#define KEY_ULTRA_LONG_LONG_PRESS 	500	    // 10sec
 
 #define NO_KEY						0
 #define SHORT_KEY					1

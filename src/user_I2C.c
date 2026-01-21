@@ -12,8 +12,7 @@ uint32_t u8RecvLen=16;
 uint8_t u8TransferMode = 0;//IIC读写模式 0:发送数据 1:接收数据
 uint8_t u8State;
 
-uint8_t IIC_Comm_cnt = 0;//IIC指令数
-
+uint8_t IIC_Comm_cnt = 0;//IIC指令
 
 uint8_t *IIC_Send_p = NULL;//数组指针
 uint8_t IIC_Rec_ret = 0;
@@ -269,6 +268,10 @@ void Task_Display_Led(void)
             case STATUS_BT_ON:
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xef);//wu blue wu
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+                break;
+            case STATUS_2s_KEY:
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
                 break;
 
             case STATUS_IDLE:

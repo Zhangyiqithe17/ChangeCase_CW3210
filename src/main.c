@@ -160,7 +160,10 @@ int32_t main(void)
     while(1)
     {
         if(ATIM_20ms_f){
-            ATIM_20ms_f = FALSE;     
+            ATIM_20ms_f = FALSE; 
+            if(BES2710_Reset_f){
+                PA00_SETLOW();
+            }    
             Task_Key_Process();
         }
         if(ATIM_50ms_f){
@@ -206,8 +209,7 @@ int32_t main(void)
             // PA03_AFx_GPIO();
             printf("V0.0.2 %d ",LED_f);
             SY8805_Case_Charge_Setting();
-            Task_Sleep_Process();
-            // Get_Battery_Percent();
+            // Task_Sleep_Process();
           
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());

@@ -68,7 +68,7 @@
 
 ////////BT_ON PIN////////
 #define BT_ON_PIN       PA01//高电平唤醒BES2710
-
+#define BT_RST_PIN      PA00//
 ////////////////
 
 /////////ADC///////////

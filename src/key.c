@@ -121,22 +121,24 @@ void Task_Key_Process(void)
             printf("Penta click\n");
             PA01_SETLOW();
 		}
-        if(KeyValue==LONG_KEY)
+        if(KeyValue==LONG_KEY){
+            printf("2s key\n");
+            DisplayTimer = 2;
+            DisplayStatus = STATUS_2s_KEY;
+        }
+        if(KeyValue==ULTRA_LONG_KEY)
         {               
-            printf("long key\n");
+            printf("5s key\n");
             if(BES2710_Reset_f == false){
                 BES2710_Reset_f = true;
                 BES2710_LOW_Time = 10;
                 PA01_SETLOW();
+                PA00_SETHIGH();
                 DisplayTimer = 4;
                 DisplayStatus = STATUS_BT_ON;
             }
             
         }
-        // else if(KeyValue==ULTRA_LONG_KEY)
-        // {              
-            
-        // }
 		else if(KeyValue==ULTRA_LONG_LONG_KEY)//30s ¸´Î»
         {              
             
