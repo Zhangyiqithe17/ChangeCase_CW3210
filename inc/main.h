@@ -38,6 +38,7 @@ extern "C" {
 #include "user_gpio.h"
 #include "user_ADC.h"
 #include "user_sleep.h"
+#include "user_LED.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */

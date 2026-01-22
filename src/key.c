@@ -119,7 +119,6 @@ void Task_Key_Process(void)
 		else if(KeyValue==FIVECLICK_KEY)
         {
             printf("Penta click\n");
-            PA01_SETLOW();
 		}
         if(KeyValue==LONG_KEY){
             printf("2s key\n");

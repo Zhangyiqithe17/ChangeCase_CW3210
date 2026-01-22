@@ -20,8 +20,6 @@ extern void I2C_Configuration(void);
 // extern void I2C1_IRQHandlerCallback(void);
 extern void I2C1_IRQHandlerCallback(uint8_t* pBuffPtr,uint32_t XferCount);
 void IIC_Master_Send(void);
-uint8_t Get_Transf_mode(void);
-uint8_t Get_u8_state(void);
-void Task_Display_Led(void);
+
 #endif
 

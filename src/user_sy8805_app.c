@@ -306,6 +306,7 @@ void SY8805_IQR_Handle(void)
 	            {
 	                // 拔出USB    
 	                USBstatus = 0;  
+					DisplayStatus = STATUS_IDLE;
 					//USBstatus.last_status = 0;
 					//SY8805_ChargeEn(SetBit);	
 #ifdef ENABLE_FACTORY_TEST

@@ -1,0 +1,12 @@
+#ifndef DisplayLed_Def_H__
+#define DisplayLed_Def_H__
+
+#include "cw32l010_i2c.h"
+#include "interrupts_cw32l010.h"
+#include "key.h"
+#include "main.h"
+
+
+void Task_Display_Led(void);
+#endif
+
