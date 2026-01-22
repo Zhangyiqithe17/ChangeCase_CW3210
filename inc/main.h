@@ -535,7 +535,7 @@ extern "C" {
 #define EP_L				0
 #define EP_R				1
 
-#define DELAY_TO_SLEEP 10//休眠时间
+#define DELAY_TO_SLEEP 20//休眠时间
 #define DELAY_TO_SLEEP2 40
 
 #define RX_MAX_LEN  20
@@ -573,6 +573,7 @@ typedef enum _DISPLAY_STATUS
 	STATUS_EP_R_OUT,
 	STATUS_BT_ON,
 	STATUS_2s_KEY,
+	STATUS_EP_RST,
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
@@ -582,6 +583,7 @@ typedef enum _DISPLAY_STATUS
 extern unsigned char ATIM_1000ms_f;
 extern unsigned char ATIM_20ms_f;
 extern unsigned char ATIM_50ms_f;
+extern unsigned char ATIM_5ms_f;
 extern unsigned char ATIM_500ms_f;
 
 /// @brief user_sy8805.c //////////////////////////////////////

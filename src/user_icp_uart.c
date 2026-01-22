@@ -884,3 +884,44 @@ void Task_BES2710_Reset(void)
     }
 }
 
+void Send_BES_ResetCommand(uint8_t swLR)
+{
+#if 1
+	uint32_t BES_CommandBuffer;
+	uint8_t BES_CommandLen;	  
+
+    ICP_Backup_Status(swLR, 1, 0);
+    //------------------------------------------------- 
+    //BES_CommandBuffer = 0x55355;	// 最低位不是命令位，只是为了拉高输出5V
+    BES_CommandBuffer = 0xd5357;
+    // BES_CommandBuffer = 0x155354;//AA9AA
+    // BES_CommandLen = 21;    // 送20位数据               
+    BES_CommandLen = 20;    // 送20位数据      
+    while(BES_CommandLen)  // 等待送命令完成
+    {
+        if(ATIM_5ms_f)
+        {
+            ATIM_5ms_f=0;
+            if(BES_CommandBuffer&0x80000)
+            // if(BES_CommandBuffer&0x100000)
+    		{
+    			// 关闭透传模式，变成升压模式
+    		    sy8805_bst_comm_en &= ~(SY8805_EnCOMVOL|SY8805_EnCOMVOR);
+				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);
+    		}
+    		else
+    		{  		
+    			// 透传发送模式
+                sy8805_bst_comm_en |= (SY8805_EnCOMVOL|SY8805_EnCOMVOR);
+				ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOR, sy8805_bst_comm_en);          
+    		}		            
+    		BES_CommandBuffer <<= 1;
+            BES_CommandLen --;
+        }
+    }
+#endif
+    //-------------------------------------------------
+    ICP_Backup_Status(swLR, 0, 0);  
+    //delay1ms(50);   
+    //SleepTimer = DELAY_TO_SLEEP;
+}

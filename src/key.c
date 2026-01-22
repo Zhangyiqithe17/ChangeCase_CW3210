@@ -139,9 +139,18 @@ void Task_Key_Process(void)
             }
             
         }
-		else if(KeyValue==ULTRA_LONG_LONG_KEY)//30s ¸´Î»
-        {              
-            
+		else if(KeyValue==ULTRA_LONG_LONG_KEY)//10s ¸´Î»
+        {     
+            DisplayTimer = 4;
+            DisplayStatus = STATUS_EP_RST;         
+            if(sy8805_st_bVOL_Loadon)
+            {
+                Send_BES_ResetCommand(OnlyCh1); 
+            }
+            if(sy8805_st_bVOR_Loadon)
+            {
+                Send_BES_ResetCommand(OnlyCh2); 
+            }
 
         }
         // if(BES2710_COMM_f == false)

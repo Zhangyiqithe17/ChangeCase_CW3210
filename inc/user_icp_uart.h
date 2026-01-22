@@ -108,4 +108,5 @@ uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size);
 
 void Task_BES2710_Reset(void);
 void BES2710_Write_Byte(uint8_t *wdata,uint8_t length);
+void Send_BES_ResetCommand(uint8_t swLR);
 #endif

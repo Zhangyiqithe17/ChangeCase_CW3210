@@ -273,6 +273,10 @@ void Task_Display_Led(void)
                 ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
                 ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
                 break;
+            case STATUS_EP_RST:
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
+                break;
 
             case STATUS_IDLE:
                 ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no

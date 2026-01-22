@@ -101,6 +101,7 @@ void GTIM_Init(void)
 unsigned char ATIM_1000ms_f;
 unsigned char ATIM_50ms_f;
 unsigned char ATIM_20ms_f;
+unsigned char ATIM_5ms_f;
 unsigned char ATIM_500ms_f;
 
 
@@ -282,6 +283,9 @@ void ATIM_IRQHandlerCallBack(void)
             }
         }
 #endif
+        if(ATIM_count && ATIM_count%5 == 0){
+            ATIM_5ms_f = TRUE;
+        }
         if(ATIM_count && ATIM_count%20 == 0){
             ATIM_20ms_f = TRUE;
             if(UART0_rx_timout)
