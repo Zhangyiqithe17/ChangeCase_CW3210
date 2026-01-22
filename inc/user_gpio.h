@@ -29,7 +29,7 @@
 #define PB06    13 ///2=6
 
 #define PA07    14
-// #define PB07    15 ///2=7
+#define PB07    15 ///2=7
 
 #define PA08    16
 // #define PB08    17 ///2=8
@@ -42,7 +42,6 @@
 
 /////LED pin////
 #define RSTN_PIN        PB04
-#define LED_PIN         PB02
 ////////////////
 
 /////uart pin////
@@ -58,14 +57,11 @@
 
 #define UART_SINGLE     1//单线半双工
 #define UART_DOUBLE     2//异步全双工
-// #define COMM_TX2_PIN    PB05
-// #define COMM_RX2_PIN    PB06
-#define COMM_TX2_PIN    PB01
-#define COMM_RX2_PIN    PB00
-// #define COMM_TX2_ENABLE      PB05_AFx_UART2TXD()  
-// #define COMM_RX2_ENABLE      PB06_AFx_UART2RXD()
-// #define COMM_TX2_DISABLE        PB05_AFx_GPIO()
-// #define COMM_RX2_DISABLE        PB06_AFx_GPIO()
+#define COMM_TX2_PIN    PB05
+#define COMM_RX2_PIN    PB06
+// #define COMM_TX2_PIN    PB01
+// #define COMM_RX2_PIN    PB00
+
 ////////////////
 
 ////////BT_ON PIN////////
@@ -79,6 +75,10 @@
 /////////IRQ///////////
 #define IRQ_PIN     PB02
 
+//////////NTC////////////
+#define NTC_PIN     PB01
+#define NTC_POWER_PIN   PB00       
+
 /////IIC pin////
 #define IIC1            1
 #define IIC2            2
@@ -91,6 +91,7 @@
 #define IIC1_SCL_PIN    PA06     
 
 ////////////////
+#define HW_RST_PIN      PB07
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #define IS_UART1_PIN(PINn)          ((PINn == PA00) || (PINn == PA01) || (PINn == PA05) || (PINn == PA06) || \

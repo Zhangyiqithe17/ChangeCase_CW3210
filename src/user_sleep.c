@@ -43,12 +43,12 @@ void Gpio_Sleep_config(void)
     // GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
 
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_RX_PIN);//DEBUG_UART_RX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//up?
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//up?
     GPIO_Init(Pin_to_Port(DEBUG_RX_PIN), &GPIO_InitStructure);
     // GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 
 
-    //PB05 PB06 BES2710
+    //BES2710
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
@@ -65,29 +65,36 @@ void Gpio_Sleep_config(void)
     ///IRQ PB02
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.IT = GPIO_IT_RISING;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 
+    // GPIO_InitStructure.Pins = Pin_to_Pin(KEY1_PIN)| Pin_to_Pin(KEY2_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    // GPIO_Init(Pin_to_Port(KEY1_PIN), &GPIO_InitStructure);
 
-    //// Gpio_icp_uart_config();
-    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX1_PIN);//COMM_UART_TX1_GPIO_PIN
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;//up no
-    // // GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
-    // GPIO_Init(Pin_to_Port(COMM_TX1_PIN), &GPIO_InitStructure);
+    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
     
 
     //// BT_PIN_Configuration(BT_ON_PIN);
-    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//推挽输出
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
+    GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN) | Pin_to_Pin(NTC_POWER_PIN) | Pin_to_Pin(RSTN_PIN) | Pin_to_Pin(XSEN_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
     // PA01_SETLOW();
+
+    //HW_RST_PIN
+    GPIO_InitStructure.Pins = Pin_to_Pin(HW_RST_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//only
+    GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
 
 #if 1
     //// IIC_Configuration(IIC1);
     // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
     GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
     GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
 #else
@@ -204,9 +211,12 @@ void Task_Sleep_Process(void)
         ADC_DeInit();
         ADC_Disable();
         GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
+        GPIO_ConfigFilter(CW_GPIOA,  bv7, GPIO_FLTCLK_LSI);
+        GPIO_ConfigFilter(CW_GPIOA,  bv8, GPIO_FLTCLK_LSI);
         SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
         NVIC_DisableIRQ(I2C1_IRQn); 
         NVIC_DisableIRQ(UART2_IRQn); 
+        NVIC_EnableIRQ(GPIOA_IRQn);
         NVIC_EnableIRQ(GPIOB_IRQn);
         Gpio_Sleep_config();
         __SYSCTRL_ADC_CLK_DISABLE();
@@ -239,7 +249,7 @@ void Task_Sleep_Process(void)
         // __SYSCTRL_UART1_CLK_ENABLE();//no
         RCC_Configuration();
         NVIC_EnableIRQ(I2C1_IRQn);
-        NVIC_EnableIRQ(UART2_IRQn); 
+        // NVIC_EnableIRQ(UART2_IRQn); 
 		SY8805_VDDbypass_En(0);
         GPIO_Configuration();
         ADC_Init_Configuartion();

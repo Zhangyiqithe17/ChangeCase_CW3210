@@ -74,7 +74,7 @@ void KEY_Configuration(uint8_t KEY_Pins)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     ////// KEY引脚初始化
-    GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Pins = Pin_to_Pin(KEY_Pins);
     GPIO_Init(Pin_to_Port(KEY_Pins), &GPIO_InitStructure);
@@ -192,7 +192,7 @@ void GPIO_Configuration(void)
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
-    
+
 #if (COMM_TX2_PIN != PB05)
     GPIO_InitStructure.Pins = Pin_to_Pin(PB05) | Pin_to_Pin(PB06);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
@@ -213,6 +213,10 @@ void GPIO_Configuration(void)
     // GPIO_InitStructure.IT = GPIO_IT_RISING;
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 
+    //HW_RST_PIN
+    GPIO_InitStructure.Pins = Pin_to_Pin(HW_RST_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
 
     //PA04
     GPIO_InitStructure.Pins = GPIO_PIN_4;

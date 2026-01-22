@@ -182,7 +182,14 @@ void SYSCTRL_IRQHandler(void)
 void GPIOA_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-
+    if (CW_GPIOA->ISR_f.PIN7)
+    {
+        GPIOA_INTFLAG_CLR(bv7);
+    }
+    if (CW_GPIOA->ISR_f.PIN8)
+    {
+        GPIOA_INTFLAG_CLR(bv8);
+    }
     /* USER CODE END */
 }
 
@@ -194,7 +201,7 @@ void GPIOB_IRQHandler(void)
     /* USER CODE BEGIN */
     if (CW_GPIOB->ISR_f.PIN2)
     {
-        GPIOA_INTFLAG_CLR(bv2);
+        GPIOB_INTFLAG_CLR(bv2);
     }
     /* USER CODE END */
 }
