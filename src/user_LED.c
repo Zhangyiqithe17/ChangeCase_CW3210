@@ -3,6 +3,7 @@ uint8_t LED_Show_Time;
 #define LED_R   0
 #define LED_B   3
 #define LED_G   5
+#define LED_O   4//2//4//6
 #define LED_W   1
 #define LED_N   7
 
@@ -102,7 +103,7 @@ void Battery_Level_to_Display(uint8_t Battery_Percent)
     if(Battery_Percent > 60){
         Set_LEDs(LED_G,LED_G,LED_G);
     }else{
-        Set_LEDs(LED_R,LED_R,LED_R);
+        Set_LEDs(LED_O,LED_O,LED_O);
     }
 }
 void Task_Display_Det(void)
@@ -169,11 +170,12 @@ void Task_Display_Led(void)
             case STATUS_EP_L_OUT:
             case STATUS_EP_R_IN:
             case STATUS_EP_R_OUT:
+            case STATUS_USB_PLUGIN:
                 Task_Display_Det();
                 break;
 
 #endif            
-            case STATUS_USB_PLUGIN:
+            
             case STATUS_BT_ON:
                 Set_LEDs(LED_N,LED_B,LED_N);
                 break;

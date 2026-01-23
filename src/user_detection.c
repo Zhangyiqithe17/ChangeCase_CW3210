@@ -73,7 +73,7 @@ void LED_USBCharge_Display(void)
     {
         // NTC正常，USB插入，显示USB呼吸灯效
 	    DisplayStatus = STATUS_USB_PLUGIN;
-        DisplayTimer=0xff;
+        DisplayTimer=20;//10s
         Batteryfullcnt = 0;
 		//Batteryidlecnt = 0;
     }      
@@ -102,7 +102,7 @@ void Earphone_lid_open_close_Display(void)
     {
         DisplayStatus = STATUS_OPEN_CASE;
         // DisplayTimer = LID_OPEN_CLOSE_DISPLAY_TIMER;	// 显示充电盒电量5秒
-        DisplayTimer = 4;//2s
+        DisplayTimer = 20;//10s
         SleepTimer = DELAY_TO_SLEEP;
     }        
 }
@@ -197,7 +197,7 @@ void Task_Hall_Scan(void)
                 Hall_Status = OPEN_STATUS;    // CLOSE->OPEN   
                 printf("OP H ");   
                 DisplayStatus = STATUS_OPEN_CASE;
-                DisplayTimer = 4;//2s
+                DisplayTimer = 20;//10s
 #ifdef ENABLE_TIMER_WAKE_SLEEP_FOR_CHARGE
 				Earphone_Wake_Number = 0;
 #endif    
@@ -271,7 +271,7 @@ void Task_Hall_Scan(void)
                 Hall_change_config();    
                 printf("cl H "); 
                 DisplayStatus = STATUS_CLOSE_CASE;
-                DisplayTimer = 4;//2s          
+                DisplayTimer = 6;//3s          
                 if(Earphone_putin_f[EP_L] || Earphone_putin_f[EP_R])
                 {
                 	/*
@@ -400,7 +400,7 @@ void Earphone_Out_Deal(uint8_t EP_n)
             }else{
                 DisplayStatus = STATUS_EP_R_OUT;
             }
-            DisplayTimer = 4;
+            DisplayTimer = 10;//5s
 
             if(EP_n == EP_L){
                 Earphone_L_Stopf = 0;
@@ -595,7 +595,7 @@ void Ep_Det_Load_State(uint8_t EP_n)
                     }else{
                         DisplayStatus = STATUS_EP_R_IN;
                     }
-                    DisplayTimer = 4;
+                    DisplayTimer = 10;//5s
                     Earphone_stop_cnt[EP_n] = 0; 
 //                    Earphone_L_Addr_OK = 0;					
                     Earphone_In_Deal(EP_n,1);	// 正常检测到负载
