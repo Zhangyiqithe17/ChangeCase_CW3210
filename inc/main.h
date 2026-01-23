@@ -660,7 +660,8 @@ extern uint8_t Earphone_putin_f[];
 extern uint8_t Earphone_BT_State;
 extern uint8_t Earphone_batcap[];
 extern uint8_t Earphone_putin_count[];
-extern uint16_t Earphone_Current[];
+extern float Earphone_Current[];
+extern uint16_t Earphone_Current_ADC[];
 extern uint8_t Earphone_charge_delay[];
 
 #if 0//def CONFIG_ENABLE_CASEINFO_CMD
@@ -687,6 +688,7 @@ extern uint8_t Ntc_Protect_Timer;
 extern uint8_t DisplayStatus;
 extern uint8_t DisplayTimer;
 
+extern uint8_t Batteryfull;
 extern uint8_t Batteryfullcnt; 
 extern uint8_t Batterypoweroff;
 extern uint8_t Batterypoweroffcnt;
@@ -746,7 +748,7 @@ extern uint8_t BES2710_Reset_f;
 extern uint8_t BES2710_LOW_Time;
 
 ///////////////ADC Battery////////////////////
-extern uint16_t BatteryValue;    // 电池电压值
+extern float BatteryValue;    // 电池电压值
 extern uint16_t BatteryVoltage;	// 电池电压ADC值
 extern float BV_fValue;
 // extern float BV_fValue1;

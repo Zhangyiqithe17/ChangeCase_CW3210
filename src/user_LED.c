@@ -97,16 +97,28 @@ void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3)
     Set_LED2(LED2);
     Set_LED3(LED3);
 }
+void Battery_Level_to_Display(uint8_t Battery_Percent)
+{
+    if(Battery_Percent > 60){
+        Set_LEDs(LED_G,LED_G,LED_G);
+    }else{
+        Set_LEDs(LED_R,LED_R,LED_R);
+    }
+}
 void Task_Display_Det(void)
 {
     if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-
+        if(Earphone_putin_f[EP_L] < Earphone_putin_f[EP_R]){
+            Battery_Level_to_Display(Earphone_batcap[EP_L]);
+        }else{
+            Battery_Level_to_Display(Earphone_batcap[EP_R]);
+        }
     }else if(Earphone_putin_f[EP_L]){
-
+        Battery_Level_to_Display(Earphone_batcap[EP_L]);
     }else if(Earphone_putin_f[EP_R]){
-
+        Battery_Level_to_Display(Earphone_batcap[EP_R]);
     }else{//²ÖµçÁ¿
-
+        Battery_Level_to_Display(BatteryPrecent);
     }
 }
 void Task_Display_Led(void)	
@@ -133,6 +145,7 @@ void Task_Display_Led(void)
         if(prev_led_st != DisplayStatus){
         prev_led_st = DisplayStatus;
         switch(DisplayStatus){
+#if 0
             case STATUS_OPEN_CASE:
             case STATUS_CLOSE_CASE:
                 Set_LEDs(LED_W,LED_W,LED_W);
@@ -149,7 +162,17 @@ void Task_Display_Led(void)
             case STATUS_EP_R_OUT:
                 Set_LEDs(LED_R,LED_N,LED_N);
                 break;
-            
+#else
+            case STATUS_OPEN_CASE:
+            case STATUS_CLOSE_CASE:
+            case STATUS_EP_L_IN:
+            case STATUS_EP_L_OUT:
+            case STATUS_EP_R_IN:
+            case STATUS_EP_R_OUT:
+                Task_Display_Det();
+                break;
+
+#endif            
             case STATUS_USB_PLUGIN:
             case STATUS_BT_ON:
                 Set_LEDs(LED_N,LED_B,LED_N);

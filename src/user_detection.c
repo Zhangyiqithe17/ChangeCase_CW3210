@@ -5,7 +5,8 @@ uint8_t Earphone_putin_f[2];
 uint8_t Earphone_batcap[2]; 
 uint8_t Earphone_BT_State;
 uint8_t Earphone_putin_count[2];
-uint16_t Earphone_Current[2];
+float Earphone_Current[2];
+uint16_t Earphone_Current_ADC[2];
 uint8_t Earphone_charge_delay[2];
 
 #if 0//def CONFIG_ENABLE_CASEINFO_CMD
@@ -32,6 +33,7 @@ uint8_t Ntc_Protect_Timer;
 uint8_t DisplayStatus;
 uint8_t DisplayTimer;
 
+uint8_t Batteryfull;
 // 充电盒电池充电时，满电状态检测计时器
 uint8_t Batteryfullcnt; 
 //低电关机计数

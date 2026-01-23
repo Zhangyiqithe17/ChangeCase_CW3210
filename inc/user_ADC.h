@@ -130,6 +130,24 @@
 // extern void ADC_VDD_Configuartion(void);
 #define VOLTAB_MAX 	99
 
+#define BATTERY_COUNTER_MAX         80 // 12sec
+#define BATTERY_PRECENT_COUNTER_MAX	40	// 6sec
+#define BATTERY_PRECENT_COUNTER_MAX2	400	// 60sec
+// #define BATTERY_FULL_COUNTER_MAX    30  // 4.5sec
+#define BATTERY_FULL_COUNTER_MAX    5  //300ms
+#define BATTERY_IDLE_COUNTER_MAX    20  // 3sec
+#define BATTERY_LOW_COUNTER_MAX     20 // 3sec
+// 避免：低电耳机入盒，前五秒会给耳机充电，电压有可能会被拉低到0%，检测时间太短会误判低电关机
+#define BATTERY_PWROFF_COUNTER_MAX  40	// 6sec // 
+#define BATTERY_VERYLOW_COUNTER_MAX 40 // 6sec
+#define NTC_15DU_COUNTER_MAX        20  // 3sec
+#define NTC_PROTECT_COUNTER_MAX     20  // 3sec
+#define NTC_NORMAL_COUNTER_MAX      20  // 3sec
+#define NTC_PROTECT_COUNTER_MAX2    40  // 6sec
+#define NTC_NORMAL_COUNTER_MAX2     20  // 3sec
+
+#define NTC_THAN41_COUNTDOWN		400	// 60 sec	
+
 extern void ADC_VDD_Detection(void);
 extern uint16_t Get_ADC_Value(void);
 extern float Get_MCU_VDD(void);
@@ -138,4 +156,5 @@ void ADC_TEMP_Detection(uint16_t* valueAdc);
 void Get_Battery_Percent(void);
 uint16_t ADC_Get_Value(uint8_t CH);
 uint16_t ADC_Get_FlagStatus(void);
+extern void Task_Read_AD(void);
 #endif
