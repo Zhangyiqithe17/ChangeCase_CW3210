@@ -254,21 +254,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     {	
         UART0_rx_buff[j++]=0x05;
         UART0_rx_buff[j++]=BatteryEarPrecent;   // 充电盒电量：0%，10%，20%。。。
-#ifdef CASE_CHANGE_EARPHONE_SHUTDOWN_CURRENT
-		if(cmd==ONEWIRE_CMD_POWEROFF)
-		{
-			if(Earphone_Wait0V_Shutdown || Batterypoweroff)
-				UART0_rx_buff[j++]=0;	// 耳机等待掉0V再关机
-			else
-				UART0_rx_buff[j++]=1;	// 耳机马上关机
-		}
-		else
-		{
-			UART0_rx_buff[j++]=USBstatus.status;
-		}
-#else
 		UART0_rx_buff[j++]=USBstatus;    // 
-#endif
         UART0_rx_buff[j++]=HEAD_VERSION_CHAR;
         UART0_rx_buff[j++]=MAJOR_VERSION_CHAR;
         UART0_rx_buff[j++]=MINOR_VERSION_CHAR;
@@ -295,15 +281,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 	#endif
     printf("\n");
 #endif 
-#if 0
-    for(i=0;i<j;i++)
-    {
-	    UART_Write_Byte(&UART0_rx_buff[i]);
-        // printf("asen\n");
-    }
-#else
     UART_Write_Byte(&UART0_rx_buff[0],j);
-#endif
 	//delay(200);		//等待发送完成
 	UART0_tx_flag = 0;
     //-------------------------------------------------
@@ -337,14 +315,9 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 #if 1
         if(UART0_rx_timout == 0)
         {
-            // PA03_AFx_GPIO();
             COMM_TX1_DISABLE;
-            // PB05_AFx_UART2TXD();
-            // PB06_AFx_UART2RXD();
             DEBUG_TX_ENABLE;
             DEBUG_RX_ENABLE;
-            // COMM_TX2_ENABLE;
-            // COMM_RX2_ENABLE;
             SysTickDelay(10);
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
             //debug_print("<-T:", 0);
@@ -360,15 +333,9 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 #endif
         if(UART0_rx_succ)
         {
-            //UART0_rx_succ = 0; 
-            // PA03_AFx_GPIO();
             COMM_TX1_DISABLE;
-            // PB05_AFx_UART2TXD();
-            // PB06_AFx_UART2RXD();
             DEBUG_TX_ENABLE;
             DEBUG_RX_ENABLE;
-            // COMM_TX2_ENABLE;
-            // COMM_RX2_ENABLE;
             SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             // if(crc == UART0_rx_crc)
@@ -380,6 +347,41 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 				printf("\n");
 //				debug_print("<-Ack:\n");
 #endif    
+#if 1
+                switch(ep_return_buff[1]){
+                    case ONEWIRE_CMD_BT_STATE://0xe2
+                        if(chx_sel==OnlyCh1){
+                            Earphone_batcap[EP_L] = ep_return_buff[4];
+                        }else if(chx_sel==OnlyCh2){
+                            Earphone_batcap[EP_R] = ep_return_buff[4];
+                        }
+                        if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                            if(ep_return_buff[3] & 0x80)//主耳
+                                Earphone_BT_State = ep_return_buff[3];
+                        }
+                        break;
+                    case ONEWIRE_CMD_GET_TWS_L_ADDR://0x71
+                        if(chx_sel==OnlyCh1){
+                            for(i=0,j=3;i<6;i++,j++)
+                                Earphone_L_Addr[i] = ep_return_buff[j];
+                            Earphone_L_Addr_OK = 1;
+                        }else if(chx_sel==OnlyCh2){
+                            for(i=0,j=3;i<6;i++,j++)
+                                Earphone_R_Addr[i] = ep_return_buff[j];                
+                            Earphone_R_Addr_OK = 1;
+                        }
+                        break;
+                    case ONEWIRE_CMD_ENTER_TWS_L_PAIR://0xf1
+                        Earphone_LRTWS_time=0;
+                        LED_f = true;
+                        if(ep_return_buff[9] == 0x01)
+                        //if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
+                        {
+                            Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
+                        }
+                        break;
+                }
+#else
                 if(ep_return_buff[1] == ONEWIRE_CMD_GET_TWS_L_ADDR && chx_sel==OnlyCh1)
                 {                            
                     for(i=0,j=3;i<6;i++,j++)
@@ -402,6 +404,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 						Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
                     }
 				}  
+                
 				#if 0
 				else if(UART0_rx_buff[1] == ONEWIRE_CMD_POWEROFF)
 				{
@@ -425,6 +428,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 					}
 					//printf("entc:%d\n", (int)Earphone_ntc_alarm);
 				}
+#endif
 #endif
                 ret=1;              
             }
@@ -458,6 +462,20 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
     uint8_t LCmdOK=1,RCmdOK=1;
     //-------------------------------------------------
     //-------------------------------------------------  
+    if(cmd_type==COM_SEND_L_BT_STATE)
+    {       
+        ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_BT_STATE);       
+    }  
+    else if(cmd_type==COM_SEND_R_BT_STATE)
+    {             
+        ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_BT_STATE);       
+    }  
+    else if(cmd_type==COM_SEND_LR_BT_STATE)
+    {      
+        LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_BT_STATE);            
+        RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_BT_STATE);       
+    } else
+    
     if(cmd_type==CMD_SEND_L_OPEN)
     {       
         ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_OPEN);       

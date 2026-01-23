@@ -97,103 +97,18 @@ void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3)
     Set_LED2(LED2);
     Set_LED3(LED3);
 }
-#if 0
-void Task_Display_Led(void)	
+void Task_Display_Det(void)
 {
-    static uint8_t prev_led_st;
-    static uint8_t LED_time = 0;
-    if(LED_f){//tws
-        LED_time++;
-        DisplayTimer = 0;
-        if(LED_time == 1){//red
-            ICP_Write(LED_DRIVER_ADDR,0x02,0x01);
-            ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-        }else if(LED_time == 2){//blue
-            // LED_time = 0;
-            ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
-        }
-        else if(LED_time == 3){//green
-            // LED_time = 0;
-            ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
-            
-        }else if(LED_time == 4){//white
-            // LED_time = 0;
-            ICP_Write(LED_DRIVER_ADDR,0x02,0x04);
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
-        }else if(LED_time == 5){//no
-            LED_time = 0;
-            LED_f = false;
-            ICP_Write(LED_DRIVER_ADDR,0x02,0xff);
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-        }
-    }else{
-        if(prev_led_st != DisplayStatus){
-        prev_led_st = DisplayStatus;
-        switch(DisplayStatus){
-            case STATUS_OPEN_CASE:
-            case STATUS_CLOSE_CASE:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x07);//no
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-                break;
-            // case STATUS_EARPHONE_INOUT:
-            //     ICP_Write(LED_DRIVER_ADDR,0x02,0x00);//no
-            //     ICP_Write(LED_DRIVER_ADDR,0x03,0x00);
-            //     break;
-            case STATUS_EP_L_IN:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//green wu wu
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xfd);
-                break;
-            case STATUS_EP_L_OUT:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//red wu wu
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xf8);
-                break;
+    if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
 
-            case STATUS_EP_R_IN:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xfe);//wu green wu
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-                break;
+    }else if(Earphone_putin_f[EP_L]){
 
-            case STATUS_EP_R_OUT:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xfc);//wu red wu
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xf7);
-                break;
-            
-            case STATUS_USB_PLUGIN:
-            case STATUS_BT_ON:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xef);//wu blue wu
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-                break;
-            case STATUS_2s_KEY:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x16);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xFD);
-                break;
-            case STATUS_EP_RST:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x0D);
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xFB);
-                break;
+    }else if(Earphone_putin_f[EP_R]){
 
-            case STATUS_IDLE:
-                ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-                break;
-                
-            default:
-                break;
-        }
+    }else{//≤÷µÁ¡ø
+
     }
-        if(DisplayTimer){
-            DisplayTimer--;
-            if(DisplayTimer == 0){
-                DisplayStatus = STATUS_IDLE;
-                // ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
-                // ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-            }
-        }
-    }                
 }
-#else
 void Task_Display_Led(void)	
 {
     static uint8_t prev_led_st;
@@ -220,7 +135,7 @@ void Task_Display_Led(void)
         switch(DisplayStatus){
             case STATUS_OPEN_CASE:
             case STATUS_CLOSE_CASE:
-                Set_LEDs(LED_N,LED_N,LED_W);
+                Set_LEDs(LED_W,LED_W,LED_W);
                 break;
             case STATUS_EP_L_IN:
                 Set_LEDs(LED_N,LED_G,LED_N);
@@ -266,5 +181,5 @@ void Task_Display_Led(void)
     }
            
 }
-#endif
+
 

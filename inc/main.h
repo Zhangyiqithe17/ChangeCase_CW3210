@@ -657,6 +657,8 @@ extern uint8_t u8Senddata2[];
 
 /// @brief user_detection.c//////////////////////////////////////
 extern uint8_t Earphone_putin_f[];
+extern uint8_t Earphone_BT_State;
+extern uint8_t Earphone_batcap[];
 extern uint8_t Earphone_putin_count[];
 extern uint16_t Earphone_Current[];
 extern uint8_t Earphone_charge_delay[];

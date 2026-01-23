@@ -2,6 +2,8 @@
 
 
 uint8_t Earphone_putin_f[2];
+uint8_t Earphone_batcap[2]; 
+uint8_t Earphone_BT_State;
 uint8_t Earphone_putin_count[2];
 uint16_t Earphone_Current[2];
 uint8_t Earphone_charge_delay[2];

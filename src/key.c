@@ -94,15 +94,27 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
-            if(key_id == 2)
-                ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
-            
+            if(key_id == 2){//暂时用作查询蓝牙状态及电量
+                if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                    ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                }else if(Earphone_putin_f[EP_L]){
+                    ICP_UART_Command(COM_SEND_L_BT_STATE);
+                }else if(Earphone_putin_f[EP_R]){
+                    ICP_UART_Command(COM_SEND_R_BT_STATE);
+                }
+            }
+                   
         }
         else if(KeyValue==DOUBLECLICK_KEY)
         {                   
 			printf("Double click\n");
-            ICP_Write(LED_DRIVER_ADDR,0x02,0x04);//white
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+            if(key_id == 2)
+                ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
+            else{
+                ICP_Write(LED_DRIVER_ADDR,0x02,0x04);//white
+                ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+            }
+            
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
@@ -124,6 +136,8 @@ void Task_Key_Process(void)
             printf("2s key\n");
             DisplayTimer = 2;
             DisplayStatus = STATUS_2s_KEY;
+            if(key_id == 2)//耳机进配对
+                ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
         }
         if(KeyValue==ULTRA_LONG_KEY)
         {               
@@ -164,9 +178,8 @@ void Task_Key_Process(void)
             crc = cmd_checksum(BES2710_SendBuff,4);
             BES2710_SendBuff[4] = crc;
             BES2710_SendBuff[5] = crc>>8;
+            BES2710_Write_Byte(&BES2710_SendBuff[0],6);
         }
-
-        BES2710_Write_Byte(&BES2710_SendBuff[0],6);
 		
         KeyValue = NO_KEY;
         key_id = 0;
