@@ -59,7 +59,7 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
 
     COMM_TX2_DISABLE;
-    COMM_RX2_DISABLE;
+    COMM_RX2_ENABLE;
     // COMM_TX2_ENABLE;//使能TX 看log
 
     ///IRQ PB02
@@ -173,8 +173,11 @@ void Task_Sleep_Process(void)
             // 左耳或右耳在充电盒内充电过流保护          
             return;
         }
-        if(DisplayStatus != STATUS_IDLE)
-            return;
+        if(DisplayStatus != STATUS_IDLE){
+            DisplayStatus = STATUS_IDLE;
+            Task_Display_Led();
+        }
+
 	}
 		
     if((DisplayStatus==STATUS_IDLE && Batterypoweroff==0) 
@@ -187,7 +190,7 @@ void Task_Sleep_Process(void)
          printf("sleep:%d\r\n",(int)Batterypoweroff);
 #endif       
 //        Batteryfull = 0;   
-        DisplayStatus = STATUS_IDLE;
+        // DisplayStatus = STATUS_IDLE;
 		Batterylowcnt = 0;
 //        Batterypoweroffcnt = 0;
         
@@ -210,6 +213,8 @@ void Task_Sleep_Process(void)
         //IO口设置
 		//=======================================
         // 
+        
+        // GPIO_GPIO2RST();
         ADC_DeInit();
         ADC_Disable();
         GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
@@ -230,16 +235,22 @@ void Task_Sleep_Process(void)
         // __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
         // __SYSCTRL_UART1_CLK_DISABLE();//no
 
-        SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
-        DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
+        // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
+        // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
+        CH_IQR_Wakeup_f = false;
+        // GPIO_SWD2GPIO();
+        GPIO_GPIO2RST();
 		while(1)//进入休眠
     	{  	
 			// SCB->SCR = 0x04;
             // __WFI();
             // SYSCTRL_GotoSleep();
             SYSCTRL_GotoDeepSleep();
+            if(CH_IQR_Wakeup_f)
+                break;
     	}
         //相关初始化
+        GPIO_GPIO2SWD();
 		SleepTimer = DELAY_TO_SLEEP; 
         __SYSCTRL_ADC_CLK_ENABLE();
         __SYSCTRL_GTIM1_CLK_ENABLE();
@@ -255,6 +266,7 @@ void Task_Sleep_Process(void)
 		SY8805_VDDbypass_En(0);
         GPIO_Configuration();
         ADC_Init_Configuartion();
+        printf("wakeup\n");
 #ifdef CASE_POGOPIN_OUT0V_ENABLE
 		SY8805_VOX_Disable_ADT(SY8805_DEV0, ClrBit);
 #endif

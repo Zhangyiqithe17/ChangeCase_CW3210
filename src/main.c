@@ -112,8 +112,8 @@ int32_t main(void)
     // uint8_t LED_time = 0;
     uint8_t temp;
     uint8_t i;
-    uint16_t AD_V;
-    uint8_t AD_St = 0;
+    uint8_t init_f = 0;
+    GPIO_GPIO2SWD();
     /* System Clocks Configuration */
     SYSCTRL_Configuration();//时钟使能
 
@@ -158,6 +158,9 @@ int32_t main(void)
     SleepTimer = DELAY_TO_SLEEP;
     chargetype = CASE_FULL_CHARGE;
  //////////////////////////////////////////////////////////////////////////////////////////////////////
+    Set_LEDs(LED_B,LED_B,LED_B);
+    ICP_Write(LED_DRIVER_ADDR,0x03,LED_Regs0203);//no
+    ICP_Write(LED_DRIVER_ADDR,0x02,(LED_Regs0203>>8)); 
     while(1)
     {
         if(ATIM_20ms_f){
@@ -175,29 +178,6 @@ int32_t main(void)
 			Task_Hall_Scan();
             Task_USB_Scan();
             Task_BES2710_Reset();
-            // switch(AD_St){
-            //     case 0:
-            //         AD_St++;
-            //         AD_V = SY8805_GetSenseADC(xSen_VBAT);
-            //         BV_fValue = AD_V/512.0*750;
-            //         break;
-            //     case 1:
-            //         AD_St++;
-            //         Earphone_Current[EP_L] = SY8805_GetSenseADC(xSen_IVOL); 
-            //         EPL_fValue = Earphone_Current[EP_L]*375.0/2048;
-            //         break;
-            //     case 2:
-            //         AD_St++;
-            //         Earphone_Current[EP_R] = SY8805_GetSenseADC(xSen_IVOR); 
-            //         EPR_fValue = Earphone_Current[EP_R]*375.0/2048;
-            //         break;
-            //     case 3:
-            //         AD_St = 0;
-            //         Get_Battery_Percent();
-            //         break;
-            //     default:
-            //         break;
-            // }
         }
         if(ATIM_500ms_f){
             ATIM_500ms_f = FALSE;
@@ -208,7 +188,7 @@ int32_t main(void)
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
-            printf("V0.0.2 %d ",BatteryPrecent);
+            printf("V0.0.3 %d ",BatteryPrecent);
             SY8805_Case_Charge_Setting();
             Task_Sleep_Process();
           
@@ -220,12 +200,19 @@ int32_t main(void)
             // printf("TsD:%.3f ",fTsDegree);
             // if()
             {
-                printf("u:%d Sl:%d ",USBstatus,SleepTimer);
+                printf("u:%d Sl:%d f:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f);
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
                 printf("BVf:%.1f Lf:%.1f Rf:%.1f",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
                 //BatteryPrecent
                 printf("\n");
             }
+            if(init_f == 0){
+                init_f = 1;
+                Set_LEDs(LED_N,LED_N,LED_N);
+                ICP_Write(LED_DRIVER_ADDR,0x03,LED_Regs0203);//no
+                ICP_Write(LED_DRIVER_ADDR,0x02,(LED_Regs0203>>8)); 
+            }
+            
             ///每秒发一次
             // if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
             //     ICP_UART_Command(COM_SEND_LR_BT_STATE);

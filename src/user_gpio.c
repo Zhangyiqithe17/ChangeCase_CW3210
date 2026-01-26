@@ -75,7 +75,7 @@ void KEY_Configuration(uint8_t KEY_Pins)
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     ////// KEY引脚初始化
     // GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.Pins = Pin_to_Pin(KEY_Pins);
     GPIO_Init(Pin_to_Port(KEY_Pins), &GPIO_InitStructure);
 } 
@@ -166,14 +166,14 @@ void GPIO_Configuration(void)
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
     ///////uart初始化
-    GPIO_InitStructure.Pins = DEBUG_UART_TX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
-
-    GPIO_InitStructure.Pins = DEBUG_UART_RX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
-
+    // GPIO_InitStructure.Pins = DEBUG_UART_TX_GPIO_PIN;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
+    Gpio_icp_uart_config();
+    // GPIO_InitStructure.Pins = DEBUG_UART_RX_GPIO_PIN;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    // GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
+    
     
     //UART TX RX 复用
     DEBUG_TX_ENABLE;
@@ -210,13 +210,14 @@ void GPIO_Configuration(void)
     ///IRQ PB02
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.IT = GPIO_IT_RISING;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 
     //HW_RST_PIN
     GPIO_InitStructure.Pins = Pin_to_Pin(HW_RST_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
+    GPIO_GPIO2RST();
 
     //PA04
     GPIO_InitStructure.Pins = GPIO_PIN_4;
@@ -226,7 +227,7 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
 
-    Gpio_icp_uart_config();
+    
     KEY_Configuration(KEY1_PIN);
     KEY_Configuration(KEY2_PIN);
     BT_PIN_Configuration();

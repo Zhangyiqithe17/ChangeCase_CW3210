@@ -62,6 +62,7 @@ extern uint16_t gCntEoc;
 uint8_t rx_buff_num;
 uint8_t LED_f;
 uint8_t ep_return_buff[20];
+uint8_t CH_IQR_Wakeup_f;
 // extern uint8_t u8Senddata[];
 // extern uint8_t u8Senddata2[];
 
@@ -185,10 +186,12 @@ void GPIOA_IRQHandler(void)
     if (CW_GPIOA->ISR_f.PIN7)
     {
         GPIOA_INTFLAG_CLR(bv7);
+        CH_IQR_Wakeup_f = true;
     }
     if (CW_GPIOA->ISR_f.PIN8)
     {
         GPIOA_INTFLAG_CLR(bv8);
+        CH_IQR_Wakeup_f = true;
     }
     /* USER CODE END */
 }
@@ -202,7 +205,12 @@ void GPIOB_IRQHandler(void)
     if (CW_GPIOB->ISR_f.PIN2)
     {
         GPIOB_INTFLAG_CLR(bv2);
+        CH_IQR_Wakeup_f = true;
     }
+    // if (CW_GPIOB->ISR_f.PIN6)
+    // {
+    //     GPIOB_INTFLAG_CLR(bv6);
+    // }
     /* USER CODE END */
 }
 
@@ -336,23 +344,13 @@ void UART2_IRQHandler(void)
 {
     /* USER CODE BEGIN */
     uint8_t Recv_buff = 0;
+#if 1
     if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
     {
         // PB02_TOG();//°åÉÏµÆ
         if(rx_buff_num > RX_MAX_LEN)
             rx_buff_num = 0;
-        // UART0_rx_buff[rx_buff_num++]= UART_ReceiveData_8bit(CW_UART2);    
-        // if(UART0_rx_buff[0] == 0x43 || UART0_rx_buff[0] == 0x53){
-        //     LED_f = true;
-        // }
-            
-        // if(rx_buff_num==(UART0_rx_buff[2]+5))
-        // {                
-        //     UART0_rx_crc = (UART0_rx_buff[rx_buff_num-1]<<8)|UART0_rx_buff[rx_buff_num-2];
-        //     rx_buff_num = 0;
-        //     UART0_rx_succ = 1;               
-        // } 
-        // Recv_buff = UART_ReceiveData_8bit(CW_UART2);
+
         if(UART0_rx_succ == 0){
             ep_return_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);  
             if(rx_buff_num == 0){
@@ -392,6 +390,7 @@ void UART2_IRQHandler(void)
         
         UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
     }
+#endif
     /* USER CODE END */
 }
 

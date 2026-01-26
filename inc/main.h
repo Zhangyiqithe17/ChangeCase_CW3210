@@ -578,7 +578,12 @@ typedef enum _DISPLAY_STATUS
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
-
+#define LED_R   0
+#define LED_B   3
+#define LED_G   5
+#define LED_O   4//2//4//6
+#define LED_W   1
+#define LED_N   7
 
 /// @brief main.c//////////////////////////////////////
 extern unsigned char ATIM_1000ms_f;
@@ -739,6 +744,7 @@ extern uint8_t chargetype;
 extern uint8_t chargeset;
 extern uint8_t st_temp[];
 extern uint8_t LED_f;
+extern uint16_t LED_Regs0203;
 extern uint8_t ep_return_buff[];
 extern uint8_t LED_Show_Time;
 
@@ -758,7 +764,7 @@ extern uint8_t BatteryPrecent;		// 电池剩余百分比
 extern uint16_t BatteryPrecent2;
 extern uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值
 extern uint8_t Ntc_big_current_flag;
-
+extern uint8_t CH_IQR_Wakeup_f;
 
 
 #ifdef __cplusplus

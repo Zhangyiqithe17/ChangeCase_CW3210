@@ -1,11 +1,6 @@
 #include "user_LED.h"
 uint8_t LED_Show_Time;
-#define LED_R   0
-#define LED_B   3
-#define LED_G   5
-#define LED_O   4//2//4//6
-#define LED_W   1
-#define LED_N   7
+
 
 #define LED1_PIN1   0x0400
 #define LED1_PIN2   0x0800
@@ -18,7 +13,7 @@ uint8_t LED_Show_Time;
 #define LED3_PIN1   0x0001
 #define LED3_PIN2   0x0002
 #define LED3_PIN3   0x0004
-static uint16_t LED_Regs0203 = 0xffff;
+uint16_t LED_Regs0203 = 0xffff;
 uint16_t LED_Regs0203_Prev = 0xffff;
 void Set_LED1(uint8_t Color)
 {
@@ -187,6 +182,7 @@ void Task_Display_Led(void)
                 Set_LEDs(LED_N,LED_B,LED_B);
                 break;
             case STATUS_IDLE:
+                DisplayTimer = 0;
                 LED_Regs0203 = 0xffff;
                 break;                
             default:
