@@ -226,7 +226,14 @@ int32_t main(void)
                 //BatteryPrecent
                 printf("\n");
             }
-              
+            ///每秒发一次
+            // if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+            //     ICP_UART_Command(COM_SEND_LR_BT_STATE);
+            // }else if(Earphone_putin_f[EP_L]){
+            //     ICP_UART_Command(COM_SEND_L_BT_STATE);
+            // }else if(Earphone_putin_f[EP_R]){
+            //     ICP_UART_Command(COM_SEND_R_BT_STATE);
+            // }
         }
     }
 }

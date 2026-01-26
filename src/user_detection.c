@@ -1065,7 +1065,8 @@ void Earphone_In_And_Out_Detection(void)
                 if(Earphone_charge_delay[EP_R])
                     Earphone_charge_delay[EP_R]--;
                 if(Earphone_charge_delay[EP_L]==0 && Earphone_charge_delay[EP_R]==0)
-                {                 
+                {   
+#if 0              
                     // 给左右耳送配对命令
                     Earphone_L_Addr_OK=0;
                     Earphone_R_Addr_OK=0;
@@ -1079,6 +1080,7 @@ void Earphone_In_And_Out_Detection(void)
                         ICP_UART_Command(CMD_SEND_LR_ADDR); 
 //                        Earphone_Send_CloseCmd();
                     }
+#endif
 //                    else
 //                    {
 //                        /*读地址失败，不再重新送读地址指令，直接送关盖指令*/

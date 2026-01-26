@@ -128,9 +128,22 @@ void Task_Key_Process(void)
             // Send_SY5501_Private_Command(OnlyCh1, 0x24);
 			printf("Quadra click\n");		
         }
-		else if(KeyValue==FIVECLICK_KEY)
+		else if(KeyValue==FIVECLICK_KEY)//耳机硬件复位
         {
             printf("Penta click\n");
+            if(key_id == 2){
+                DisplayTimer = 4;
+                DisplayStatus = STATUS_EP_RST;         
+                if(sy8805_st_bVOL_Loadon)
+                {
+                    Send_BES_ResetCommand(OnlyCh1); 
+                }
+                if(sy8805_st_bVOR_Loadon)
+                {
+                    Send_BES_ResetCommand(OnlyCh2); 
+                }
+            }
+            
 		}
         if(KeyValue==LONG_KEY){
             printf("2s key\n");
@@ -152,18 +165,22 @@ void Task_Key_Process(void)
             }
             
         }
-		else if(KeyValue==ULTRA_LONG_LONG_KEY)//10s 复位
+		else if(KeyValue==ULTRA_LONG_LONG_KEY)//10s tws组队
         {     
-            DisplayTimer = 4;
-            DisplayStatus = STATUS_EP_RST;         
-            if(sy8805_st_bVOL_Loadon)
-            {
-                Send_BES_ResetCommand(OnlyCh1); 
+            // 给左右耳送配对命令
+            if(key_id == 2){
+                Earphone_L_Addr_OK=0;
+                Earphone_R_Addr_OK=0;
+                ICP_UART_Command(CMD_GET_LR_ADDR);  
+                if(Earphone_L_Addr_OK && Earphone_R_Addr_OK)
+                { 
+                    Earphone_L_Addr_OK = 0;
+                    Earphone_R_Addr_OK = 0;
+                    SysTickDelay(60);
+                    ICP_UART_Command(CMD_SEND_LR_ADDR); 
+                }
             }
-            if(sy8805_st_bVOR_Loadon)
-            {
-                Send_BES_ResetCommand(OnlyCh2); 
-            }
+            
 
         }
         // if(BES2710_COMM_f == false)
