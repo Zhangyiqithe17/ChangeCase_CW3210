@@ -188,7 +188,7 @@ int32_t main(void)
             // PA03_AFx_GPIO();
             printf("V0.0.3 %d ",BatteryPrecent);
             SY8805_Case_Charge_Setting();
-            // Task_Sleep_Process();
+            Task_Sleep_Process();
             // if(SleepTimer)
 		    //     SleepTimer--;
             // ADC_VDD_Detection();
@@ -220,20 +220,21 @@ int32_t main(void)
             //     ICP_UART_Command(COM_SEND_R_BT_STATE);
             // }
         }
-        // while(SleepTimer == 0){   
-        //     // Gpio_Sleep_config();
-        //     // SCB->SCR = 0x04;
-        //     // __WFI();
-        //     // SYSCTRL_GotoSleep();
-        //     SYSCTRL_GotoDeepSleep();
-        //     if(CH_IQR_Wakeup_f){
-        //         SleepTimer = DELAY_TO_SLEEP;
-        //         GPIO_Configuration();
-        //         SY8805_VDDbypass_En(0);
-        //         printf("wake up");
-        //         break;
-        //     }               
-        // }
+        while(SleepTimer == 0){   
+            // Gpio_Sleep_config();
+            // SCB->SCR = 0x04;
+            // __WFI();
+            // SYSCTRL_GotoSleep();
+            SYSCTRL_GotoDeepSleep();
+            if(CH_IQR_Wakeup_f){
+                SleepTimer = DELAY_TO_SLEEP;
+                GPIO_Configuration();
+                SY8805_VDDbypass_En(0);
+                ADC_Init_Configuartion(); 
+                printf("wake up");
+                break;
+            }               
+        }
     }
 }
 

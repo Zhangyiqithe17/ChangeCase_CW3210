@@ -57,15 +57,8 @@ void Gpio_Sleep_config(void)
     COMM_RX2_ENABLE;
     // COMM_TX2_ENABLE;//使能TX 看log
 #endif
-    ///IRQ PB02
-#if 1
-    GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
-#endif
 
-#if 1//功耗较高 3mA
+#if 0//功耗较高 3mA
     GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
@@ -87,7 +80,6 @@ void Gpio_Sleep_config(void)
 
 #if 1
     //// IIC_Configuration(IIC1);
-    // GPIO_InitStructure.Pins = I2C1_SCL_GPIO_PIN | I2C1_SDA_GPIO_PIN;
     GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
@@ -182,10 +174,10 @@ void Task_Sleep_Process(void)
         // 
         
         // GPIO_GPIO2RST();
-        // ADC_DeInit();
-        // ADC_Disable();
-        ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xff);//0xb7
-		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0xff);
+        ADC_DeInit();
+        ADC_Disable();
+        // ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xff);//0xb7
+		// ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0xff);
         CH_IQR_Wakeup_f = false;
 #if 1//def ENABLE_PRINT_SYSINFO
          printf("sleep:%d %d\r\n",Batterypoweroff,CH_IQR_Wakeup_f);
@@ -201,11 +193,10 @@ void Task_Sleep_Process(void)
 
         // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
         // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
-        
-        // GPIO_SWD2GPIO();
+
         GPIO_GPIO2RST();
-        NVIC_EnableIRQ(GPIOA_IRQn);
-        NVIC_EnableIRQ(GPIOB_IRQn);
+        // NVIC_EnableIRQ(GPIOA_IRQn);
+        // NVIC_EnableIRQ(GPIOB_IRQn);
 #if 0
 		// while(!CH_IQR_Wakeup_f)//进入休眠
         // while(1)//进入休眠
