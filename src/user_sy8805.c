@@ -709,7 +709,7 @@ void SY8805_InitFun(void)
 		//SY8805_LKEY_RstVDD(SetBit) ;
 		// enable reset VDD by VIN plug in 
 		//SY8805_VINPlug_RstVDD(SetBit) ;
-		ICP_Write(SY8805_ADDR,RegAddr_SY8805_RstWakeup, 0x09);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_RstWakeup, 0x08);//0x09
 	}
 
 	ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x74);//0x74   //0x70  //0x34

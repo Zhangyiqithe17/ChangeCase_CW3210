@@ -36,10 +36,10 @@
 ///////////////////////////////////////////
 
 /////key pin////
-// #define KEY1_PIN         PA07
-// #define KEY2_PIN         PA08
-#define KEY1_PIN         PA04
-#define KEY2_PIN         PA02
+#define KEY1_PIN         PA07
+#define KEY2_PIN         PA08
+// #define KEY1_PIN         PA04
+// #define KEY2_PIN         PA02
 ////////////////
 
 /////LED pin////

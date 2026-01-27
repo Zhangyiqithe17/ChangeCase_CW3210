@@ -188,17 +188,14 @@ int32_t main(void)
             // PA03_AFx_GPIO();
             printf("V0.0.3 %d ",BatteryPrecent);
             SY8805_Case_Charge_Setting();
-            Task_Sleep_Process();
-            // if(SleepTimer)
-		    //     SleepTimer--;
+            // Task_Sleep_Process();
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
-
             // ADC_TEMP_Detection(&valueAdc);
             // fTsDegree = ADC_GetTs(3.3, valueAdc);
             // printf("TsD:%.3f ",fTsDegree);
 
-            printf("u:%d Sl:%d f:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f);
+            printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Regs0203,DisplayStatus);
             printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
             printf("BVf:%.1f Lf:%.1f Rf:%.1f",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
             //BatteryPrecent
@@ -220,21 +217,21 @@ int32_t main(void)
             //     ICP_UART_Command(COM_SEND_R_BT_STATE);
             // }
         }
-        while(SleepTimer == 0){   
-            // Gpio_Sleep_config();
-            // SCB->SCR = 0x04;
-            // __WFI();
-            // SYSCTRL_GotoSleep();
-            SYSCTRL_GotoDeepSleep();
-            if(CH_IQR_Wakeup_f){
-                SleepTimer = DELAY_TO_SLEEP;
-                GPIO_Configuration();
-                SY8805_VDDbypass_En(0);
-                ADC_Init_Configuartion(); 
-                printf("wake up");
-                break;
-            }               
-        }
+        // while(SleepTimer == 0){   
+        //     // Gpio_Sleep_config();
+        //     // SCB->SCR = 0x04;
+        //     // __WFI();
+        //     // SYSCTRL_GotoSleep();
+        //     SYSCTRL_GotoDeepSleep();
+        //     if(CH_IQR_Wakeup_f){
+        //         SleepTimer = DELAY_TO_SLEEP;
+        //         GPIO_Configuration();
+        //         SY8805_VDDbypass_En(0);
+        //         ADC_Init_Configuartion(); 
+        //         printf("wake up");
+        //         break;
+        //     }               
+        // }
     }
 }
 

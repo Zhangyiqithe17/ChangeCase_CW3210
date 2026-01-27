@@ -195,51 +195,22 @@ void Task_Sleep_Process(void)
         // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
 
         GPIO_GPIO2RST();
-        // NVIC_EnableIRQ(GPIOA_IRQn);
-        // NVIC_EnableIRQ(GPIOB_IRQn);
-#if 0
-		// while(!CH_IQR_Wakeup_f)//进入休眠
-        // while(1)//进入休眠
-    	// {  	
-        //     __enable_irq();
-		// 	SCB->SCR = 0x04;
-        //     __WFI();
-        //     // SYSCTRL_GotoSleep();
-        //     // SYSCTRL_GotoDeepSleep();
-        //     // if(CH_IQR_Wakeup_f)
-        //     //     break;
-    	// }
-        //相关初始化
-        GPIO_GPIO2SWD();
-		SleepTimer = DELAY_TO_SLEEP; 
-        __SYSCTRL_ADC_CLK_ENABLE();
-        __SYSCTRL_GTIM1_CLK_ENABLE();
+        while(SleepTimer == 0){   
+            // Gpio_Sleep_config();
+            // SCB->SCR = 0x04;
+            // __WFI();
+            // SYSCTRL_GotoSleep();
+            SYSCTRL_GotoDeepSleep();
+            if(CH_IQR_Wakeup_f){
+                SleepTimer = DELAY_TO_SLEEP;
+                GPIO_Configuration();
+                SY8805_VDDbypass_En(0);
+                ADC_Init_Configuartion(); 
+                printf("wake up");
+                break;
+            }               
+        }
 
-        __SYSCTRL_ATIM_CLK_ENABLE();
-        // __SYSCTRL_GPIOB_CLK_ENABLE();//ok
-        // __SYSCTRL_GPIOA_CLK_ENABLE();//ok
-        // __SYSCTRL_I2C_CLK_ENABLE(); //使能IIC模块时钟  no
-        // __SYSCTRL_UART1_CLK_ENABLE();//no
-        RCC_Configuration();
-        NVIC_EnableIRQ(I2C1_IRQn);
-        // NVIC_EnableIRQ(UART2_IRQn); 
-		SY8805_VDDbypass_En(0);
-        GPIO_Configuration();
-        // ADC_Init_Configuartion();
-        printf("wakeup\n");
-#ifdef CASE_POGOPIN_OUT0V_ENABLE
-		SY8805_VOX_Disable_ADT(SY8805_DEV0, ClrBit);
-#endif
-		//printf("%d\n", (int)Earphone_Wake_Number);
-
-#if 1
-		if(Recharge_flag) 
-		{    
-			Earphone_Recharge_en(EP_L);
-			Earphone_Recharge_en(EP_R);
-		}
-#endif
-#endif
     }
 #endif
 }
