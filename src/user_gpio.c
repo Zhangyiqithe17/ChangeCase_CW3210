@@ -74,7 +74,7 @@ void KEY_Configuration(uint8_t KEY_Pins)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     ////// KEY引脚初始化
-    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
+    GPIO_InitStructure.IT = GPIO_IT_FALLING;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.Pins = Pin_to_Pin(KEY_Pins);
     GPIO_Init(Pin_to_Port(KEY_Pins), &GPIO_InitStructure);
@@ -209,7 +209,7 @@ void GPIO_Configuration(void)
 
     ///IRQ PB02
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 
@@ -220,13 +220,16 @@ void GPIO_Configuration(void)
     GPIO_GPIO2RST();
 
     //PA04
-    GPIO_InitStructure.Pins = GPIO_PIN_4;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//GPIO_MODE_INPUT
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
-    GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-
+    // GPIO_InitStructure.Pins = GPIO_PIN_4;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.IT = GPIO_IT_NONE;
+    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
+    if(KEY1_PIN == PA04){
+        GPIO_InitStructure.Pins = Pin_to_Pin(PA07) | Pin_to_Pin(PA08);
+        GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+        // GPIO_InitStructure.IT = GPIO_IT_NONE;
+        GPIO_Init(Pin_to_Port(PA07), &GPIO_InitStructure);
+    }    
     
     KEY_Configuration(KEY1_PIN);
     KEY_Configuration(KEY2_PIN);
@@ -305,6 +308,9 @@ void NVIC_Configuration(void)
     // __disable_irq();
     NVIC_SetPriority(ATIMER_IRQ, 1);
     NVIC_EnableIRQ(ATIMER_IRQ);
+    NVIC_EnableIRQ(GPIOA_IRQn);
+    NVIC_SetPriority(GPIOA_IRQn, 0);
+    NVIC_EnableIRQ(GPIOB_IRQn);
     // __enable_irq();
     //////
 

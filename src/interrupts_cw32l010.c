@@ -183,6 +183,7 @@ void SYSCTRL_IRQHandler(void)
 void GPIOA_IRQHandler(void)
 {
     /* USER CODE BEGIN */
+#if 0
     if (CW_GPIOA->ISR_f.PIN7)
     {
         GPIOA_INTFLAG_CLR(bv7);
@@ -193,6 +194,19 @@ void GPIOA_IRQHandler(void)
         GPIOA_INTFLAG_CLR(bv8);
         CH_IQR_Wakeup_f = true;
     }
+#else
+    if (CW_GPIOA->ISR_f.PIN2)
+    {
+        GPIOA_INTFLAG_CLR(bv2);
+        CH_IQR_Wakeup_f = 1;
+    }
+    if (CW_GPIOA->ISR_f.PIN4)
+    {
+        GPIOA_INTFLAG_CLR(bv4);
+        CH_IQR_Wakeup_f = 2;
+    }
+
+#endif
     /* USER CODE END */
 }
 
@@ -205,7 +219,7 @@ void GPIOB_IRQHandler(void)
     if (CW_GPIOB->ISR_f.PIN2)
     {
         GPIOB_INTFLAG_CLR(bv2);
-        CH_IQR_Wakeup_f = true;
+        CH_IQR_Wakeup_f = 3;
     }
     // if (CW_GPIOB->ISR_f.PIN6)
     // {

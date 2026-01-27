@@ -578,6 +578,7 @@ typedef enum _DISPLAY_STATUS
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
+
 #define LED_R   0
 #define LED_B   3
 #define LED_G   5

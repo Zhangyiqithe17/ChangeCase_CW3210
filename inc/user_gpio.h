@@ -36,8 +36,10 @@
 ///////////////////////////////////////////
 
 /////key pin////
-#define KEY1_PIN         PA07
-#define KEY2_PIN         PA08
+// #define KEY1_PIN         PA07
+// #define KEY2_PIN         PA08
+#define KEY1_PIN         PA04
+#define KEY2_PIN         PA02
 ////////////////
 
 /////LED pin////
@@ -643,14 +645,23 @@
 #if (KEY2_PIN == PA08)
 #define KEY_S1_PRESS()                  (PA08_GETVALUE() == FALSE)
 #define KEY_S1_RELEASE()                (PA08_GETVALUE() == TRUE)
-// #define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
-// #define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
+#elif (KEY2_PIN == PA02)
+#define KEY_S1_PRESS()                  (PA02_GETVALUE() == FALSE)
+#define KEY_S1_RELEASE()                (PA02_GETVALUE() == TRUE)
 #endif
-// #define KEY_S1_PRESS()                  (PB04_GETVALUE() == FALSE)
-// #define KEY_S1_RELEASE()                (PB04_GETVALUE() == TRUE)
+// #define KEY_S1_PRESS()                  (PA02_GETVALUE() == FALSE)
+// #define KEY_S1_RELEASE()                (PA02_GETVALUE() == TRUE)
+
+#if  (KEY1_PIN == PA07)
 #define KEY_S2_PRESS()                  (PA07_GETVALUE() == FALSE)
 #define KEY_S2_RELEASE()                (PA07_GETVALUE() == TRUE)
+#elif (KEY1_PIN == PA04)
+#define KEY_S2_PRESS()                  (PA04_GETVALUE() == FALSE)
+#define KEY_S2_RELEASE()                (PA04_GETVALUE() == TRUE)
+#endif
 
+// #define KEY_S2_PRESS()                  (PA04_GETVALUE() == FALSE)
+// #define KEY_S2_RELEASE()                (PA04_GETVALUE() == TRUE)
 
 uint8_t Pin_to_Pin(uint8_t pin);
 GPIO_TypeDef* Pin_to_Port(uint8_t pin);

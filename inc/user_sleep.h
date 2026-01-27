@@ -14,6 +14,7 @@
 #include "user_gpio.h"
 
 void Task_Sleep_Process(void);
+void Gpio_Sleep_config(void);
 //void Task_Sleep_Process(u8 temp);
 
 

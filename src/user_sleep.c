@@ -34,7 +34,7 @@ void Earphone_Recharge_en(uint8_t EP_n)
 void Gpio_Sleep_config(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-
+#if 1
     ///////uart初始化
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
@@ -46,9 +46,10 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//up?
     GPIO_Init(Pin_to_Port(DEBUG_RX_PIN), &GPIO_InitStructure);
     // GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
-
+#endif
 
     //BES2710
+#if 1
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
@@ -61,34 +62,34 @@ void Gpio_Sleep_config(void)
     COMM_TX2_DISABLE;
     COMM_RX2_ENABLE;
     // COMM_TX2_ENABLE;//使能TX 看log
-
+#endif
     ///IRQ PB02
+#if 1
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
+#endif
 
-    // GPIO_InitStructure.Pins = Pin_to_Pin(KEY1_PIN)| Pin_to_Pin(KEY2_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.IT = GPIO_IT_FALLING;
-    // GPIO_Init(Pin_to_Port(KEY1_PIN), &GPIO_InitStructure);
-
+#if 1
     GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
-    
+#endif
 
     //// BT_PIN_Configuration(BT_ON_PIN);
+#if 1
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN) | Pin_to_Pin(NTC_POWER_PIN) | Pin_to_Pin(RSTN_PIN) | Pin_to_Pin(XSEN_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
+#endif
     // PA01_SETLOW();
 
     //HW_RST_PIN
-    GPIO_InitStructure.Pins = Pin_to_Pin(HW_RST_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//only
-    GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
+    // GPIO_InitStructure.Pins = Pin_to_Pin(HW_RST_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//only
+    // GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
 
 #if 1
     //// IIC_Configuration(IIC1);
@@ -97,40 +98,14 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
     GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
-#else
-    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
-    GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
-    PA05_AFx_GPIO();
-    PA05_SETLOW();
-    
-    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SCL_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
-    GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
-    PA06_AFx_GPIO();
-    PA06_SETLOW();
 #endif
 }
 
 void Task_Sleep_Process(void)
 {	
 #if 1
-#ifdef CASE_CHANGE_EARPHONE_SHUTDOWN_CURRENT
-	uint8_t delay = 160;
-	bool lsuc = 0,rsuc = 0;
-#endif
-#ifdef ENABLE_TIMER_WAKE_SLEEP_FOR_CHARGE
-    bool Recharge_flag = 0;
-	Earphone_Wake_Timer = 0;
-#endif
-
-	if(SleepTimer)
+    if(SleepTimer)
 		SleepTimer--;
-	//if(BatterypoweroffDelay)
-	//	BatterypoweroffDelay--;
-
 	if(Batterypoweroff == 0)
 	{  
 #ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
@@ -186,9 +161,7 @@ void Task_Sleep_Process(void)
 //		|| (USBstatus && Batteryfull)
 		)
     {                
-#if 1//def ENABLE_PRINT_SYSINFO
-         printf("sleep:%d\r\n",(int)Batterypoweroff);
-#endif       
+       
 //        Batteryfull = 0;   
         // DisplayStatus = STATUS_IDLE;
 		Batterylowcnt = 0;
@@ -215,40 +188,48 @@ void Task_Sleep_Process(void)
         // 
         
         // GPIO_GPIO2RST();
-        ADC_DeInit();
-        ADC_Disable();
-        GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
-        GPIO_ConfigFilter(CW_GPIOA,  bv7, GPIO_FLTCLK_LSI);
-        GPIO_ConfigFilter(CW_GPIOA,  bv8, GPIO_FLTCLK_LSI);
-        SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
-        NVIC_DisableIRQ(I2C1_IRQn); 
-        NVIC_DisableIRQ(UART2_IRQn); 
-        NVIC_EnableIRQ(GPIOA_IRQn);
-        NVIC_EnableIRQ(GPIOB_IRQn);
+        // ADC_DeInit();
+        // ADC_Disable();
+        ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xff);//0xb7
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0xff);
+        // GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
+        // GPIO_ConfigFilter(CW_GPIOA,  bv2, GPIO_FLTCLK_LSI);
+        // GPIO_ConfigFilter(CW_GPIOA,  bv4, GPIO_FLTCLK_LSI);
+        // SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
+        // GPIOA_INTFLAG_CLR(bv2);
+        // GPIOA_INTFLAG_CLR(bv4);
+        CH_IQR_Wakeup_f = false;
+#if 1//def ENABLE_PRINT_SYSINFO
+         printf("sleep:%d %d\r\n",Batterypoweroff,CH_IQR_Wakeup_f);
+#endif
         Gpio_Sleep_config();
-        __SYSCTRL_ADC_CLK_DISABLE();
-        __SYSCTRL_GTIM1_CLK_DISABLE();
-
-        __SYSCTRL_ATIM_CLK_DISABLE();
-        __SYSCTRL_GPIOB_CLK_DISABLE();//ok
-        __SYSCTRL_GPIOA_CLK_DISABLE();//ok
+        // __SYSCTRL_ADC_CLK_DISABLE();
+        // __SYSCTRL_GTIM1_CLK_DISABLE();
+        // __SYSCTRL_ATIM_CLK_DISABLE();
+        // __SYSCTRL_GPIOB_CLK_DISABLE();//ok
+        // __SYSCTRL_GPIOA_CLK_DISABLE();//ok
         // __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
         // __SYSCTRL_UART1_CLK_DISABLE();//no
 
         // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
         // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
-        CH_IQR_Wakeup_f = false;
+        
         // GPIO_SWD2GPIO();
         GPIO_GPIO2RST();
-		while(1)//进入休眠
-    	{  	
-			// SCB->SCR = 0x04;
-            // __WFI();
-            // SYSCTRL_GotoSleep();
-            SYSCTRL_GotoDeepSleep();
-            if(CH_IQR_Wakeup_f)
-                break;
-    	}
+        NVIC_EnableIRQ(GPIOA_IRQn);
+        NVIC_EnableIRQ(GPIOB_IRQn);
+#if 0
+		// while(!CH_IQR_Wakeup_f)//进入休眠
+        // while(1)//进入休眠
+    	// {  	
+        //     __enable_irq();
+		// 	SCB->SCR = 0x04;
+        //     __WFI();
+        //     // SYSCTRL_GotoSleep();
+        //     // SYSCTRL_GotoDeepSleep();
+        //     // if(CH_IQR_Wakeup_f)
+        //     //     break;
+    	// }
         //相关初始化
         GPIO_GPIO2SWD();
 		SleepTimer = DELAY_TO_SLEEP; 
@@ -256,8 +237,8 @@ void Task_Sleep_Process(void)
         __SYSCTRL_GTIM1_CLK_ENABLE();
 
         __SYSCTRL_ATIM_CLK_ENABLE();
-        __SYSCTRL_GPIOB_CLK_ENABLE();//ok
-        __SYSCTRL_GPIOA_CLK_ENABLE();//ok
+        // __SYSCTRL_GPIOB_CLK_ENABLE();//ok
+        // __SYSCTRL_GPIOA_CLK_ENABLE();//ok
         // __SYSCTRL_I2C_CLK_ENABLE(); //使能IIC模块时钟  no
         // __SYSCTRL_UART1_CLK_ENABLE();//no
         RCC_Configuration();
@@ -265,7 +246,7 @@ void Task_Sleep_Process(void)
         // NVIC_EnableIRQ(UART2_IRQn); 
 		SY8805_VDDbypass_En(0);
         GPIO_Configuration();
-        ADC_Init_Configuartion();
+        // ADC_Init_Configuartion();
         printf("wakeup\n");
 #ifdef CASE_POGOPIN_OUT0V_ENABLE
 		SY8805_VOX_Disable_ADT(SY8805_DEV0, ClrBit);
@@ -278,6 +259,7 @@ void Task_Sleep_Process(void)
 			Earphone_Recharge_en(EP_L);
 			Earphone_Recharge_en(EP_R);
 		}
+#endif
 #endif
     }
 #endif

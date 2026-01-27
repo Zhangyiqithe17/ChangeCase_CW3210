@@ -148,8 +148,6 @@ int32_t main(void)
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
-    // printf("II:%x %x %x ",(GPIO_TypeDef*)DEBUG_UART_TX_GPIO_PORT,(GPIO_TypeDef*)CW_GPIOA,(GPIO_TypeDef*)CW_GPIOB);
-    // printf("PA4:%x PB6:%x",Pin_to_Pin(PA04),(GPIO_TypeDef*)Pin_to_Port(PB06));
 	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
 
     
@@ -191,21 +189,21 @@ int32_t main(void)
             printf("V0.0.3 %d ",BatteryPrecent);
             SY8805_Case_Charge_Setting();
             Task_Sleep_Process();
-          
+            // if(SleepTimer)
+		    //     SleepTimer--;
             // ADC_VDD_Detection();
             // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
 
             // ADC_TEMP_Detection(&valueAdc);
             // fTsDegree = ADC_GetTs(3.3, valueAdc);
             // printf("TsD:%.3f ",fTsDegree);
-            // if()
-            {
-                printf("u:%d Sl:%d f:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f);
-                printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
-                printf("BVf:%.1f Lf:%.1f Rf:%.1f",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
-                //BatteryPrecent
-                printf("\n");
-            }
+
+            printf("u:%d Sl:%d f:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f);
+            printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
+            printf("BVf:%.1f Lf:%.1f Rf:%.1f",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
+            //BatteryPrecent
+            printf("\n");
+       
             if(init_f == 0){
                 init_f = 1;
                 Set_LEDs(LED_N,LED_N,LED_N);
@@ -221,6 +219,19 @@ int32_t main(void)
             // }else if(Earphone_putin_f[EP_R]){
             //     ICP_UART_Command(COM_SEND_R_BT_STATE);
             // }
+        }
+        // Task_Sleep_Process(); 
+        while(SleepTimer == 0){   
+            // Gpio_Sleep_config();
+            SCB->SCR = 0x04;
+            __WFI();
+            if(CH_IQR_Wakeup_f){
+                SleepTimer = 20;
+                GPIO_Configuration();
+                SY8805_VDDbypass_En(0);
+                printf("wake up");
+                break;
+            }               
         }
     }
 }

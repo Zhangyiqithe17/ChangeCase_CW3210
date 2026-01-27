@@ -667,8 +667,10 @@ void SY8805_InitFun(void)
 
 	// if(devid == SY8805_DEV0)
 	{
-		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xf7);//0xb7
-		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0x38);
+		// ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xf7);//0xb7
+		// ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0x38);
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xff);//0xb7
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0xff);
 	}
 	// else
 	// {

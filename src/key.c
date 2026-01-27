@@ -82,9 +82,7 @@ uint8_t BES2710_COMM_KeyState;
 uint8_t BES2710_SendBuff[6];
 void Task_Key_Process(void)
 {
-    // uint8_t UART1_send_Data = 0x51;
     uint16_t crc;
-    uint8_t UART1_send_Data[] = {0x48,0x65,0x6C,0x6C,0x6F,0x51};
 #if 1
     Key_Scan();
     if((KeyValue!=NO_KEY)&&(KeyValue!=MUTIL_KEY_VALUE))
