@@ -65,7 +65,7 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 #endif
 
-#if 0//功耗较高 3mA
+#if 1//功耗较高 3mA
     GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
@@ -73,7 +73,7 @@ void Gpio_Sleep_config(void)
 #endif
 
     //// BT_PIN_Configuration(BT_ON_PIN);
-#if 1 //功耗较高
+#if 1//功耗较高
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN) | Pin_to_Pin(NTC_POWER_PIN) /*| Pin_to_Pin(RSTN_PIN) */| Pin_to_Pin(XSEN_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);

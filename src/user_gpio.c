@@ -209,8 +209,8 @@ void GPIO_Configuration(void)
 
     ///IRQ PB02
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.IT = GPIO_IT_FALLING;//GPIO_IT_NONE;//GPIO_IT_FALLING 
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 
     //HW_RST_PIN

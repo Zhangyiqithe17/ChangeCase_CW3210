@@ -183,30 +183,35 @@ void SYSCTRL_IRQHandler(void)
 void GPIOA_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-#if 0
+#if (KEY1_PIN == PA07)
     if (CW_GPIOA->ISR_f.PIN7)
     {
         GPIOA_INTFLAG_CLR(bv7);
         CH_IQR_Wakeup_f = true;
     }
-    if (CW_GPIOA->ISR_f.PIN8)
-    {
-        GPIOA_INTFLAG_CLR(bv8);
-        CH_IQR_Wakeup_f = true;
-    }
-#else
-    if (CW_GPIOA->ISR_f.PIN2)
-    {
-        GPIOA_INTFLAG_CLR(bv2);
-        CH_IQR_Wakeup_f = 1;
-    }
+#elif (KEY1_PIN == PA04)
     if (CW_GPIOA->ISR_f.PIN4)
     {
         GPIOA_INTFLAG_CLR(bv4);
         CH_IQR_Wakeup_f = 2;
     }
-
 #endif
+
+#if (KEY2_PIN == PA08)
+    if (CW_GPIOA->ISR_f.PIN8)
+    {
+        GPIOA_INTFLAG_CLR(bv8);
+        CH_IQR_Wakeup_f = true;
+    }
+#elif (KEY2_PIN == PA02)
+    if (CW_GPIOA->ISR_f.PIN2)
+    {
+        GPIOA_INTFLAG_CLR(bv2);
+        CH_IQR_Wakeup_f = 1;
+    }
+#endif
+
+
     /* USER CODE END */
 }
 
