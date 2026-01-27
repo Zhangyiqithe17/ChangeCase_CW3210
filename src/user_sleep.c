@@ -34,7 +34,7 @@ void Earphone_Recharge_en(uint8_t EP_n)
 void Gpio_Sleep_config(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-#if 1
+#if 0
     ///////uart初始化
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
@@ -42,14 +42,10 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
     // GPIO_Init(DEBUG_UART_TX_GPIO_PORT, &GPIO_InitStructure);
 
-    GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_RX_PIN);//DEBUG_UART_RX_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//up?
-    GPIO_Init(Pin_to_Port(DEBUG_RX_PIN), &GPIO_InitStructure);
-    // GPIO_Init(DEBUG_UART_RX_GPIO_PORT, &GPIO_InitStructure);
 #endif
 
     //BES2710
-#if 1
+#if 0
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
@@ -66,12 +62,12 @@ void Gpio_Sleep_config(void)
     ///IRQ PB02
 #if 1
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(IRQ_PIN), &GPIO_InitStructure);
 #endif
 
-#if 1
+#if 0//功耗较高 3mA
     GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
@@ -79,7 +75,7 @@ void Gpio_Sleep_config(void)
 #endif
 
     //// BT_PIN_Configuration(BT_ON_PIN);
-#if 1
+#if 0 //功耗较高
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN) | Pin_to_Pin(NTC_POWER_PIN) | Pin_to_Pin(RSTN_PIN) | Pin_to_Pin(XSEN_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
@@ -192,12 +188,6 @@ void Task_Sleep_Process(void)
         // ADC_Disable();
         ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xff);//0xb7
 		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0xff);
-        // GPIO_ConfigFilter(CW_GPIOB,  bv2, GPIO_FLTCLK_LSI);
-        // GPIO_ConfigFilter(CW_GPIOA,  bv2, GPIO_FLTCLK_LSI);
-        // GPIO_ConfigFilter(CW_GPIOA,  bv4, GPIO_FLTCLK_LSI);
-        // SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
-        // GPIOA_INTFLAG_CLR(bv2);
-        // GPIOA_INTFLAG_CLR(bv4);
         CH_IQR_Wakeup_f = false;
 #if 1//def ENABLE_PRINT_SYSINFO
          printf("sleep:%d %d\r\n",Batterypoweroff,CH_IQR_Wakeup_f);

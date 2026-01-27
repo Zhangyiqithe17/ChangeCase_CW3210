@@ -223,10 +223,12 @@ int32_t main(void)
         // Task_Sleep_Process(); 
         while(SleepTimer == 0){   
             // Gpio_Sleep_config();
-            SCB->SCR = 0x04;
-            __WFI();
+            // SCB->SCR = 0x04;
+            // __WFI();
+            // SYSCTRL_GotoSleep();
+            SYSCTRL_GotoDeepSleep();
             if(CH_IQR_Wakeup_f){
-                SleepTimer = 20;
+                SleepTimer = DELAY_TO_SLEEP;
                 GPIO_Configuration();
                 SY8805_VDDbypass_En(0);
                 printf("wake up");
