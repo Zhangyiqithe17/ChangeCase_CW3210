@@ -92,6 +92,44 @@ void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3)
     Set_LED1(LED1);
     Set_LED2(LED2);
     Set_LED3(LED3);
+    if(LED1 == LED_O){
+        ICP_Write(LED_DRIVER_ADDR,0x20,0x00);
+        ICP_Write(LED_DRIVER_ADDR,0x21,0x7D);
+        ICP_Write(LED_DRIVER_ADDR,0x22,0xff);
+    }else{
+        // ICP_Write(LED_DRIVER_ADDR,0x20,0x00);
+        // ICP_Write(LED_DRIVER_ADDR,0x21,0x00);
+        // ICP_Write(LED_DRIVER_ADDR,0x22,0x00);
+        ICP_Write(LED_DRIVER_ADDR,0x20,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x21,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x22,0xEE);
+    }
+    if(LED2 == LED_O){
+        // ICP_Write(LED_DRIVER_ADDR,0x23,0x00);
+        // ICP_Write(LED_DRIVER_ADDR,0x24,0x7D);
+        // ICP_Write(LED_DRIVER_ADDR,0x25,0xff);
+        ICP_Write(LED_DRIVER_ADDR,0x23,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x24,0x00);
+        ICP_Write(LED_DRIVER_ADDR,0x25,0xFE);
+    }else{
+        ICP_Write(LED_DRIVER_ADDR,0x23,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x24,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x25,0xEE);
+    }
+    if(LED3 == LED_O){
+        ICP_Write(LED_DRIVER_ADDR,0x26,0x00);
+        ICP_Write(LED_DRIVER_ADDR,0x27,0x7D);
+        ICP_Write(LED_DRIVER_ADDR,0x28,0xFF);
+    }else{
+        // ICP_Write(LED_DRIVER_ADDR,0x26,0x00);
+        // ICP_Write(LED_DRIVER_ADDR,0x27,0x00);
+        // ICP_Write(LED_DRIVER_ADDR,0x28,0x00);
+        ICP_Write(LED_DRIVER_ADDR,0x26,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x27,0xEE);
+        ICP_Write(LED_DRIVER_ADDR,0x28,0xEE);
+    }
+    ICP_Write(LED_DRIVER_ADDR,0x29,0xEE);
+    // ICP_Write(LED_DRIVER_ADDR,0x29,0x00);
 }
 void Battery_Level_to_Display(uint8_t Battery_Percent)
 {
@@ -169,6 +207,9 @@ void Task_Display_Led(void)
             case STATUS_USB_PLUGIN:
                 Task_Display_Det();
                 break;
+            case STATUS_KEY_TEST:
+                Set_LEDs(LED_W,LED_W,LED_W);
+                break;
 
 #endif            
             
@@ -189,7 +230,7 @@ void Task_Display_Led(void)
                 break;
         }
     }
-        if(DisplayTimer){
+        if(DisplayTimer && (DisplayTimer != 0xff)){
             DisplayTimer--;
             if(DisplayTimer == 0){
                 DisplayStatus = STATUS_IDLE;
@@ -200,6 +241,7 @@ void Task_Display_Led(void)
         LED_Regs0203_Prev = LED_Regs0203;
         ICP_Write(LED_DRIVER_ADDR,0x03,LED_Regs0203);//no
         ICP_Write(LED_DRIVER_ADDR,0x02,(LED_Regs0203>>8));  
+        
     }
            
 }

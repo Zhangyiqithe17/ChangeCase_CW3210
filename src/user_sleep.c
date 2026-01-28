@@ -71,12 +71,7 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
 #endif
-    // PA01_SETLOW();
 
-    //HW_RST_PIN
-    // GPIO_InitStructure.Pins = Pin_to_Pin(HW_RST_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//only
-    // GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
 
 #if 1
     //// IIC_Configuration(IIC1);

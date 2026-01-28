@@ -150,7 +150,7 @@ void LED_IIC_Set(void)
     SysTickDelay(50);
     // ICP_Write(LED_IIC_ADDR,0x02,0x00);
     // ICP_Write(LED_IIC_ADDR,0x03,0x00);
-    ICP_Write(LED_IIC_ADDR,0x11,0x90);
+    ICP_Write(LED_IIC_ADDR,0x11,0x93);
 #if 0 //配置为LED模式
     ICP_Write(LED_IIC_ADDR,0x12,0x00);
     ICP_Write(LED_IIC_ADDR,0x13,0x00);

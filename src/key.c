@@ -109,16 +109,19 @@ void Task_Key_Process(void)
             if(key_id == 2)
                 ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
             else{
-                ICP_Write(LED_DRIVER_ADDR,0x02,0x04);//white
-                ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+                // ICP_Write(LED_DRIVER_ADDR,0x02,0x04);//white
+                // ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
+                DisplayStatus = STATUS_KEY_TEST;
+                DisplayTimer = 0xff;
             }
             
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
 			printf(" Trible click\n");	
-            ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
-            ICP_Write(LED_DRIVER_ADDR,0x03,0xff);	
+            // ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
+            // ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
+            DisplayStatus = STATUS_IDLE;	
         }
         else if(KeyValue==FOURCLICK_KEY)
         {        
