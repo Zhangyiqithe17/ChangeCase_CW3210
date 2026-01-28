@@ -51,6 +51,7 @@ void Gpio_Sleep_config(void)
 
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.IT = GPIO_IT_RISING;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
 
     COMM_TX2_DISABLE;

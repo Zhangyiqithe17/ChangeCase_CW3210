@@ -226,6 +226,13 @@ void GPIOB_IRQHandler(void)
         GPIOB_INTFLAG_CLR(bv2);
         CH_IQR_Wakeup_f = 3;
     }
+#if 0//(COMM_RX2_PIN == PB06)
+    if(CW_GPIOB->ISR_f.PIN6)
+    {
+        GPIOB_INTFLAG_CLR(bv6);
+        CH_IQR_Wakeup_f = 4;
+    }
+#endif
     // if (CW_GPIOB->ISR_f.PIN6)
     // {
     //     GPIOB_INTFLAG_CLR(bv6);

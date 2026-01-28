@@ -96,7 +96,8 @@ void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3)
         ICP_Write(LED_DRIVER_ADDR,0x20,0x00);
         ICP_Write(LED_DRIVER_ADDR,0x21,0x7D);
         ICP_Write(LED_DRIVER_ADDR,0x22,0xff);
-    }else{
+    }else
+    {
         // ICP_Write(LED_DRIVER_ADDR,0x20,0x00);
         // ICP_Write(LED_DRIVER_ADDR,0x21,0x00);
         // ICP_Write(LED_DRIVER_ADDR,0x22,0x00);
@@ -111,7 +112,8 @@ void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3)
         ICP_Write(LED_DRIVER_ADDR,0x23,0xEE);
         ICP_Write(LED_DRIVER_ADDR,0x24,0x00);
         ICP_Write(LED_DRIVER_ADDR,0x25,0xFE);
-    }else{
+    }else
+    {
         ICP_Write(LED_DRIVER_ADDR,0x23,0xEE);
         ICP_Write(LED_DRIVER_ADDR,0x24,0xEE);
         ICP_Write(LED_DRIVER_ADDR,0x25,0xEE);
@@ -120,7 +122,8 @@ void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3)
         ICP_Write(LED_DRIVER_ADDR,0x26,0x00);
         ICP_Write(LED_DRIVER_ADDR,0x27,0x7D);
         ICP_Write(LED_DRIVER_ADDR,0x28,0xFF);
-    }else{
+    }else
+    {
         // ICP_Write(LED_DRIVER_ADDR,0x26,0x00);
         // ICP_Write(LED_DRIVER_ADDR,0x27,0x00);
         // ICP_Write(LED_DRIVER_ADDR,0x28,0x00);
