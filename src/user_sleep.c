@@ -34,7 +34,7 @@ void Earphone_Recharge_en(uint8_t EP_n)
 void Gpio_Sleep_config(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-#if 1
+#if 0
     ///////uart初始化
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
@@ -42,24 +42,45 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
 #else
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
+    PA03_SETHIGH();
+    COMM_TX2_DISABLE;
 #endif
 
     //BES2710
 #if 1 //800mA
+
+#if 0//原始
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+#else
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+    // PB05_SETLOW();
+    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+#endif
 
+#if 1//原
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.IT = GPIO_IT_RISING;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
-
+#else
+    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
+    // // PB06_SETLOW();
+    // PB06_SETHIGH();
+#endif
     COMM_TX2_DISABLE;
-    COMM_RX2_ENABLE;
+    COMM_RX2_DISABLE;
     // COMM_TX2_ENABLE;//使能TX 看log
 #endif
 
@@ -113,6 +134,12 @@ void Gpio_Sleep_config(void)
     PB01_SETLOW();
 #endif
 
+    GPIO_InitStructure.Pins = Pin_to_Pin(RSTN_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
+    // PB01_SETHIGH();
+    PB04_SETLOW();
+    
 
 #if 1
     //// IIC_Configuration(IIC1);
@@ -251,6 +278,7 @@ void Task_Sleep_Process(void)
                 GPIO_Configuration();
                 // SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
+                LED_IIC_Set();
                 printf("wake up");
                 break;
             }               
