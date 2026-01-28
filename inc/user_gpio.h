@@ -115,16 +115,6 @@
 #define  DEBUG_UART_BaudRate           38400
 #define  DEBUG_UART_UclkFreq           8000000
 
-//UARTx GPIO
-// #define  DEBUG_UART_GPIO_CLK           (SYSCTRL_AHB_PERIPH_GPIOB)
-// #define  DEBUG_UART_TX_GPIO_PORT       CW_GPIOB
-// #define  DEBUG_UART_TX_GPIO_PIN        GPIO_PIN_5
-// #define  DEBUG_UART_RX_GPIO_PORT       CW_GPIOB
-// #define  DEBUG_UART_RX_GPIO_PIN        GPIO_PIN_6
-
-//GPIO AF
-// #define  DEBUG_TX_ENABLE               PB05_AFx_UART2TXD()
-// #define  DEBUG_RX_ENABLE               PB06_AFx_UART2RXD()
 
 /////DEBUG TX
 #if (DEBUG_TX_PIN%2 == 0)//A    
@@ -649,8 +639,7 @@
 #define KEY_S1_PRESS()                  (PA02_GETVALUE() == FALSE)
 #define KEY_S1_RELEASE()                (PA02_GETVALUE() == TRUE)
 #endif
-// #define KEY_S1_PRESS()                  (PA02_GETVALUE() == FALSE)
-// #define KEY_S1_RELEASE()                (PA02_GETVALUE() == TRUE)
+
 
 #if  (KEY1_PIN == PA07)
 #define KEY_S2_PRESS()                  (PA07_GETVALUE() == FALSE)
@@ -660,8 +649,15 @@
 #define KEY_S2_RELEASE()                (PA04_GETVALUE() == TRUE)
 #endif
 
-// #define KEY_S2_PRESS()                  (PA04_GETVALUE() == FALSE)
-// #define KEY_S2_RELEASE()                (PA04_GETVALUE() == TRUE)
+#if (BT_RST_PIN == PA00)
+#define BT_RST_PIN_SET_SIGH             (PA00_SETHIGH())
+#define BT_RST_PIN_SET_LOW              (PA00_SETLOW())
+#endif
+
+#if  (BT_ON_PIN == PA01)
+#define BT_ON_SET_HIGH                  (PA01_SETHIGH())
+#define BT_OFF_SET_LOW                  (PA01_SETLOW())
+#endif
 
 uint8_t Pin_to_Pin(uint8_t pin);
 GPIO_TypeDef* Pin_to_Port(uint8_t pin);

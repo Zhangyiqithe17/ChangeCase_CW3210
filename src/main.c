@@ -120,8 +120,8 @@ int32_t main(void)
     InitTick(4000000);
     
     ATIM_Configuration();
-    GTIM_Init();
-    GTIM_Cmd(CW_GTIM1, ENABLE);
+    // GTIM_Init();
+    // GTIM_Cmd(CW_GTIM1, ENABLE);
     //配置RCC
     RCC_Configuration();
 
@@ -165,7 +165,8 @@ int32_t main(void)
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE; 
             if(BES2710_Reset_f){
-                PA00_SETLOW();
+                // PA00_SETLOW();
+                BT_RST_PIN_SET_LOW;
             }    
             Task_Key_Process();
             Task_Read_AD();

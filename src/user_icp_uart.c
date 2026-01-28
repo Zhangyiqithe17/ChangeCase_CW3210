@@ -897,7 +897,8 @@ void Task_BES2710_Reset(void)
         BES2710_LOW_Time--;
         if(BES2710_LOW_Time == 0){
             BES2710_Reset_f = false;
-            PA01_SETHIGH();
+            // PA01_SETHIGH();
+            BT_ON_SET_HIGH;
         }
     }
 }

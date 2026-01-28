@@ -172,8 +172,6 @@ void ADC_Init_Configuartion(void)
      ADC_InitTypeDef ADC_InitStructure = {0};
     __SYSCTRL_ADC_CLK_ENABLE();
     
-    // PA00_ANALOG_ENABLE();
-    // PA01_ANALOG_ENABLE();
     PB03_ANALOG_ENABLE();
 
     ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div8;// ADCCLK = PCLK/8 = 1MHz

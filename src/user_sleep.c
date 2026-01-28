@@ -40,6 +40,10 @@ void Gpio_Sleep_config(void)
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
+#else
+    GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
 #endif
 
     //BES2710
@@ -64,13 +68,49 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
     GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
+#else
+    GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.IT = GPIO_IT_NONE;
+    GPIO_Init(Pin_to_Port(BT_ON_PIN), &GPIO_InitStructure);
+    BT_OFF_SET_LOW;
+    // BT_ON_SET_HIGH;
+#endif
+#if 0
+    GPIO_InitStructure.Pins = Pin_to_Pin(BT_RST_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_Init(Pin_to_Port(BT_RST_PIN), &GPIO_InitStructure);
+#else
+    BT_RST_PIN_SET_LOW;
 #endif
 
-    //// BT_PIN_Configuration(BT_ON_PIN);
-#if 1//功耗较高
+#if 0//功耗较高
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN) | Pin_to_Pin(NTC_POWER_PIN) /*| Pin_to_Pin(RSTN_PIN) */| Pin_to_Pin(XSEN_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
+#else
+    // GPIO_InitStructure.Pins = Pin_to_Pin(XSEN_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_Init(Pin_to_Port(XSEN_PIN), &GPIO_InitStructure);
+    GPIO_InitStructure.Pins = Pin_to_Pin(XSEN_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_Init(Pin_to_Port(XSEN_PIN), &GPIO_InitStructure);
+    PB03_SETHIGH();
+    // PB03_SETLOW();//x
+
+    GPIO_InitStructure.Pins = Pin_to_Pin(NTC_POWER_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
+    // GPIO_InitStructure.Pins = Pin_to_Pin(NTC_POWER_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
+    // PB00_SETHIGH();
+
+    GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
+    // PB01_SETHIGH();
+    PB01_SETLOW();
 #endif
 
 
@@ -148,8 +188,8 @@ void Task_Sleep_Process(void)
         // DisplayStatus = STATUS_IDLE;
 		Batterylowcnt = 0;
 //        Batterypoweroffcnt = 0;
-        
-		//SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
+        if(Hall_Status==CLOSE_STATUS)
+		    SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
 		//while(1);
 		if(Batterypoweroff)  //充电仓低电关机
 	    {   
@@ -160,7 +200,8 @@ void Task_Sleep_Process(void)
 	        // INT_Init();
 
 	    }
-		SY8805_VDDbypass_En(1);
+        // SY8805_ChargeEn(ClrBit);
+		// SY8805_VDDbypass_En(1);
 
         //关闭各个模块
 
@@ -191,16 +232,24 @@ void Task_Sleep_Process(void)
         // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
 
         GPIO_GPIO2RST();
+        // ATIM_DeInit();
+        // ATIM_Cmd(DISABLE);
+        SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
+        DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
+        __SYSCTRL_I2C_CLK_DISABLE();
         while(SleepTimer == 0){   
-            // Gpio_Sleep_config();
             // SCB->SCR = 0x04;
             // __WFI();
             // SYSCTRL_GotoSleep();
             SYSCTRL_GotoDeepSleep();
             if(CH_IQR_Wakeup_f){
                 SleepTimer = DELAY_TO_SLEEP;
+                SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
+                DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
+                // ATIM_Configuration();
+                 __SYSCTRL_I2C_CLK_ENABLE();
                 GPIO_Configuration();
-                SY8805_VDDbypass_En(0);
+                // SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
                 printf("wake up");
                 break;

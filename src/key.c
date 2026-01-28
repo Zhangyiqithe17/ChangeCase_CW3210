@@ -159,8 +159,9 @@ void Task_Key_Process(void)
             if(BES2710_Reset_f == false){
                 BES2710_Reset_f = true;
                 BES2710_LOW_Time = 10;
-                PA01_SETLOW();
-                // PA00_SETHIGH();
+                // PA01_SETLOW();
+                BT_OFF_SET_LOW;
+                // BT_RST_PIN_SET_SIGH;
                 DisplayTimer = 4;
                 DisplayStatus = STATUS_BT_ON;
             }

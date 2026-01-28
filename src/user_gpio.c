@@ -199,14 +199,6 @@ void GPIO_Configuration(void)
     GPIO_Init(Pin_to_Port(PB05), &GPIO_InitStructure);
 #endif
 
-    //PA02 //取消原先的外部上拉
-    // GPIO_InitStructure.Pins = GPIO_PIN_2;
-    // // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_InitStructure.IT = GPIO_IT_NONE;
-    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-    // PA02_SETHIGH();
-
     ///IRQ PB02
     GPIO_InitStructure.Pins = Pin_to_Pin(IRQ_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
