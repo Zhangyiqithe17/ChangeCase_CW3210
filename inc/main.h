@@ -580,11 +580,11 @@ typedef enum _DISPLAY_STATUS
 } DISPLAY_STATUS;
 
 
-#define LED_R   0
+#define LED_R   1
 #define LED_B   3
 #define LED_G   5
 #define LED_O   4//2//4//6
-#define LED_W   1
+#define LED_W   0
 #define LED_N   7
 
 /// @brief main.c//////////////////////////////////////
@@ -746,7 +746,16 @@ extern uint8_t chargetype;
 extern uint8_t chargeset;
 extern uint8_t st_temp[];
 extern uint8_t LED_f;
-extern uint16_t LED_Regs0203;
+extern uint8_t LED_Color;
+extern uint8_t LED_Reg20_Red;
+extern uint8_t LED_Reg21_Green;
+extern uint8_t LED_Reg22_Blue;
+extern uint8_t LED_Reg23_Red;
+extern uint8_t LED_Reg24_Green;
+extern uint8_t LED_Reg25_Blue;
+extern uint8_t LED_Reg26_Red;
+extern uint8_t LED_Reg27_Green;
+extern uint8_t LED_Reg28_Blue;
 extern uint8_t ep_return_buff[];
 extern uint8_t LED_Show_Time;
 

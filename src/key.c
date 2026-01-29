@@ -92,41 +92,36 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
-            if(key_id == 2){//暂时用作查询蓝牙状态及电量
-                if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-                    ICP_UART_Command(COM_SEND_LR_BT_STATE);
-                }else if(Earphone_putin_f[EP_L]){
-                    ICP_UART_Command(COM_SEND_L_BT_STATE);
-                }else if(Earphone_putin_f[EP_R]){
-                    ICP_UART_Command(COM_SEND_R_BT_STATE);
-                }
-            }
+            // if(key_id == 2){//暂时用作查询蓝牙状态及电量
+            //     if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+            //         ICP_UART_Command(COM_SEND_LR_BT_STATE);
+            //     }else if(Earphone_putin_f[EP_L]){
+            //         ICP_UART_Command(COM_SEND_L_BT_STATE);
+            //     }else if(Earphone_putin_f[EP_R]){
+            //         ICP_UART_Command(COM_SEND_R_BT_STATE);
+            //     }
+            // }
                    
         }
         else if(KeyValue==DOUBLECLICK_KEY)
         {                   
 			printf("Double click\n");
-            if(key_id == 2)
-                ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
-            else{
-                // ICP_Write(LED_DRIVER_ADDR,0x02,0x04);//white
-                // ICP_Write(LED_DRIVER_ADDR,0x03,0xF9);
-                DisplayStatus = STATUS_KEY_TEST;
-                DisplayTimer = 0xff;
-            }
+            // if(key_id == 2)
+            //     ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
+            // else{
+            //     DisplayStatus = STATUS_KEY_TEST;
+            //     DisplayTimer = 0xff;
+            // }
             
         }
 		else if(KeyValue==THREECLICK_KEY)
         {       
 			printf(" Trible click\n");	
-            // ICP_Write(LED_DRIVER_ADDR,0x02,0xff);//no
-            // ICP_Write(LED_DRIVER_ADDR,0x03,0xff);
-            DisplayStatus = STATUS_IDLE;	
+            // DisplayStatus = STATUS_IDLE;	
         }
         else if(KeyValue==FOURCLICK_KEY)
         {        
-            ICP_UART_Command(CMD_SEND_L_OPEN);
-            // Send_SY5501_Private_Command(OnlyCh1, 0x24);
+            // ICP_UART_Command(CMD_SEND_L_OPEN);s
 			printf("Quadra click\n");		
         }
 		else if(KeyValue==FIVECLICK_KEY)//耳机硬件复位

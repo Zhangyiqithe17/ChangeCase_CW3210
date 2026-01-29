@@ -8,6 +8,6 @@
 
 
 void Task_Display_Led(void);
-void Set_LEDs(uint8_t LED1,uint8_t LED2,uint8_t LED3);
+void Set_LEDs(uint8_t Color);
 #endif
 

@@ -261,9 +261,9 @@ void Task_Sleep_Process(void)
         GPIO_GPIO2RST();
         // ATIM_DeInit();
         // ATIM_Cmd(DISABLE);
-        SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
-        DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
-        __SYSCTRL_I2C_CLK_DISABLE();
+        // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
+        // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
+        // __SYSCTRL_I2C_CLK_DISABLE();
         while(SleepTimer == 0){   
             // SCB->SCR = 0x04;
             // __WFI();
@@ -271,10 +271,11 @@ void Task_Sleep_Process(void)
             SYSCTRL_GotoDeepSleep();
             if(CH_IQR_Wakeup_f){
                 SleepTimer = DELAY_TO_SLEEP;
-                SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
-                DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
+                // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
+                // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
+                // __SYSCTRL_I2C_CLK_ENABLE();
                 // ATIM_Configuration();
-                 __SYSCTRL_I2C_CLK_ENABLE();
+                 
                 GPIO_Configuration();
                 // SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
