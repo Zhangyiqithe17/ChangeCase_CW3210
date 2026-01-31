@@ -197,11 +197,11 @@ int32_t main(void)
             printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
             printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
             printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
-            printf("LB:%d RB:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R]);
+            printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
             //BatteryPrecent
             printf("\n");
 
-            if(Hall_Status==OPEN_STATUS){
+            if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
                 ///每秒发一次
                 if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
                     // ICP_UART_Command(COM_SEND_LR_BT_STATE);

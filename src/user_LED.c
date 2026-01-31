@@ -25,7 +25,7 @@ uint8_t LED_Show_Time;
 // #define LED3_PIN3   0x0004
 
 #define LED_NO              0
-#define LED_MAX             50
+#define LED_MAX             25
 #define LED_ORANGE_GREEN    2
 
 const uint8_t colors_table[][3] = {
@@ -34,7 +34,7 @@ const uint8_t colors_table[][3] = {
     {LED_NO,LED_MAX,LED_NO},//LED_GREEN
     {LED_NO,LED_NO,LED_MAX},//LED_BLUE
     {LED_MAX,LED_ORANGE_GREEN,LED_NO},//LED_ORANGE
-    {LED_MAX,LED_MAX,LED_MAX},
+    {LED_MAX,LED_MAX,LED_MAX},//LED_WHITE
 };
 
 uint8_t LED_Color = 0;
@@ -49,7 +49,7 @@ uint8_t LED_Reg26_Red;
 uint8_t LED_Reg27_Green;
 uint8_t LED_Reg28_Blue;
 uint8_t event_state;
-
+uint8_t Deteciton_BT_State;
 
 void Set_LEDs(uint8_t Color)
 {
@@ -60,7 +60,7 @@ void Set_LEDs(uint8_t Color)
 }
 void Battery_Level_to_Display(uint8_t Battery_Percent)
 {
-    if(Battery_Percent > 60){
+    if(Battery_Percent >= 60){
         Set_LEDs(LED_GREEN);
     }else{
         Set_LEDs(LED_ORANGE);
@@ -104,6 +104,12 @@ void Task_Display_Led(void)
             // LED_Color = LED_BLACK;
             Set_LEDs(LED_BLACK);
         }
+    }else if(DisplayStatus == STATUS_PAIRING){
+        if(LED_Color == LED_BLACK){
+            Set_LEDs(LED_WHITE);
+        }else{
+            Set_LEDs(LED_BLACK);
+        }
     }else{
         if(prev_led_st != DisplayStatus){
         prev_led_st = DisplayStatus;
@@ -116,6 +122,7 @@ void Task_Display_Led(void)
             case STATUS_EP_R_IN:
             case STATUS_EP_R_OUT:
             case STATUS_USB_PLUGIN:
+            case STATUS_EARPHONE_PAIR_OK:
                 Task_Display_Det();
                 break;
             case STATUS_KEY_TEST:
@@ -132,6 +139,7 @@ void Task_Display_Led(void)
             case STATUS_EP_RST:
                 Set_LEDs(LED_BLUE);
                 break;
+
             case STATUS_IDLE:
                 DisplayTimer = 0;
                 event_state = EVENT_IDLE;
@@ -145,6 +153,7 @@ void Task_Display_Led(void)
             DisplayTimer--;
             if(DisplayTimer == 0){
                 DisplayStatus = STATUS_IDLE;
+                Set_LEDs(LED_BLACK);
             }
         }
     }     

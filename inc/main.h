@@ -770,6 +770,7 @@ extern uint8_t LED_Reg28_Blue;
 extern uint8_t ep_return_buff[];
 extern uint8_t LED_Show_Time;
 extern uint8_t event_state;
+extern uint8_t Deteciton_BT_State;
 
 //////////////BES2710///////////////////
 extern uint8_t BES2710_Reset_f;

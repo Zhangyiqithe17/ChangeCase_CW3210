@@ -176,6 +176,7 @@ void Task_Key_Process(void)
             if(key_id == 2){
                 Earphone_L_Addr_OK=0;
                 Earphone_R_Addr_OK=0;
+                Deteciton_BT_State = false;
                 ICP_UART_Command(CMD_GET_LR_ADDR);  
                 if(Earphone_L_Addr_OK && Earphone_R_Addr_OK)
                 { 
@@ -184,6 +185,7 @@ void Task_Key_Process(void)
                     SysTickDelay(60);
                     ICP_UART_Command(CMD_SEND_LR_ADDR); 
                 }
+                Deteciton_BT_State = true;
             }
             
 
