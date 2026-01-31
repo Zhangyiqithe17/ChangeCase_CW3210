@@ -185,7 +185,7 @@ int32_t main(void)
         if(ATIM_1000ms_f){
             ATIM_1000ms_f = FALSE;
             // PA03_AFx_GPIO();
-            printf("V0.0.3 %d ",BatteryPrecent);
+            printf("V26.04.01 %d ",BatteryPrecent);
             SY8805_Case_Charge_Setting();
             Task_Sleep_Process();
             // ADC_VDD_Detection();
@@ -196,22 +196,25 @@ int32_t main(void)
 
             printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
             printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
-            printf("BVf:%.1f Lf:%.1f Rf:%.1f",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
+            printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
+            printf("LB:%d RB:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R]);
             //BatteryPrecent
             printf("\n");
 
+            if(Hall_Status==OPEN_STATUS){
+                ///每秒发一次
+                if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                    // ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                    ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
+                }else if(Earphone_putin_f[EP_L]){
+                    // ICP_UART_Command(COM_SEND_L_BT_STATE);
+                    ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
+                }else if(Earphone_putin_f[EP_R]){
+                    // ICP_UART_Command(COM_SEND_R_BT_STATE);
+                    ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                }
+            }
             
-            ///每秒发一次
-            // if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-            //     // ICP_UART_Command(COM_SEND_LR_BT_STATE);
-            //     ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
-            // }else if(Earphone_putin_f[EP_L]){
-            //     // ICP_UART_Command(COM_SEND_L_BT_STATE);
-            //     ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
-            // }else if(Earphone_putin_f[EP_R]){
-            //     // ICP_UART_Command(COM_SEND_R_BT_STATE);
-            //     ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
-            // }
         }
         // while(SleepTimer == 0){   
         //     // Gpio_Sleep_config();

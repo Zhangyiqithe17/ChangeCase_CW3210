@@ -381,6 +381,22 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                             Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
                         }
                         break;
+                    case ONEWIRE_CMD_OPEN:
+                        if(chx_sel==OnlyCh1){
+                            Earphone_batcap[EP_L] = ep_return_buff[4];
+                            if(event_state == EVENT_EP_L_IN)
+                                DisplayStatus = STATUS_EP_L_IN;
+                        }
+                            
+                        else if(chx_sel==OnlyCh2){
+                            Earphone_batcap[EP_R] = ep_return_buff[4];
+                            if(event_state == EVENT_EP_R_IN)
+                                DisplayStatus = STATUS_EP_R_IN;
+                        }
+                            
+                        if(event_state == EVENT_EP_R_IN || event_state == EVENT_EP_L_IN)
+                            DisplayTimer = 10;//5s
+                        break;
                 }
 #else
                 if(ep_return_buff[1] == ONEWIRE_CMD_GET_TWS_L_ADDR && chx_sel==OnlyCh1)

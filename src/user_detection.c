@@ -394,13 +394,16 @@ void Earphone_Out_Deal(uint8_t EP_n)
         {                                                   
             Earphone_putin_f[EP_n] = 0;   // 清右耳入仓标志
             printf("%d out\n",EP_n);
-
             if(EP_n == EP_L){
-                DisplayStatus = STATUS_EP_L_OUT;
+                // DisplayStatus = STATUS_EP_L_OUT;
+                event_state = EVENT_EP_L_OUT;
+                Earphone_batcap[EP_L] = 0;
             }else{
-                DisplayStatus = STATUS_EP_R_OUT;
+                // DisplayStatus = STATUS_EP_R_OUT;
+                event_state = EVENT_EP_R_OUT;
+                Earphone_batcap[EP_R] = 0;
             }
-            DisplayTimer = 10;//5s
+            // DisplayTimer = 10;//5s
 
             if(EP_n == EP_L){
                 Earphone_L_Stopf = 0;
@@ -589,13 +592,16 @@ void Ep_Det_Load_State(uint8_t EP_n)
                 if(Earphone_putin_f[EP_n] == 0)
                 {                    
                     Earphone_putin_f[EP_n] = 1;   //此处判断入仓    
-                    printf("%d in\n",EP_n);   
+                    printf("%d in\n",EP_n); 
+                      
                     if(EP_n == EP_L){
-                        DisplayStatus = STATUS_EP_L_IN;
+                        // DisplayStatus = STATUS_EP_L_IN;
+                        event_state = EVENT_EP_L_IN;
                     }else{
-                        DisplayStatus = STATUS_EP_R_IN;
+                        // DisplayStatus = STATUS_EP_R_IN;
+                        event_state = EVENT_EP_R_IN;
                     }
-                    DisplayTimer = 10;//5s
+                    // DisplayTimer = 10;//5s
                     Earphone_stop_cnt[EP_n] = 0; 
 //                    Earphone_L_Addr_OK = 0;					
                     Earphone_In_Deal(EP_n,1);	// 正常检测到负载

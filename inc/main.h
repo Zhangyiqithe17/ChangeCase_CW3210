@@ -579,6 +579,17 @@ typedef enum _DISPLAY_STATUS
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
+typedef enum _ENENT
+{
+	EVENT_IDLE,			//off LED
+	EVENT_OPEN_CASE = 1,
+	EVENT_CLOSE_CASE = 2,
+	EVENT_EP_L_IN = 3,
+	EVENT_EP_R_IN  = 4,
+	EVENT_EP_L_OUT = 5,
+	EVENT_EP_R_OUT = 6,
+  	EVENT_MAX              
+} ENENT_T;
 
 #define LED_R   1
 #define LED_B   3
@@ -758,7 +769,7 @@ extern uint8_t LED_Reg27_Green;
 extern uint8_t LED_Reg28_Blue;
 extern uint8_t ep_return_buff[];
 extern uint8_t LED_Show_Time;
-
+extern uint8_t event_state;
 
 //////////////BES2710///////////////////
 extern uint8_t BES2710_Reset_f;

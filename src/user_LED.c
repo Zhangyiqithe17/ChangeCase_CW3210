@@ -48,6 +48,7 @@ uint8_t LED_Reg25_Blue;
 uint8_t LED_Reg26_Red;
 uint8_t LED_Reg27_Green;
 uint8_t LED_Reg28_Blue;
+uint8_t event_state;
 
 
 void Set_LEDs(uint8_t Color)
@@ -67,17 +68,17 @@ void Battery_Level_to_Display(uint8_t Battery_Percent)
 }
 void Task_Display_Det(void)
 {
-    // if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-    //     if(Earphone_putin_f[EP_L] < Earphone_putin_f[EP_R]){
-    //         Battery_Level_to_Display(Earphone_batcap[EP_L]);
-    //     }else{
-    //         Battery_Level_to_Display(Earphone_batcap[EP_R]);
-    //     }
-    // }else if(Earphone_putin_f[EP_L]){
-    //     Battery_Level_to_Display(Earphone_batcap[EP_L]);
-    // }else if(Earphone_putin_f[EP_R]){
-    //     Battery_Level_to_Display(Earphone_batcap[EP_R]);
-    // }else
+    if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+        if(Earphone_putin_f[EP_L] < Earphone_putin_f[EP_R]){
+            Battery_Level_to_Display(Earphone_batcap[EP_L]);
+        }else{
+            Battery_Level_to_Display(Earphone_batcap[EP_R]);
+        }
+    }else if(Earphone_putin_f[EP_L]){
+        Battery_Level_to_Display(Earphone_batcap[EP_L]);
+    }else if(Earphone_putin_f[EP_R]){
+        Battery_Level_to_Display(Earphone_batcap[EP_R]);
+    }else
     {//仓电量
         Battery_Level_to_Display(BatteryPrecent);
     }
@@ -133,6 +134,7 @@ void Task_Display_Led(void)
                 break;
             case STATUS_IDLE:
                 DisplayTimer = 0;
+                event_state = EVENT_IDLE;
                 Set_LEDs(LED_BLACK);
                 break;                
             default:

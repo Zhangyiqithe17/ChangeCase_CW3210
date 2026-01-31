@@ -73,7 +73,7 @@ void Key_Scan(void)
 
 /**************************************************************************************
 * FunctionName   : Task_Key_Process()
-* Description    : …®√Ë»ŒŒÒ
+* Description    : Êâ´Êèè‰ªªÂä°
 * EntryParameter : None
 * ReturnValue    : None
 **************************************************************************************/
@@ -92,26 +92,34 @@ void Task_Key_Process(void)
         if(KeyValue==SHORT_KEY)
         {
             printf("Single click\n");
-            // if(key_id == 2){//‘› ±”√◊˜≤È—Ø¿∂—¿◊¥Ã¨º∞µÁ¡ø
-            //     if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-            //         ICP_UART_Command(COM_SEND_LR_BT_STATE);
-            //     }else if(Earphone_putin_f[EP_L]){
-            //         ICP_UART_Command(COM_SEND_L_BT_STATE);
-            //     }else if(Earphone_putin_f[EP_R]){
-            //         ICP_UART_Command(COM_SEND_R_BT_STATE);
-            //     }
-            // }
+            if(key_id == 2){//ÊöÇÊó∂Áî®‰ΩúÊü•ËØ¢ËìùÁâôÁä∂ÊÄÅÂèäÁîµÈáè
+                if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                    ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                }else if(Earphone_putin_f[EP_L]){
+                    ICP_UART_Command(COM_SEND_L_BT_STATE);
+                }else if(Earphone_putin_f[EP_R]){
+                    ICP_UART_Command(COM_SEND_R_BT_STATE);
+                }
+            }
                    
         }
         else if(KeyValue==DOUBLECLICK_KEY)
         {                   
 			printf("Double click\n");
-            // if(key_id == 2)
-            //     ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
-            // else{
-            //     DisplayStatus = STATUS_KEY_TEST;
-            //     DisplayTimer = 0xff;
-            // }
+            if(key_id == 2){
+                if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                    ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
+                }else if(Earphone_putin_f[EP_L]){
+                    ICP_UART_Command(CMD_SEND_L_SET_BT_PAIRING);
+                }else if(Earphone_putin_f[EP_R]){
+                    ICP_UART_Command(CMD_SEND_R_SET_BT_PAIRING);
+                }
+            }
+                
+            else{
+                DisplayStatus = STATUS_KEY_TEST;
+                DisplayTimer = 0xff;
+            }
             
         }
 		else if(KeyValue==THREECLICK_KEY)
@@ -124,7 +132,7 @@ void Task_Key_Process(void)
             // ICP_UART_Command(CMD_SEND_L_OPEN);s
 			printf("Quadra click\n");		
         }
-		else if(KeyValue==FIVECLICK_KEY)//∂˙ª˙”≤º˛∏¥Œª
+		else if(KeyValue==FIVECLICK_KEY)//ËÄ≥Êú∫Á°¨‰ª∂Â§ç‰Ωç
         {
             printf("Penta click\n");
             if(key_id == 2){
@@ -145,7 +153,7 @@ void Task_Key_Process(void)
             printf("2s key\n");
             DisplayTimer = 2;
             DisplayStatus = STATUS_2s_KEY;
-            if(key_id == 2)//∂˙ª˙Ω¯≈‰∂‘
+            if(key_id == 2)//ËÄ≥Êú∫ËøõÈÖçÂØπ
                 ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
         }
         if(KeyValue==ULTRA_LONG_KEY)
@@ -162,9 +170,9 @@ void Task_Key_Process(void)
             }
             
         }
-		else if(KeyValue==ULTRA_LONG_LONG_KEY)//10s tws◊È∂”
+		else if(KeyValue==ULTRA_LONG_LONG_KEY)//10s twsÁªÑÈòü
         {     
-            // ∏¯◊Û”“∂˙ÀÕ≈‰∂‘√¸¡Ó
+            // ÁªôÂ∑¶Âè≥ËÄ≥ÈÄÅÈÖçÂØπÂëΩ‰ª§
             if(key_id == 2){
                 Earphone_L_Addr_OK=0;
                 Earphone_R_Addr_OK=0;
