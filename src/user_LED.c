@@ -5,7 +5,7 @@ uint8_t LED_Show_Time;
 #define GREEN   1
 #define BLUE    2
 
-#define LED_NO      0
+#define LED_BLACK   0
 #define LED_RED     1
 #define LED_GREEN   2
 #define LED_BLUE    3
@@ -78,7 +78,7 @@ void Task_Display_Det(void)
     // }else if(Earphone_putin_f[EP_R]){
     //     Battery_Level_to_Display(Earphone_batcap[EP_R]);
     // }else
-    {//≤÷µÁ¡ø
+    {//‰ªìÁîµÈáè
         Battery_Level_to_Display(BatteryPrecent);
     }
 }
@@ -100,7 +100,8 @@ void Task_Display_Led(void)
         }else if(LED_time == 5){//no
             LED_time = 0;
             LED_f = false;
-            LED_Color = LED_NO;
+            // LED_Color = LED_BLACK;
+            Set_LEDs(LED_BLACK);
         }
     }else{
         if(prev_led_st != DisplayStatus){
@@ -132,7 +133,7 @@ void Task_Display_Led(void)
                 break;
             case STATUS_IDLE:
                 DisplayTimer = 0;
-                LED_Color = 0;
+                Set_LEDs(LED_BLACK);
                 break;                
             default:
                 break;

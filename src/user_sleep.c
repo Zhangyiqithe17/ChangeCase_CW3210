@@ -215,8 +215,8 @@ void Task_Sleep_Process(void)
         // DisplayStatus = STATUS_IDLE;
 		Batterylowcnt = 0;
 //        Batterypoweroffcnt = 0;
-        if(Hall_Status==CLOSE_STATUS)
-		    SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
+        // if(Hall_Status==CLOSE_STATUS)
+		//     SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
 		//while(1);
 		if(Batterypoweroff)  //充电仓低电关机
 	    {   

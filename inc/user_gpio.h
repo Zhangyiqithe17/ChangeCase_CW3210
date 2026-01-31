@@ -114,7 +114,7 @@
 #define  DEBUG_UART_APBClkENx          SYSCTRL_APBPeriphClk_Enable1
 #define  DEBUG_UART_BaudRate           38400
 #define  DEBUG_UART_UclkFreq           8000000
-
+                
 
 /////DEBUG TX
 #if (DEBUG_TX_PIN%2 == 0)//A    

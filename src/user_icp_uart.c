@@ -190,6 +190,7 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         
         Earphone_stop_cnt[EP_L] = 0;
         Earphone_stop_cnt[EP_R] = 0;
+        COMM_TX1_ENABLE;
 		sy8805_bst_comm_en = temp_data;
 		{
 			ICP_Write(SY8805_ADDR,RegAddr_SY8805_EnCOMVOL, sy8805_bst_comm_en);
