@@ -125,7 +125,7 @@ void Task_Key_Process(void)
 		else if(KeyValue==THREECLICK_KEY)
         {       
 			printf(" Trible click\n");	
-            // DisplayStatus = STATUS_IDLE;	
+            DisplayStatus = STATUS_IDLE;	
         }
         else if(KeyValue==FOURCLICK_KEY)
         {        
@@ -176,6 +176,8 @@ void Task_Key_Process(void)
             if(key_id == 2){
                 Earphone_L_Addr_OK=0;
                 Earphone_R_Addr_OK=0;
+                DisplayStatus = STATUS_FACTORY_RESET;
+                DisplayTimer = 4;
                 Deteciton_BT_State = false;
                 ICP_UART_Command(CMD_GET_LR_ADDR);  
                 if(Earphone_L_Addr_OK && Earphone_R_Addr_OK)

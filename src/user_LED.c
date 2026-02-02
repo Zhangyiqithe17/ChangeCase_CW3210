@@ -34,7 +34,7 @@ const uint8_t colors_table[][3] = {
     {LED_NO,LED_MAX,LED_NO},//LED_GREEN
     {LED_NO,LED_NO,LED_MAX},//LED_BLUE
     {LED_MAX,LED_ORANGE_GREEN,LED_NO},//LED_ORANGE
-    {LED_MAX,LED_MAX,LED_MAX},//LED_WHITE
+    {LED_MAX/3,LED_MAX/3,LED_MAX/3},//LED_WHITE
 };
 
 uint8_t LED_Color = 0;
@@ -87,24 +87,25 @@ void Task_Display_Led(void)
 {
     static uint8_t prev_led_st;
     static uint8_t LED_time = 0;
-    if(LED_f){//tws
-        LED_time++;
-        DisplayTimer = 0;
-        if(LED_time == 1){//red
-            Set_LEDs(LED_RED);
-        }else if(LED_time == 2){//blue
-            Set_LEDs(LED_GREEN);
-        }else if(LED_time == 3){//green
-            Set_LEDs(LED_BLUE);
-        }else if(LED_time == 4){//white
-            Set_LEDs(LED_WHITE);
-        }else if(LED_time == 5){//no
-            LED_time = 0;
-            LED_f = false;
-            // LED_Color = LED_BLACK;
-            Set_LEDs(LED_BLACK);
-        }
-    }else if(DisplayStatus == STATUS_PAIRING){
+    // if(LED_f){//tws
+    //     LED_time++;
+    //     DisplayTimer = 0;
+    //     if(LED_time == 1){//red
+    //         Set_LEDs(LED_RED);
+    //     }else if(LED_time == 2){//blue
+    //         Set_LEDs(LED_GREEN);
+    //     }else if(LED_time == 3){//green
+    //         Set_LEDs(LED_BLUE);
+    //     }else if(LED_time == 4){//white
+    //         Set_LEDs(LED_WHITE);
+    //     }else if(LED_time == 5){//no
+    //         LED_time = 0;
+    //         LED_f = false;
+    //         // LED_Color = LED_BLACK;
+    //         Set_LEDs(LED_BLACK);
+    //     }
+    // }else 
+    if(DisplayStatus == STATUS_PAIRING){
         if(LED_Color == LED_BLACK){
             Set_LEDs(LED_WHITE);
         }else{
@@ -126,6 +127,7 @@ void Task_Display_Led(void)
                 Task_Display_Det();
                 break;
             case STATUS_KEY_TEST:
+            case STATUS_FACTORY_RESET:
                 Set_LEDs(LED_WHITE);
                 break;
            
