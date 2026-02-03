@@ -39,6 +39,7 @@ extern "C" {
 #include "user_ADC.h"
 #include "user_sleep.h"
 #include "user_LED.h"
+#include "User_factory_test.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -75,7 +76,7 @@ extern "C" {
 #define MINOR_VERSION_CHAR   1   // 次版本号 0：debug      1:official
 #define FAC_VERSION "AT+VC0.0.1\n"
 
-
+#define ENABLE_FACTORY_TEST//产测流程
 //********************************************
 #define RegAddr_SY8805_FAULT_STA0             0x10
 
@@ -788,7 +789,8 @@ extern uint16_t BatteryPrecent2;
 extern uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值
 extern uint8_t Ntc_big_current_flag;
 extern uint8_t CH_IQR_Wakeup_f;
-
+//////////////////factory test/////////////////////////////
+extern uint8_t uart_testmode;
 
 #ifdef __cplusplus
 }

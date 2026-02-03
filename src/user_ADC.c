@@ -319,7 +319,7 @@ const uint16_t cur_tab2[MAX_NUM][2]={
 
 void Auto_Compensate_batvoltage(uint16_t CurrentADC)
 {
-    u8 i;
+    uint8_t i;
 
     for(i=0;i<MAX_NUM;i++)
     {
