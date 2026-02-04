@@ -432,6 +432,7 @@ void UART2_IRQHandler(void)
                     {
                         if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
                             uart_testmode = 1;
+                            uart_testmode_timeout = 45000;//设置15分钟超时
                             for(i=0;i<RX_LEN;i++){
                                 UART_Fac_rxbuff[i] = 0;
                             }
@@ -456,26 +457,6 @@ void UART2_IRQHandler(void)
                                  
 	        }
         //////////////////////////////////////////////////////////
-        // if(uart_testmode == 0){
-        //     // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
-        //     // Fac_rxbuff_num++;
-        //     if(Fac_rxbuff_num == 12){
-        //         if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
-        //             uart_testmode = 1;
-        //             Fac_rxbuff_num = 0;
-        //         }
-        //     }
-            
-        // }else{//uart_testmode == 1
-        //     UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
-        //     Fac_rxbuff_num++;
-        //     if(Fac_rxbuff_num == 12){
-        //         if(strncmp(&UART_Fac_rxbuff[0],"AT+FacExt",9)==0){
-        //             uart_testmode = 0;
-        //             Fac_rxbuff_num = 0;
-        //         }
-        //     }
-        // }
 #endif
         if(UART0_rx_succ == 0){
             ep_return_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);  

@@ -1,16 +1,6 @@
 #include "user_LED.h"
 uint8_t LED_Show_Time;
 
-#define RED     0
-#define GREEN   1
-#define BLUE    2
-
-#define LED_BLACK   0
-#define LED_RED     1
-#define LED_GREEN   2
-#define LED_BLUE    3
-#define LED_ORANGE  4
-#define LED_WHITE   5
 
 // #define LED1_PIN1   0x0400
 // #define LED1_PIN2   0x0800
@@ -81,6 +71,24 @@ void Task_Display_Det(void)
     }else
     {//仓电量
         Battery_Level_to_Display(BatteryPrecent);
+    }
+}
+
+void Task_Reflash_LED(void)
+{
+    if(LED_Color_Prev!=LED_Color){
+        LED_Color_Prev = LED_Color;
+        ICP_Write(LED_DRIVER_ADDR,0x20,LED_Reg20_Red);
+        ICP_Write(LED_DRIVER_ADDR,0x21,LED_Reg21_Green);
+        ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+
+        ICP_Write(LED_DRIVER_ADDR,0x23,LED_Reg23_Red);
+        ICP_Write(LED_DRIVER_ADDR,0x24,LED_Reg24_Green);
+        ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+
+        ICP_Write(LED_DRIVER_ADDR,0x26,LED_Reg26_Red);
+        ICP_Write(LED_DRIVER_ADDR,0x27,LED_Reg27_Green);
+        ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
     }
 }
 void Task_Display_Led(void)	
@@ -159,20 +167,21 @@ void Task_Display_Led(void)
             }
         }
     }     
-    if(LED_Color_Prev!=LED_Color){
-        LED_Color_Prev = LED_Color;
-        ICP_Write(LED_DRIVER_ADDR,0x20,LED_Reg20_Red);
-        ICP_Write(LED_DRIVER_ADDR,0x21,LED_Reg21_Green);
-        ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+    Task_Reflash_LED();
+    // if(LED_Color_Prev!=LED_Color){
+    //     LED_Color_Prev = LED_Color;
+    //     ICP_Write(LED_DRIVER_ADDR,0x20,LED_Reg20_Red);
+    //     ICP_Write(LED_DRIVER_ADDR,0x21,LED_Reg21_Green);
+    //     ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
 
-        ICP_Write(LED_DRIVER_ADDR,0x23,LED_Reg23_Red);
-        ICP_Write(LED_DRIVER_ADDR,0x24,LED_Reg24_Green);
-        ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+    //     ICP_Write(LED_DRIVER_ADDR,0x23,LED_Reg23_Red);
+    //     ICP_Write(LED_DRIVER_ADDR,0x24,LED_Reg24_Green);
+    //     ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
 
-        ICP_Write(LED_DRIVER_ADDR,0x26,LED_Reg26_Red);
-        ICP_Write(LED_DRIVER_ADDR,0x27,LED_Reg27_Green);
-        ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
-    }
+    //     ICP_Write(LED_DRIVER_ADDR,0x26,LED_Reg26_Red);
+    //     ICP_Write(LED_DRIVER_ADDR,0x27,LED_Reg27_Green);
+    //     ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
+    // }
            
 }
 

@@ -6,8 +6,19 @@
 #include "key.h"
 #include "main.h"
 
+#define RED     0
+#define GREEN   1
+#define BLUE    2
+
+#define LED_BLACK   0
+#define LED_RED     1
+#define LED_GREEN   2
+#define LED_BLUE    3
+#define LED_ORANGE  4
+#define LED_WHITE   5
 
 void Task_Display_Led(void);
 void Set_LEDs(uint8_t Color);
+void Task_Reflash_LED(void);
 #endif
 

@@ -159,7 +159,7 @@ int32_t main(void)
     
     while(1)
     {
-#if 0//defined(ENABLE_FACTORY_TEST)
+#if defined(ENABLE_FACTORY_TEST)
 		if(uart_testmode)
 		{
         	at_cmd_udpate_exec();
@@ -167,85 +167,67 @@ int32_t main(void)
 		}		
 		else 
 #endif
-        if(ATIM_20ms_f){
-            ATIM_20ms_f = FALSE; 
-            if(BES2710_Reset_f){
-                // PA00_SETLOW();
-                BT_RST_PIN_SET_LOW;
-            }    
-            Task_Key_Process();
-            Task_Read_AD();
-        }
-        if(ATIM_50ms_f){
-            ATIM_50ms_f = false;
-            SY8805_IQR_Handle();
-            Earphone_In_And_Out_Detection();
-			Task_Hall_Scan();
-            Task_USB_Scan();
-            Task_BES2710_Reset();
-        }
-        if(ATIM_500ms_f){
-            ATIM_500ms_f = FALSE;
-            ICP_UART_ReCommand();   // 重发命令
-            Task_Display_Led();
-            // printf("T:%d ",GetTick());                
-        }
-        if(ATIM_1000ms_f){
-            ATIM_1000ms_f = FALSE;
-            // PA03_AFx_GPIO();
-            printf("V26.04.01 %d ",BatteryPrecent);
-            SY8805_Case_Charge_Setting();
-            Task_Sleep_Process();
-            // ADC_VDD_Detection();
-            // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
-            // ADC_TEMP_Detection(&valueAdc);
-            // fTsDegree = ADC_GetTs(3.3, valueAdc);
-            // printf("TsD:%.3f ",fTsDegree);
-
-            printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
-            printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
-            printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
-            printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
-            printf("ft:%d n:%d ",uart_testmode,Fac_rxbuff_num);
-#if 1
-            printf("F:");
-            for(i=0;i<20;i++){
-                printf("%d ",UART_Fac_rxbuff[i]);
+        {
+            if(ATIM_20ms_f){
+                ATIM_20ms_f = FALSE; 
+                if(BES2710_Reset_f){
+                    // PA00_SETLOW();
+                    BT_RST_PIN_SET_LOW;
+                }    
+                Task_Key_Process();
+                Task_Read_AD();
             }
-#endif
-            //BatteryPrecent
-            printf("\n");
+            if(ATIM_50ms_f){
+                ATIM_50ms_f = false;
+                SY8805_IQR_Handle();
+                Earphone_In_And_Out_Detection();
+                Task_Hall_Scan();
+                Task_USB_Scan();
+                Task_BES2710_Reset();
+            }
+            if(ATIM_500ms_f){
+                ATIM_500ms_f = FALSE;
+                ICP_UART_ReCommand();   // 重发命令
+                Task_Display_Led();
+                // printf("T:%d ",GetTick());                
+            }
+            if(ATIM_1000ms_f){
+                ATIM_1000ms_f = FALSE;
+                // PA03_AFx_GPIO();
+                printf("V26.04.01 %d ",BatteryPrecent);
+                SY8805_Case_Charge_Setting();
+                Task_Sleep_Process();
+                // ADC_VDD_Detection();
+                // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
+                // ADC_TEMP_Detection(&valueAdc);
+                // fTsDegree = ADC_GetTs(3.3, valueAdc);
+                // printf("TsD:%.3f ",fTsDegree);
 
-            if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
-                ///每秒发一次
-                if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-                    // ICP_UART_Command(COM_SEND_LR_BT_STATE);
-                    ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
-                }else if(Earphone_putin_f[EP_L]){
-                    // ICP_UART_Command(COM_SEND_L_BT_STATE);
-                    ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
-                }else if(Earphone_putin_f[EP_R]){
-                    // ICP_UART_Command(COM_SEND_R_BT_STATE);
-                    ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
+                printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
+                printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
+                printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
+                printf("ft:%d n:%d ",uart_testmode,Fac_rxbuff_num);
+
+                //BatteryPrecent
+                printf("\n");
+
+                if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
+                    ///每秒发一次
+                    if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                        // ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                        ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
+                    }else if(Earphone_putin_f[EP_L]){
+                        // ICP_UART_Command(COM_SEND_L_BT_STATE);
+                        ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
+                    }else if(Earphone_putin_f[EP_R]){
+                        // ICP_UART_Command(COM_SEND_R_BT_STATE);
+                        ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                    }
                 }
+                
             }
-            
         }
-        // while(SleepTimer == 0){   
-        //     // Gpio_Sleep_config();
-        //     // SCB->SCR = 0x04;
-        //     // __WFI();
-        //     // SYSCTRL_GotoSleep();
-        //     SYSCTRL_GotoDeepSleep();
-        //     if(CH_IQR_Wakeup_f){
-        //         SleepTimer = DELAY_TO_SLEEP;
-        //         GPIO_Configuration();
-        //         SY8805_VDDbypass_En(0);
-        //         ADC_Init_Configuartion(); 
-        //         printf("wake up");
-        //         break;
-        //     }               
-        // }
     }
 }
 

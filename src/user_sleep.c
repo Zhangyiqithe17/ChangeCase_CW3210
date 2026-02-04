@@ -5,7 +5,7 @@
 ;  *   	@Author/Corporation  : Jack/WLT
 ;  *   	@Copyright           : 2024 Worldelite Corporation,All Rights Reserved.
 ;  *----------------------Abstract Description---------------------------------
-;  *			          ���߳���                              		
+;  *			          休眠程序                              		
 ******************************************************************************/
 
 #include "user_sleep.h"
@@ -18,13 +18,13 @@ void Earphone_Recharge_en(uint8_t EP_n)
     {
     	if(EP_n == EP_L){
 			Earphone_Lpwroff_flag = 0;
-        	Earphone_L_recharge=1;  // Ϊ�˲�����
+        	Earphone_L_recharge=1;  // 为了不亮灯
 		}else if(EP_n == EP_R){
 			Earphone_Rpwroff_flag = 0;
-        	Earphone_R_recharge=1;  // Ϊ�˲�����
+        	Earphone_R_recharge=1;  // 为了不亮灯
 		}
-        Earphone_In_Deal(EP_n,1);	// ����磬�ظ�/�������縴��
-        						// δ����磬�������縴��
+        Earphone_In_Deal(EP_n,1);	// 插外电，关盖/开盖满电复充
+        						// 未插外电，开盖满电复充
         Earphone_hall_delay[EP_n] = DELAY_CLOSE_COMMAND1;
 		//printf("bchg\n");
 		
@@ -35,7 +35,7 @@ void Gpio_Sleep_config(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 #if 0
-    ///////uart��ʼ��
+    ///////uart初始化
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
@@ -51,7 +51,7 @@ void Gpio_Sleep_config(void)
     //BES2710
 #if 1 //800mA
 
-#if 0//ԭʼ
+#if 0//原始
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
@@ -65,7 +65,7 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
 #endif
 
-#if 1//ԭ
+#if 1//原
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
@@ -81,10 +81,10 @@ void Gpio_Sleep_config(void)
 #endif
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
-    // COMM_TX2_ENABLE;//ʹ��TX ��log
+    // COMM_TX2_ENABLE;//使能TX 看log
 #endif
 
-#if 0//���Ľϸ� 3mA
+#if 0//功耗较高 3mA
     GPIO_InitStructure.Pins = Pin_to_Pin(BT_ON_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_InitStructure.IT = GPIO_IT_NONE;
@@ -105,7 +105,7 @@ void Gpio_Sleep_config(void)
     BT_RST_PIN_SET_LOW;
 #endif
 
-#if 0//���Ľϸ�
+#if 0//功耗较高
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN) | Pin_to_Pin(NTC_POWER_PIN) /*| Pin_to_Pin(RSTN_PIN) */| Pin_to_Pin(XSEN_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
@@ -160,41 +160,41 @@ void Task_Sleep_Process(void)
 #ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
 		if(Earphone_ntc_alarm)
 		{
-			// �ŵ磬����ntc�������ȴ��¶Ȼָ�
+			// 放电，耳机ntc保护，等待温度恢复
 	        return;
 	    }		
 #endif		
 
 		if(USBstatus)
 		{
-			// ����粻��������
+			// 插外电不进入休眠
 			return;	
 		}
 		if(Ntc_Protectf && Ntc_Protect_Timer)
 		{
-			// ���г��NTC�¶ȱ��������Ǳ�������ʱ��δ����60���ӣ���
+			// 充电盒充电NTC温度保护，但是保护持续时间未到（60分钟）。
             return;
 		}
 
 		if(SleepTimer)
         {
-			// ����sleep����ʱʱ��δ��
+			// 进入sleep倒计时时间未到
 	        return;
 	    }	
 	    if(Earphone_putin_f[EP_L] && Earphone_L_Stopf == 0)
 	    {
-			// �������ڸ��������
+			// 充电盒正在给耳机充电
 	        return;
 	    }       
         if(Earphone_putin_f[EP_R] && Earphone_R_Stopf == 0)
         {
-            // �������ڸ��������      
+            // 充电盒正在给耳机充电      
             return;
         }
 		
         if(Earphone_OCPf)// || icp_record_flag)
         {
-            // ������Ҷ��ڳ����ڳ���������          
+            // 左耳或右耳在充电盒内充电过流保护          
             return;
         }
         if(DisplayStatus != STATUS_IDLE){
@@ -216,11 +216,11 @@ void Task_Sleep_Process(void)
 		Batterylowcnt = 0;
 //        Batterypoweroffcnt = 0;
         // if(Hall_Status==CLOSE_STATUS)
-		//     SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// ���봬�ˣ�mcu���ϵ磬pogopin->0V	
+		//     SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
 		//while(1);
-		if(Batterypoweroff)  //���ֵ͵�ػ�
+		if(Batterypoweroff)  //充电仓低电关机
 	    {   
-      
+            SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
 	    }
 	    else
 	    {
@@ -230,10 +230,10 @@ void Task_Sleep_Process(void)
         // SY8805_ChargeEn(ClrBit);
 		// SY8805_VDDbypass_En(1);
 
-        //�رո���ģ��
+        //关闭各个模块
 
 	 	//=======================================
-        //IO������
+        //IO口设置
 		//=======================================
         // 
         
@@ -252,7 +252,7 @@ void Task_Sleep_Process(void)
         // __SYSCTRL_ATIM_CLK_DISABLE();
         // __SYSCTRL_GPIOB_CLK_DISABLE();//ok
         // __SYSCTRL_GPIOA_CLK_DISABLE();//ok
-        // __SYSCTRL_I2C_CLK_DISABLE(); //ʹ��IICģ��ʱ�� no
+        // __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
         // __SYSCTRL_UART1_CLK_DISABLE();//no
 
         // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);

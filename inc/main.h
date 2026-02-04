@@ -796,7 +796,7 @@ extern uint8_t uart_testmode;//产测标志
 extern uint8_t factory_flag;
 extern uint8_t UART_interval;
 extern char UART_Fac_rxbuff[];
-extern uint8_t UART_Fac_rxlen;
+// extern uint8_t UART_Fac_rxlen;
 extern uint16_t uart_testmode_timeout;
 extern uint8_t uart_fa_f;
 extern uint8_t Fac_rxbuff_num;
