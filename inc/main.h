@@ -74,7 +74,8 @@ extern "C" {
 #define HEAD_VERSION_CHAR    0   // 头版本号
 #define MAJOR_VERSION_CHAR   0   // 主版本号
 #define MINOR_VERSION_CHAR   1   // 次版本号 0：debug      1:official
-#define FAC_VERSION "AT+VC0.0.1\n"
+#define FAC_VERSION "AT+VC26.06.01\n"
+#define RX_LEN  20
 
 #define ENABLE_FACTORY_TEST//产测流程
 //********************************************
@@ -759,6 +760,7 @@ extern uint8_t chargeset;
 extern uint8_t st_temp[];
 extern uint8_t LED_f;
 extern uint8_t LED_Color;
+extern uint8_t LED_Color_Prev;
 extern uint8_t LED_Reg20_Red;
 extern uint8_t LED_Reg21_Green;
 extern uint8_t LED_Reg22_Blue;
@@ -790,8 +792,14 @@ extern uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高�
 extern uint8_t Ntc_big_current_flag;
 extern uint8_t CH_IQR_Wakeup_f;
 //////////////////factory test/////////////////////////////
-extern uint8_t uart_testmode;
-
+extern uint8_t uart_testmode;//产测标志
+extern uint8_t factory_flag;
+extern uint8_t UART_interval;
+extern char UART_Fac_rxbuff[];
+extern uint8_t UART_Fac_rxlen;
+extern uint16_t uart_testmode_timeout;
+extern uint8_t uart_fa_f;
+extern uint8_t Fac_rxbuff_num;
 #ifdef __cplusplus
 }
 #endif

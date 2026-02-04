@@ -60,12 +60,16 @@ extern volatile uint8_t gFlagIrq;
 extern uint16_t gCntEoc;
 
 uint8_t rx_buff_num;
+uint8_t Fac_rxbuff_num;
 uint8_t LED_f;
 uint8_t ep_return_buff[20];
 uint8_t CH_IQR_Wakeup_f;
-// extern uint8_t u8Senddata[];
-// extern uint8_t u8Senddata2[];
-
+uint8_t uart_testmode;
+char UART_Fac_rxbuff[RX_LEN];
+// const uint8_t TEST_ENTER_BUFF[12]={0x41,0x54,0x2B,0x46,0x61,0x63,0x74,0x6F,0x72,0x79,0x2D,0x3F};
+const uint8_t TEST_ENTER_BUFF[12]="AT+Factory-?";
+static char Recv_buff;
+uint8_t uart_fa_f;
 // extern uint8_t *IIC_Send_p;
 // extern uint8_t IIC_Send_length;
 /******************************************************************************/
@@ -368,15 +372,111 @@ void UART1_IRQHandler(void)
  */
 void UART2_IRQHandler(void)
 {
-    /* USER CODE BEGIN */
-    uint8_t Recv_buff = 0;
+    /* USER CODE BEGIN */    
+    uint8_t i = 0;
 #if 1
     if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
     {
-        // PB02_TOG();//°åÉÏµÆ
         if(rx_buff_num > RX_MAX_LEN)
             rx_buff_num = 0;
+#if 1 //Factory test
+        if(Fac_rxbuff_num > RX_MAX_LEN)
+            Fac_rxbuff_num = 0;
+        // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
+        Recv_buff = UART_ReceiveData_8bit(CW_UART2);
+        //////////////////////////////////////////////////////////
+            if(Fac_rxbuff_num == 0)
+	        {
+	            // if(Recv_buff == 'A')
+                if(strncmp(&Recv_buff,"A",1)==0)
+	            {   
+                    UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;               
+	                Fac_rxbuff_num++;
+	            }
 
+	        }   
+	        else if(Fac_rxbuff_num == 1)
+	        {
+	            // if(Recv_buff == "T")
+                if(strncmp(&Recv_buff,"T",1)==0)
+	            {
+                    UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
+	                Fac_rxbuff_num++;
+	            }
+	            else
+	            {
+	                Fac_rxbuff_num=0;
+	            }
+	        }
+            else if(Fac_rxbuff_num == 2)
+	        {
+	            // if(Recv_buff == "+")
+                if(strncmp(&Recv_buff,"+",1)==0)
+	            {
+                    UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
+	                Fac_rxbuff_num++;
+	            }
+	            else
+	            {
+	                Fac_rxbuff_num=0;
+	            }
+	        }
+	        else //if(Fac_rxbuff_num < RX_MAX_LEN)
+	        {
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;
+                Fac_rxbuff_num++;	
+                if(uart_testmode == 0){
+                    // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
+                    // Fac_rxbuff_num++;
+                    // if(Fac_rxbuff_num == (8+1))
+                    {
+                        if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
+                            uart_testmode = 1;
+                            for(i=0;i<RX_LEN;i++){
+                                UART_Fac_rxbuff[i] = 0;
+                            }
+                            Fac_rxbuff_num = 0;
+                        }
+                    }
+                    
+                }else{//uart_testmode == 1
+                    // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
+                    // Fac_rxbuff_num++;
+                    // if(Fac_rxbuff_num == (9+1))
+                    {
+                        if(strncmp(&UART_Fac_rxbuff[0],"AT+FacExt",9)==0){
+                            uart_testmode = 0;
+                            for(i=0;i<RX_LEN;i++){
+                                UART_Fac_rxbuff[i] = 0;
+                            }
+                            Fac_rxbuff_num = 0;
+                        }
+                    }
+                }  
+                                 
+	        }
+        //////////////////////////////////////////////////////////
+        // if(uart_testmode == 0){
+        //     // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
+        //     // Fac_rxbuff_num++;
+        //     if(Fac_rxbuff_num == 12){
+        //         if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
+        //             uart_testmode = 1;
+        //             Fac_rxbuff_num = 0;
+        //         }
+        //     }
+            
+        // }else{//uart_testmode == 1
+        //     UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
+        //     Fac_rxbuff_num++;
+        //     if(Fac_rxbuff_num == 12){
+        //         if(strncmp(&UART_Fac_rxbuff[0],"AT+FacExt",9)==0){
+        //             uart_testmode = 0;
+        //             Fac_rxbuff_num = 0;
+        //         }
+        //     }
+        // }
+#endif
         if(UART0_rx_succ == 0){
             ep_return_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);  
             if(rx_buff_num == 0){

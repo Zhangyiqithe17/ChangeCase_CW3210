@@ -149,7 +149,7 @@ int32_t main(void)
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
 	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
-
+    // printf("%d",TEST_ENTER_BUFF);
     
     LED_IIC_Set();
     SY8805_InitFun();
@@ -159,6 +159,14 @@ int32_t main(void)
     
     while(1)
     {
+#if 0//defined(ENABLE_FACTORY_TEST)
+		if(uart_testmode)
+		{
+        	at_cmd_udpate_exec();
+        	at_cmd_main_loop();
+		}		
+		else 
+#endif
         if(ATIM_20ms_f){
             ATIM_20ms_f = FALSE; 
             if(BES2710_Reset_f){
@@ -198,6 +206,13 @@ int32_t main(void)
             printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
             printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
             printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
+            printf("ft:%d n:%d ",uart_testmode,Fac_rxbuff_num);
+#if 1
+            printf("F:");
+            for(i=0;i<20;i++){
+                printf("%d ",UART_Fac_rxbuff[i]);
+            }
+#endif
             //BatteryPrecent
             printf("\n");
 
