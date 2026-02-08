@@ -381,7 +381,7 @@ void SY8805_Case_Charge_Setting(void)
         // 设置恒流充电电流=全流-0.125C
 		SY8805_ICC_Set(ICC_SET_450mA);
         #ifdef ENABLE_PRINT_CHARGE
-        debug_print("fsub_chg\n");
+        printf("fsub_chg\n");
         #endif
     }
 #endif
@@ -400,7 +400,7 @@ void SY8805_Case_Charge_Setting(void)
         // 设置恒流充电电流0.25C
 		SY8805_ICC_Set(ICC_SET_110mA);
         #ifdef ENABLE_PRINT_CHARGE
-        debug_print("Trickle_chg\n");   
+        printf("Trickle_chg\n");   
         #endif
     }
 #endif

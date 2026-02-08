@@ -71,9 +71,9 @@ extern "C" {
 #define HEAD_VERSION    0   // 头版本号 2：debug      0：official
 #define MAJOR_VERSION   0   // 主版本号
 #define MINOR_VERSION   1   // 次版本号
-#define HEAD_VERSION_CHAR    0   // 头版本号
-#define MAJOR_VERSION_CHAR   0   // 主版本号
-#define MINOR_VERSION_CHAR   1   // 次版本号 0：debug      1:official
+#define HEAD_VERSION_CHAR    0x26   // 头版本号
+#define MAJOR_VERSION_CHAR   0x6   // 主版本号
+#define MINOR_VERSION_CHAR   0x1   // 次版本号 0：debug      1:official
 #define FAC_VERSION "AT+VC26.06.01\n"
 #define RX_LEN  20
 
@@ -800,6 +800,12 @@ extern char UART_Fac_rxbuff[];
 extern uint16_t uart_testmode_timeout;
 extern uint8_t uart_fa_f;
 extern uint8_t Fac_rxbuff_num;
+extern uint8_t Fac_translate_buff[];
+extern uint8_t Fac_translate_flag;
+extern uint8_t FACTORY_RX_END;
+extern uint8_t Trans_rxbuff_num;
+extern uint8_t Trans_rxwait_flag;//置1表示正在等上位机发送完数据
+// extern uint8_t Fac_Send_Cmd;
 #ifdef __cplusplus
 }
 #endif

@@ -400,6 +400,21 @@ static void at_cmd_key_set(void)
     printf("AT+K-%d-%d\n",(int)key_state1,(int)key_state2);
 }
 
+void at_cmd_translate(void)
+{
+#if 1//½øÈëÍ¸´«
+    // if(strncmp(&UART_Fac_rxbuff[0],"AT+Trans",8)==0)
+    {
+        // for(i=0;i<RX_LEN;i++){
+        //     UART_Fac_rxbuff[i] = 0;
+        // }
+        // Fac_rxbuff_num = 0;
+        Fac_translate_flag = 1;
+        printf("AT+Transin-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
+    }
+#endif
+}
+
 void at_cmd_exec(void)
 {   
     uint8_t i;
@@ -442,6 +457,11 @@ void at_cmd_exec(void)
     if(strncmp(&UART_Fac_rxbuff[3],"KEY-",4)==0)   // AT+KEY-X
     {
         at_cmd_key_set();
+    }
+    else
+    if(strncmp(&UART_Fac_rxbuff[3],"Trans",5)==0)
+    {
+        at_cmd_translate();
     }
     for(i=0;i<RX_LEN;i++)
         UART_Fac_rxbuff[i]=0;

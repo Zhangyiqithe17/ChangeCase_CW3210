@@ -164,6 +164,29 @@ int32_t main(void)
 		{
         	at_cmd_udpate_exec();
         	at_cmd_main_loop();
+            if(FACTORY_RX_END && Fac_translate_flag)
+			{
+				uint8_t i;
+				// if(Earphone_putin_f[EP_L])
+                if(sy8805_st_bVOL_Loadon){
+                    // ICP_UART_Command(CMD_SEND_L_FAC_CMD);
+                    ICP_UART_LoopCommand(CMD_SEND_L_FAC_CMD,1);
+                }
+            		
+				// else if(Earphone_putin_f[EP_R])
+                else if(sy8805_st_bVOR_Loadon){
+                    // ICP_UART_Command(CMD_SEND_R_FAC_CMD);
+                    ICP_UART_LoopCommand(CMD_SEND_R_FAC_CMD,1);
+                }
+            		
+				if(UART0_rx_succ)
+				{
+					for(i=0;i<Trans_rxbuff_num;i++)
+						putchar(Fac_translate_buff[i]);
+				}
+                Trans_rxbuff_num = 0;
+				FACTORY_RX_END = 0;
+			}
 		}		
 		else 
 #endif
@@ -207,7 +230,7 @@ int32_t main(void)
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
                 printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
                 printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
-                printf("ft:%d n:%d ",uart_testmode,Fac_rxbuff_num);
+                // printf("ft:%d tr:%d ",uart_testmode,Fac_translate_flag);
 
                 //BatteryPrecent
                 printf("\n");

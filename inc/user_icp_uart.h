@@ -29,11 +29,13 @@
 #define ONEWIRE_CMD_CLOSE               0xfd
 #define ONEWIRE_CMD_POWEROFF			0x3c
 
-#define ONEWIRE_CMD_CASE_INFO           0xE0    // �ͳ�����Ϣ������
-#define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// ��ѯ����NTC������־
-#define ONEWIRE_CMD_RECORDING			0xe6	// ¼��
+#define ONEWIRE_CMD_CASE_INFO           0xE0    // 送充电盒信息给耳机
+#define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// 查询耳机NTC保护标志
+#define ONEWIRE_CMD_RECORDING			0xe6	// 录音
 
-#define ONEWIRE_CMD_KEYEVENT			0xe8 //��2710���Ͱ����¼�
+#define ONEWIRE_CMD_KEYEVENT			0xe8 //向2710发送按键事件
+
+#define ONEWIRE_CMD_FAC_CMD				0x11	// pc command
 
 #define CMD_GET_LR_ADDR          0
 #define CMD_SEND_LR_ADDR         8
@@ -78,17 +80,21 @@
 #define COM_SEND_R_BT_STATE			31
 #define COM_SEND_LR_BT_STATE		(COM_SEND_L_BT_STATE+COM_SEND_R_BT_STATE)
 
+#define CMD_SEND_L_FAC_CMD        	50
+#define CMD_SEND_R_FAC_CMD       	51
+#define CMD_SEND_LR_FAC_CMD       	(CMD_SEND_L_FAC_CMD + CMD_SEND_R_FAC_CMD)
+
 #define CMD_SEND_BES2710_KEY		100
 
 typedef enum en_chx_sel
 {	
-    OnlyCh1    	= 1, ///оƬ1ͨ��L
-    OnlyCh2    	= 2, ///оƬ1ͨ��R
-	Ch1AndCh2  	= 3, ///оƬ1ͨ��L and R  
+    OnlyCh1    	= 1, ///芯片1通道L
+    OnlyCh2    	= 2, ///芯片1通道R
+	Ch1AndCh2  	= 3, ///芯片1通道L and R  
 	
-	OnlyCh3		= 4, ///оƬ2ͨ��L
-	// OnlyCh4		= 5, ///оƬ2ͨ��R
-	// Ch3AndCh4  	= 6, ///оƬ2ͨ��L and R 
+	OnlyCh3		= 4, ///芯片2通道L
+	// OnlyCh4		= 5, ///芯片2通道R
+	// Ch3AndCh4  	= 6, ///芯片2通道L and R 
 }en_chx_sel_t; 
 
 // #define SY8805_COML_TX_OUT_MODE 	(COMM_TX1_ENABLE)

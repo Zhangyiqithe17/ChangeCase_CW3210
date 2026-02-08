@@ -217,54 +217,68 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 	
 #if 0//def ENABLE_PRINT_CMD_COMMAND
     if(chx_sel == OnlyCh1)
-        debug_print("L",0);
+        printf("L",0);
     else
-        debug_print("R",0);
-    debug_print("->Cmd: %x\n", cmd);
+        printf("R",0);
+    printf("->Cmd: %x\n", cmd);
 #endif 	
 
     // ICP_Backup_Status(chx_sel, 1, 1);
     
     UART0_rx_cmd = cmd;
     UART0_tx_flag = 1;
-    //-------------------------------------------------
-    if(chx_sel == OnlyCh1)
-        UART0_rx_buff[j++]=0x34;    // 左耳帧头
-    else
-        UART0_rx_buff[j++]=0x35;    // 右耳帧头
-    UART0_rx_buff[j++]=cmd;
-	//UART0_rx_buff[j++]=cmd;
-	//UART0_rx_buff[j++]=cmd;
-    if(cmd==ONEWIRE_CMD_ENTER_TWS_L_PAIR)
+    if(cmd == ONEWIRE_CMD_FAC_CMD)
     {
-        UART0_rx_buff[j++]=0x06;
-        for(i=0;i<6;i++)
+    	for(j=0;j<Trans_rxbuff_num-2;j++)
+    		UART0_rx_buff[j]=Fac_translate_buff[j];
+		crc = cmd_checksum(UART0_rx_buff,j);
+    	UART0_rx_buff[j++]=crc;
+    	UART0_rx_buff[j++]=crc>>8;
+		UART0_rx_cmd = UART0_rx_buff[1];
+        for(j=0;j<Trans_rxbuff_num;j++)
+            Fac_translate_buff[j] = 0;
+    }else
+    {
+        if(chx_sel == OnlyCh1)
+            UART0_rx_buff[j++]=0x34;    // 左耳帧头
+        else
+            UART0_rx_buff[j++]=0x35;    // 右耳帧头
+        UART0_rx_buff[j++]=cmd;
+        //UART0_rx_buff[j++]=cmd;
+        //UART0_rx_buff[j++]=cmd;
+        if(cmd==ONEWIRE_CMD_ENTER_TWS_L_PAIR)
         {
-            if(chx_sel==OnlyCh1)
+            UART0_rx_buff[j++]=0x06;
+            for(i=0;i<6;i++)
             {
-                UART0_rx_buff[j++] = Earphone_R_Addr[i];
-            }
-            else
-            {
-                UART0_rx_buff[j++] = Earphone_L_Addr[i];
+                if(chx_sel==OnlyCh1)
+                {
+                    UART0_rx_buff[j++] = Earphone_R_Addr[i];
+                }
+                else
+                {
+                    UART0_rx_buff[j++] = Earphone_L_Addr[i];
+                }
             }
         }
+        else if(cmd==ONEWIRE_CMD_CLOSE || cmd==ONEWIRE_CMD_OPEN 
+                || cmd==ONEWIRE_CMD_CASE_INFO || cmd==ONEWIRE_CMD_POWEROFF)
+        {	
+            UART0_rx_buff[j++]=0x05;
+            UART0_rx_buff[j++]=BatteryEarPrecent;   // 充电盒电量：0%，10%，20%。。。
+            UART0_rx_buff[j++]=USBstatus;    // 
+            UART0_rx_buff[j++]=HEAD_VERSION_CHAR;
+            UART0_rx_buff[j++]=MAJOR_VERSION_CHAR;
+            UART0_rx_buff[j++]=MINOR_VERSION_CHAR;
+        }
+        else
+            UART0_rx_buff[j++]=0x00;
+        crc = cmd_checksum(UART0_rx_buff,j);
+        UART0_rx_buff[j++]=crc;
+        UART0_rx_buff[j++]=crc>>8;
     }
-    else if(cmd==ONEWIRE_CMD_CLOSE || cmd==ONEWIRE_CMD_OPEN 
-			|| cmd==ONEWIRE_CMD_CASE_INFO || cmd==ONEWIRE_CMD_POWEROFF)
-    {	
-        UART0_rx_buff[j++]=0x05;
-        UART0_rx_buff[j++]=BatteryEarPrecent;   // 充电盒电量：0%，10%，20%。。。
-		UART0_rx_buff[j++]=USBstatus;    // 
-        UART0_rx_buff[j++]=HEAD_VERSION_CHAR;
-        UART0_rx_buff[j++]=MAJOR_VERSION_CHAR;
-        UART0_rx_buff[j++]=MINOR_VERSION_CHAR;
-    }
-    else
-        UART0_rx_buff[j++]=0x00;
-    crc = cmd_checksum(UART0_rx_buff,j);
-    UART0_rx_buff[j++]=crc;
-    UART0_rx_buff[j++]=crc>>8;
+    //-------------------------------------------------
+    
     ICP_Backup_Status(chx_sel, 1, 1);
     //-------------------------------------------------
     // 透传发送数据   
@@ -290,7 +304,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     //memset(UART0_rx_buff,0,RX_MAX_LEN);
     //for(i=0;i<RX_MAX_LEN;i++)
 	//	UART0_rx_buff[i]=0;
-    UART0_rx_timout = 3;    // set rec timout
+    UART0_rx_timout = 10;    // set rec timout
     UART0_rx_succ = 0;
 	// if(chx_sel == OnlyCh1)
 	{
@@ -318,15 +332,15 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         {
             COMM_TX1_DISABLE;
             DEBUG_TX_ENABLE;
-            DEBUG_RX_ENABLE;
+            // DEBUG_RX_ENABLE;
             SysTickDelay(10);
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
-            //debug_print("<-T:", 0);
+            //printf("<-T:", 0);
             
-            printf("<-Tout\n");
-            // for(i=0;i<(UART0_rx_buff[2]+5);i++)
-            //    debug_print("%x,",UART0_rx_buff[i]);  
-            // debug_print("\n", 0);
+            printf("<-Tout%d\n",Trans_rxbuff_num);
+            for(i=0;i<(UART0_rx_buff[2]+5);i++)
+               printf("%x,",UART0_rx_buff[i]);  
+            // printf("\n", 0);
             
 #endif          
             break;
@@ -336,7 +350,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         {
             COMM_TX1_DISABLE;
             DEBUG_TX_ENABLE;
-            DEBUG_RX_ENABLE;
+            // DEBUG_RX_ENABLE;
             SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             // if(crc == UART0_rx_crc)
@@ -346,142 +360,103 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 				for(i=0;i<(ep_return_buff[2]+5);i++)
 					  printf("%x,",(int)ep_return_buff[i]);  
 				printf("\n");
-//				debug_print("<-Ack:\n");
 #endif    
-#if 1
-                switch(ep_return_buff[1]){
-                    case ONEWIRE_CMD_BT_STATE://0xe2
-                        if(chx_sel==OnlyCh1){
-                            Earphone_batcap[EP_L] = ep_return_buff[4];
-                        }else if(chx_sel==OnlyCh2){
-                            Earphone_batcap[EP_R] = ep_return_buff[4];
-                        }
-                        if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-                            if(ep_return_buff[3] & 0x80){//主耳
-                                Earphone_BT_State = (ep_return_buff[3]&0x7f);
-                                if(event_state != EVENT_EP_R_IN && event_state != EVENT_EP_L_IN)
-                                {//非入仓灯效
-                                    if(Earphone_BT_State == 0x01 && DisplayStatus == STATUS_IDLE){
-                                        DisplayStatus = STATUS_PAIRING;
-                                        DisplayTimer = 0xff;
-                                    }else if(Earphone_BT_State == 0x02){
-                                        DisplayStatus = STATUS_EARPHONE_PAIR_OK;
-                                        DisplayTimer = 6;
-                                    }
-                                }
-                                // else{//是入仓灯效
-                                //     if(chx_sel==OnlyCh1){
-                                //         Earphone_batcap[EP_L] = ep_return_buff[4];
-                                //         if(event_state == EVENT_EP_L_IN)
-                                //             DisplayStatus = STATUS_EP_L_IN;
-                                //     }
-                                        
-                                //     else if(chx_sel==OnlyCh2){
-                                //         Earphone_batcap[EP_R] = ep_return_buff[4];
-                                //         if(event_state == EVENT_EP_R_IN)
-                                //             DisplayStatus = STATUS_EP_R_IN;
-                                //     }
-                                        
-                                //     // if(event_state == EVENT_EP_R_IN || event_state == EVENT_EP_L_IN)
-                                //     {
-                                //         DisplayTimer = 10;//5s
-                                //         event_state = EVENT_IDLE;
-                                //     }
-                                // }
-                                
+
+#if 1//产测透传
+                if(FACTORY_RX_END){
+                    for(j=0;j<Trans_rxbuff_num;j++)
+                        Fac_translate_buff[j] = ep_return_buff[j];
+                }else
+#endif
+
+                {
+                    switch(ep_return_buff[1]){
+                        case ONEWIRE_CMD_BT_STATE://0xe2
+                            if(chx_sel==OnlyCh1){
+                                Earphone_batcap[EP_L] = ep_return_buff[4];
+                            }else if(chx_sel==OnlyCh2){
+                                Earphone_batcap[EP_R] = ep_return_buff[4];
                             }
-                        }
-                        break;
-                    case ONEWIRE_CMD_GET_TWS_L_ADDR://0x71
-                        if(chx_sel==OnlyCh1){
-                            for(i=0,j=3;i<6;i++,j++)
-                                Earphone_L_Addr[i] = ep_return_buff[j];
-                            Earphone_L_Addr_OK = 1;
-                        }else if(chx_sel==OnlyCh2){
-                            for(i=0,j=3;i<6;i++,j++)
-                                Earphone_R_Addr[i] = ep_return_buff[j];                
-                            Earphone_R_Addr_OK = 1;
-                        }
-                        break;
-                    case ONEWIRE_CMD_ENTER_TWS_L_PAIR://0xf1
-                        Earphone_LRTWS_time=0;
-                        LED_f = true;
-                        if(ep_return_buff[9] == 0x01)
-                        //if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
-                        {
-                            Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
-                        }
-                        break;
-                    case ONEWIRE_CMD_OPEN://0xfc
-                        if(chx_sel==OnlyCh1){
-                            Earphone_batcap[EP_L] = ep_return_buff[4];
-                            if(event_state == EVENT_EP_L_IN)
-                                DisplayStatus = STATUS_EP_L_IN;
-                        }
-                            
-                        else if(chx_sel==OnlyCh2){
-                            Earphone_batcap[EP_R] = ep_return_buff[4];
-                            if(event_state == EVENT_EP_R_IN)
-                                DisplayStatus = STATUS_EP_R_IN;
-                        }
-                            
-                        if(event_state == EVENT_EP_R_IN || event_state == EVENT_EP_L_IN){
-                            DisplayTimer = 10;//5s
-                            // event_state = EVENT_IDLE;
-                            Deteciton_BT_State = true;
-                        }
-                            
-                        break;
-                }
-#else
-                if(ep_return_buff[1] == ONEWIRE_CMD_GET_TWS_L_ADDR && chx_sel==OnlyCh1)
-                {                            
-                    for(i=0,j=3;i<6;i++,j++)
-                        Earphone_L_Addr[i] = ep_return_buff[j];
-                    Earphone_L_Addr_OK = 1;
-                }	    
-                else if(ep_return_buff[1] == ONEWIRE_CMD_GET_TWS_R_ADDR && chx_sel==OnlyCh2)
-                {                              
-                    for(i=0,j=3;i<6;i++,j++)
-                        Earphone_R_Addr[i] = ep_return_buff[j];                
-                    Earphone_R_Addr_OK = 1;
-                }
-				else if(ep_return_buff[1] == ONEWIRE_CMD_ENTER_TWS_L_PAIR)
-				{
-				    Earphone_LRTWS_time=0;
-                    LED_f = true;
-					if(ep_return_buff[9] == 0x01)
-					//if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
-					{
-						Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
+                            if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                                if(ep_return_buff[3] & 0x80){//主耳
+                                    Earphone_BT_State = (ep_return_buff[3]&0x7f);
+                                    if(event_state != EVENT_EP_R_IN && event_state != EVENT_EP_L_IN)
+                                    {//非入仓灯效
+                                        if(Earphone_BT_State == 0x01 && DisplayStatus == STATUS_IDLE){
+                                            DisplayStatus = STATUS_PAIRING;
+                                            DisplayTimer = 0xff;
+                                        }else if(Earphone_BT_State == 0x02){
+                                            DisplayStatus = STATUS_EARPHONE_PAIR_OK;
+                                            DisplayTimer = 6;
+                                        }
+                                    }
+                                    // else{//是入仓灯效
+                                    //     if(chx_sel==OnlyCh1){
+                                    //         Earphone_batcap[EP_L] = ep_return_buff[4];
+                                    //         if(event_state == EVENT_EP_L_IN)
+                                    //             DisplayStatus = STATUS_EP_L_IN;
+                                    //     }
+                                            
+                                    //     else if(chx_sel==OnlyCh2){
+                                    //         Earphone_batcap[EP_R] = ep_return_buff[4];
+                                    //         if(event_state == EVENT_EP_R_IN)
+                                    //             DisplayStatus = STATUS_EP_R_IN;
+                                    //     }
+                                            
+                                    //     // if(event_state == EVENT_EP_R_IN || event_state == EVENT_EP_L_IN)
+                                    //     {
+                                    //         DisplayTimer = 10;//5s
+                                    //         event_state = EVENT_IDLE;
+                                    //     }
+                                    // }
+                                    
+                                }
+                            }
+                            break;
+                        case ONEWIRE_CMD_GET_TWS_L_ADDR://0x71
+                            if(chx_sel==OnlyCh1){
+                                for(i=0,j=3;i<6;i++,j++)
+                                    Earphone_L_Addr[i] = ep_return_buff[j];
+                                Earphone_L_Addr_OK = 1;
+                            }else if(chx_sel==OnlyCh2){
+                                for(i=0,j=3;i<6;i++,j++)
+                                    Earphone_R_Addr[i] = ep_return_buff[j];                
+                                Earphone_R_Addr_OK = 1;
+                            }
+                            break;
+                        case ONEWIRE_CMD_ENTER_TWS_L_PAIR://0xf1
+                            Earphone_LRTWS_time=0;
+                            LED_f = true;
+                            if(ep_return_buff[9] == 0x01)
+                            //if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
+                            {
+                                Earphone_LRTWS_time=EAR_TWS_WAIT_TIME;	// 耳机在盒内组队，下一个命令需要等待3秒后才能送              
+                            }
+                            break;
+                        case ONEWIRE_CMD_OPEN://0xfc
+                            if(chx_sel==OnlyCh1){
+                                Earphone_batcap[EP_L] = ep_return_buff[4];
+                                if(event_state == EVENT_EP_L_IN)
+                                    DisplayStatus = STATUS_EP_L_IN;
+                            }
+                                
+                            else if(chx_sel==OnlyCh2){
+                                Earphone_batcap[EP_R] = ep_return_buff[4];
+                                if(event_state == EVENT_EP_R_IN)
+                                    DisplayStatus = STATUS_EP_R_IN;
+                            }
+                                
+                            if(event_state == EVENT_EP_R_IN || event_state == EVENT_EP_L_IN){
+                                DisplayTimer = 10;//5s
+                                // event_state = EVENT_IDLE;
+                                Deteciton_BT_State = true;
+                            }
+                                
+                            break;
                     }
-				}  
+                }
                 
-				#if 0
-				else if(UART0_rx_buff[1] == ONEWIRE_CMD_POWEROFF)
-				{
-					Earphone_ntc_alarm = UART0_rx_buff[3]?1:0;
-					if(Earphone_ntc_alarm)
-					{
-						Earphone_ntc_alarm_boost = 1;
-						Earphone_ntc_alarm_timeout = CASE_NTC_PROTECT_TIMOUT;
-					}
-					//printf("entc:%d\n", (int)Earphone_ntc_alarm);
-				}
-				#endif
-#ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
-				else if(UART0_rx_buff[1] == ONEWIRE_CMD_GET_NTC_FLAG)
-				{
-					Earphone_ntc_alarm = UART0_rx_buff[3]?1:0;
-					if(Earphone_ntc_alarm)
-					{
-						//Earphone_ntc_alarm_boost = 1;
-						Earphone_ntc_alarm_timeout = CASE_NTC_PROTECT_TIMOUT;
-					}
-					//printf("entc:%d\n", (int)Earphone_ntc_alarm);
-				}
-#endif
-#endif
+
                 ret=1;              
             }
 //             else
@@ -553,7 +528,8 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
     {  
         LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_CLOSE);     
         RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_CLOSE);     
-    }  
+    } 
+
     else if(cmd_type==CMD_GET_LR_ADDR)
     {
         //-------------------------------------------------     
@@ -566,6 +542,14 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
         ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_ENTER_TWS_L_PAIR); 
         ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_ENTER_TWS_R_PAIR);   
     }
+    else if(cmd_type==CMD_SEND_L_FAC_CMD)
+	{			
+		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_CMD);	    
+	}
+	else if(cmd_type==CMD_SEND_R_FAC_CMD)
+	{
+		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_FAC_CMD);
+	}
 #ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
 	else if(cmd_type==CMD_SEND_L_GET_NTC_FLAG)
 	{		
