@@ -129,7 +129,6 @@ void Task_Key_Process(void)
         }
         else if(KeyValue==FOURCLICK_KEY)
         {        
-            // ICP_UART_Command(CMD_SEND_L_OPEN);s
 			printf("Quadra click\n");		
         }
 		else if(KeyValue==FIVECLICK_KEY)//耳机硬件复位

@@ -227,6 +227,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     
     UART0_rx_cmd = cmd;
     UART0_tx_flag = 1;
+#if defined(ENABLE_FAC_TRANSLAT)
     if(cmd == ONEWIRE_CMD_FAC_CMD)
     {
     	for(j=0;j<Trans_rxbuff_num-2;j++)
@@ -238,6 +239,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         for(j=0;j<Trans_rxbuff_num;j++)
             Fac_translate_buff[j] = 0;
     }else
+#endif
     {
         if(chx_sel == OnlyCh1)
             UART0_rx_buff[j++]=0x34;    // 左耳帧头
@@ -267,9 +269,9 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             UART0_rx_buff[j++]=0x05;
             UART0_rx_buff[j++]=BatteryEarPrecent;   // 充电盒电量：0%，10%，20%。。。
             UART0_rx_buff[j++]=USBstatus;    // 
-            UART0_rx_buff[j++]=HEAD_VERSION_CHAR;
-            UART0_rx_buff[j++]=MAJOR_VERSION_CHAR;
-            UART0_rx_buff[j++]=MINOR_VERSION_CHAR;
+            UART0_rx_buff[j++]=YEAR_VERSION_CHAR;
+            UART0_rx_buff[j++]=WEEK_VERSION_CHAR;
+            UART0_rx_buff[j++]=OUTPUT_VERSION_CHAR;
         }
         else
             UART0_rx_buff[j++]=0x00;
@@ -338,8 +340,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             //printf("<-T:", 0);
             
             printf("<-Tout%d\n",Trans_rxbuff_num);
-            for(i=0;i<(UART0_rx_buff[2]+5);i++)
-               printf("%x,",UART0_rx_buff[i]);  
+            // for(i=0;i<(UART0_rx_buff[2]+5);i++)
+            //    printf("%x,",UART0_rx_buff[i]);  
             // printf("\n", 0);
             
 #endif          
@@ -362,7 +364,8 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 				printf("\n");
 #endif    
 
-#if 1//产测透传
+// #if 1//产测透传
+#if defined(ENABLE_FAC_TRANSLAT)
                 if(FACTORY_RX_END){
                     for(j=0;j<Trans_rxbuff_num;j++)
                         Fac_translate_buff[j] = ep_return_buff[j];
@@ -542,6 +545,7 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
         ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_ENTER_TWS_L_PAIR); 
         ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_ENTER_TWS_R_PAIR);   
     }
+#if defined(ENABLE_FAC_TRANSLAT)
     else if(cmd_type==CMD_SEND_L_FAC_CMD)
 	{			
 		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_CMD);	    
@@ -550,6 +554,7 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
 	{
 		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_FAC_CMD);
 	}
+#endif
 #ifdef CASE_WAIT_EAR_NTC_RESTORE_ENABLE
 	else if(cmd_type==CMD_SEND_L_GET_NTC_FLAG)
 	{		
@@ -634,14 +639,14 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
 	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_RESET);  
     //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_FAC_RESET);  
 	//} 
-	else if(cmd_type==CMD_SEND_L_RECORDING)
-	{			
-		ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);	    
-	}
-	else if(cmd_type==CMD_SEND_R_RECORDING)
-	{
-		ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_RECORDING);
-	}
+	// else if(cmd_type==CMD_SEND_L_RECORDING)
+	// {			
+	// 	ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);	    
+	// }
+	// else if(cmd_type==CMD_SEND_R_RECORDING)
+	// {
+	// 	ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_RECORDING);
+	// }
 	//else if(cmd_type==CMD_SEND_LR_RECORDING)
     //{   
 	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);  

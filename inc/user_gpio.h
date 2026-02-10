@@ -52,6 +52,9 @@
 #define DEBUG_RX_PIN    PB06
 #define COMM_TX1_PIN    PA03
 // #define COMM_TX2_PIN    PA08
+#define FAC_UARTx       DEBUG_UARTx
+// #define FAC_UARTx       CW_UART1
+
 
 #define DIRECTION_TX    1
 #define DIRECTION_RX    2

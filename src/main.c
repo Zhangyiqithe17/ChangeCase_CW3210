@@ -164,6 +164,7 @@ int32_t main(void)
 		{
         	at_cmd_udpate_exec();
         	at_cmd_main_loop();
+#if defined(ENABLE_FAC_TRANSLAT)
             if(FACTORY_RX_END && Fac_translate_flag)
 			{
 				uint8_t i;
@@ -187,6 +188,7 @@ int32_t main(void)
                 Trans_rxbuff_num = 0;
 				FACTORY_RX_END = 0;
 			}
+#endif
 		}		
 		else 
 #endif

@@ -11,6 +11,7 @@
 #define FACTORY_TEST_H__
 #include "main.h"
 #include "user_LED.h"
+#include "user_my_printf.h"
 #if 1//def ENABLE_FACTORY_TEST
 
 extern void at_cmd_exit_test_mode(void);

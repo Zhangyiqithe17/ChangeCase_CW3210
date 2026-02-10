@@ -244,7 +244,7 @@ void SY8805_IQR_Handle(void)
 		{
 			ICP_Write(SY8805_ADDR,RegAddr_SY8805_FAULT_STA1, SY8805_I2C_WDT_WC);
 		}
-#if 0//def ENABLE_FACTORY_TEST
+#ifdef ENABLE_FACTORY_TEST
         if(uart_testmode)
             return;
 #endif

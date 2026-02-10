@@ -21,18 +21,15 @@ void at_cmd_exit_test_mode(void)
 	// 退出产测程序，跑正常程序，但是不退出电量管理状态
 	SY8805_BOOST_VOLR_DI();
     uart_testmode = 0;    // 退出产测程序，跑正常程序
-    factory_flag = 0;    // 清产测模式标志
-    //USBstatus.status=0;
-    //uart_enterchargemode=0; 
-    //uart_stopchargemode=0;    
+    factory_flag = 0;    // 清产测模式标志  
     //EEPROM_Store(); // clear factory_flag  
     for(i=0;i<RX_LEN;i++)
 		UART_Fac_rxbuff[i]=0;
 	UART_interval = 0;
 	// UART_Fac_rxlen = 0;
     Fac_rxbuff_num = 0;
-    // printf("AT+Factory-EX\n");  
-    printf("AT+Fac-EX\n"); 
+    // printf("AT+Fac-EX\n"); 
+    my_printf("\nFac-EX\n");
 }
 
 void at_cmd_udpate_exec(void)
@@ -40,7 +37,8 @@ void at_cmd_udpate_exec(void)
     if(factory_flag == 0)
     {
 		factory_flag = 1;
-        printf("AT+Fac-EN\n");
+        // printf("AT+Fac-EN\n");
+        my_printf("\nFac-EN\n");
     }
 	//Factory_TimeOut = 0;
     //EEPROM_Store(); // store factory_flag
@@ -64,13 +62,15 @@ static void at_cmd_led_set(void)
 	    if(ledonoff == '1') {
             Set_LEDs(LED_WHITE);  
             Task_Reflash_LED();
-			printf("AT+L-1\n");
+			// printf("AT+L-1\n");
+            my_printf("\nLED=1\n");
 	    }
         else 
         {
             Set_LEDs(LED_BLACK); 
             Task_Reflash_LED();
-			printf("AT+L-0\n");	
+			// printf("AT+L-0\n");	
+            my_printf("\nLED=0\n");
         }
     }
 }
@@ -88,9 +88,11 @@ static void at_cmd_hall_get(void)
     #else
     if(sy8805_st_bHallOpen)
     #endif
-	    printf("AT+H-1\n");
+        my_printf("\nHal=1\n");
+	    // printf("AT+H-1\n");
     else
-        printf("AT+H-0\n");
+        my_printf("\nHal=0\n");
+        // printf("AT+H-0\n");
 }
 
 /************************************************
@@ -112,7 +114,8 @@ static void at_cmd_charge_set(void)
 	Ntc_Protectf = 0;
 	if(tpara == '0')
 	{
-		printf("AT+Chg-OF\n");
+		// printf("AT+Chg-OF\n");
+        my_printf("\nChg-OF\n");
         chargetype = CASE_CLOSE_CHARGE;         
         SY8805_Case_Charge_Setting();   
 #ifdef ENABLE_CASE_BATTERY_PERCENT_CONTROL
@@ -130,14 +133,16 @@ static void at_cmd_charge_set(void)
 	}
 	else if(tpara == '1')
 	{	            
-		printf("AT+Chg-CH\n"); 
+		// printf("AT+Chg-CH\n"); 
+        my_printf("\nChg-CH\n");
         // NTC_PWR_PIN=1;
         chargetype = CASE_FULL_CHARGE;
         SY8805_Case_Charge_Setting(); 
 	}
     else if(tpara == '2')
     {
-        printf("AT+Chg-HA\n");
+        // printf("AT+Chg-HA\n");
+        my_printf("\nChg-HA\n");
         chargetype = CASE_HALF_CHARGE;  
         SY8805_Case_Charge_Setting(); 
     }
@@ -168,8 +173,8 @@ static void at_cmd_charge_set(void)
         USBstatus = 0;
         // Get_Battery_EarPrecent(1);
         Get_Battery_Percent();
-        //printf("%d\n",(int)BatteryValue);
-        printf("AT+Chg-%d&%d\n",(int)BatteryPrecent,(int)BatteryValue);
+        // printf("AT+Chg-%d&%d\n",(int)BatteryPrecent,(int)BatteryValue);
+        my_printf("\nChg=%d,%d\n", (int)BatteryPrecent,(int)BatteryValue);
         if(SY8805_Vin_Charging())
         {         
             chargetype = chgbak;
@@ -202,7 +207,8 @@ static void at_cmd_charge_set(void)
     // }
     else if(tpara == '7')//进入电量管理模式
     {       
-        printf("AT+Chg-EN\n");
+        // printf("AT+Chg-EN\n");
+        my_printf("\nChg-EN\n");
         if(SY8805_Vin_Charging())
         {
             chargetype = CASE_CLOSE_CHARGE;
@@ -227,7 +233,8 @@ static void at_cmd_charge_set(void)
     }
 	else if(tpara == '8')	//查询电量管理模式
 	{
-		printf("AT+Chg-%d\n",(int)uart_enterchargemode);
+		// printf("AT+Chg-%d\n",(int)uart_enterchargemode);
+        my_printf("\nChg=%d\n",(int)uart_enterchargemode);
 	}
 #endif
 #if 0
@@ -254,29 +261,35 @@ AT+Out5V-6	para: 耳机命令检测（不使用）
 *************************************************/
 static void at_cmd_Out5V_set(void)
 {
+    uint8_t val1,val2;
 #if 1    
     uint8_t tpara = UART_Fac_rxbuff[9];
 	if(tpara == '0')
 	{
-		printf("AT+5V-OF\n");
+		// printf("AT+5V-OF\n");
+        my_printf("\n5V0-OF\n");
         SY8805_BOOST_VOLR_DI();
 	}
 	else if(tpara == '1')
 	{
-		printf("AT+5V-ON\n");
+		// printf("AT+5V-ON\n");
+        my_printf("\n5V1-ON\n");
         SY8805_BOOST_VOL_EN(0);
         SY8805_BOOST_VOR_EN(0);
 	}
     else if(tpara == '2')	// 过流保护测试
 	{          
-        printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_OCP), (int)(sy8805_st_bVOR_OCP));
-        
+        // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_OCP), (int)(sy8805_st_bVOR_OCP));
+        // my_printf("\n5V2=%d,%d\n",(int)(sy8805_st_bVOL_OCP),(int)(sy8805_st_bVOR_OCP));
+        my_printf("\n5V=%d-%d\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
     }
     else if(tpara == '3')
 	{
 	    // 截止电流测试	 
 	    #if 1   
-        printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Ioff), (int)(sy8805_st_bVOR_Ioff)); 
+        // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Ioff), (int)(sy8805_st_bVOR_Ioff)); 
+        // my_printf("\n5V3=%d,%d\n",(int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
+        my_printf("\n5V=%d-%d\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
         #else
         printf("AT+Out5V-%d&%d\n",(int)(1), (int)(1));
         #endif
@@ -284,11 +297,17 @@ static void at_cmd_Out5V_set(void)
     // else if(tpara == '4')
 	// {
 	//     Get_NTC_Value();   
-    //     printf("AT+Out5V-%ld\n",Ntc_Res_Value);                
+    //     printf("AT+Out5V-%ld\n",Ntc_Res_Value);  
+        // my_printf("\n5V4=%d\n",(int)Ntc_Res_Value);              
     // }
     else if(tpara == '5')
 	{
 	    //delay(3000);	            
+        // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
+        // my_printf("\n5V5=%d,%d\n",(int)sy8805_st_bVOL_Loadon,(int)sy8805_st_bVOR_Loadon);
+        val1 = sy8805_st_bVOL_Loadon;
+        val2 = sy8805_st_bVOR_Loadon;
+        my_printf("\n5V=%d,%d\n", (int)val1,(int)val2);
         printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
     }   
 	
@@ -360,7 +379,8 @@ static void at_cmd_case_set(void)
 	if(tpara == '4')
 #endif
 	{
-	    printf(FAC_VERSION);
+	    // printf(FAC_VERSION);
+        my_printf("\nVC=%d.%d.%d\n",YEAR_VERSION_CHAR,WEEK_VERSION_CHAR,OUTPUT_VERSION_CHAR);
     }
     else if(tpara == '5')
     {
@@ -376,7 +396,8 @@ static void at_cmd_Power_set(void)
 {	
 	// if(UART_Fac_rxbuff[9] == '0')
 	{
-		printf("AT+POF\n");
+		// printf("AT+POF\n");
+        my_printf("\nPOF\n");
 		//SleepTimer = 0;
         Batterypoweroff = 1;
 		//BatterypoweroffDelay = 0;
@@ -397,24 +418,20 @@ static void at_cmd_key_set(void)
     uint8_t key_state1,key_state2;
     key_state1 = !KEY_S1_PRESS();
     key_state2 = !KEY_S2_PRESS();
-    printf("AT+K-%d-%d\n",(int)key_state1,(int)key_state2);
+    // printf("AT+K-%d-%d\n",(int)key_state1,(int)key_state2);
+    my_printf("\nKey=%d,%d\n",(int)key_state1,(int)key_state2);
 }
-
+#if defined(ENABLE_FAC_TRANSLAT)
 void at_cmd_translate(void)
 {
-#if 1//进入透传
+//进入透传
     // if(strncmp(&UART_Fac_rxbuff[0],"AT+Trans",8)==0)
     {
-        // for(i=0;i<RX_LEN;i++){
-        //     UART_Fac_rxbuff[i] = 0;
-        // }
-        // Fac_rxbuff_num = 0;
         Fac_translate_flag = 1;
         printf("AT+Transin-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
     }
-#endif
 }
-
+#endif
 void at_cmd_exec(void)
 {   
     uint8_t i;
@@ -458,11 +475,13 @@ void at_cmd_exec(void)
     {
         at_cmd_key_set();
     }
+#if defined(ENABLE_FAC_TRANSLAT)
     else
     if(strncmp(&UART_Fac_rxbuff[3],"Trans",5)==0)
     {
         at_cmd_translate();
     }
+#endif
     for(i=0;i<RX_LEN;i++)
         UART_Fac_rxbuff[i]=0;
     Fac_rxbuff_num=0;

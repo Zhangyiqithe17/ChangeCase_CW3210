@@ -71,13 +71,14 @@ extern "C" {
 #define HEAD_VERSION    0   // 头版本号 2：debug      0：official
 #define MAJOR_VERSION   0   // 主版本号
 #define MINOR_VERSION   1   // 次版本号
-#define HEAD_VERSION_CHAR    0x26   // 头版本号
-#define MAJOR_VERSION_CHAR   0x6   // 主版本号
-#define MINOR_VERSION_CHAR   0x1   // 次版本号 0：debug      1:official
-#define FAC_VERSION "AT+VC26.06.01\n"
+#define YEAR_VERSION_CHAR    	26   // 头版本号
+#define WEEK_VERSION_CHAR   	6   // 主版本号
+#define OUTPUT_VERSION_CHAR   	1   // 次版本号 0：debug      1:official
+// #define FAC_VERSION "AT+VC26.06.01\n"
 #define RX_LEN  20
 
 #define ENABLE_FACTORY_TEST//产测流程
+#define ENABLE_FAC_TRANSLAT //透传
 //********************************************
 #define RegAddr_SY8805_FAULT_STA0             0x10
 

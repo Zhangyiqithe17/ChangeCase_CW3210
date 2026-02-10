@@ -74,8 +74,9 @@ uint8_t uart_fa_f;
 uint8_t Fac_translate_buff[RX_LEN];//接收的上位机的指令，以及返回耳机回复给上位机
 //true：接收过0x36，等上位机发送数据
 uint8_t Trans_rxbuff_num;
-uint8_t Fac_translate_flag;
 //true：主循环中透传发码
+uint8_t Fac_translate_flag;
+
 uint8_t FACTORY_RX_END;
 // uint8_t Fac_Send_Cmd;
 
@@ -388,7 +389,8 @@ void UART2_IRQHandler(void)
     {
         if(rx_buff_num > RX_MAX_LEN)
             rx_buff_num = 0;
-#if 1 //Factory test
+// #if 1 //Factory test
+#if defined(ENABLE_FACTORY_TEST)
         if(Fac_rxbuff_num > RX_MAX_LEN)
             Fac_rxbuff_num = 0;
         // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
@@ -398,89 +400,87 @@ void UART2_IRQHandler(void)
         {
             UART_interval = 0;
         }
-            if(Fac_rxbuff_num == 0)
-	        {
-	            // if(Recv_buff == 'A')
-                if(strncmp(&Recv_buff,"A",1)==0)
-	            {   
-                    UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;               
-	                Fac_rxbuff_num++;
-	            }
-
-	        }   
-	        else if(Fac_rxbuff_num == 1)
-	        {
-	            // if(Recv_buff == "T")
-                if(strncmp(&Recv_buff,"T",1)==0)
-	            {
-                    UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
-	                Fac_rxbuff_num++;
-	            }
-	            else
-	            {
-	                Fac_rxbuff_num=0;
-	            }
-	        }
-            else if(Fac_rxbuff_num == 2)
-	        {
-	            // if(Recv_buff == "+")
-                if(strncmp(&Recv_buff,"+",1)==0)
-	            {
-                    UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
-	                Fac_rxbuff_num++;
-	            }
-	            else
-	            {
-	                Fac_rxbuff_num=0;
-	            }
-	        }
-	        else //if(Fac_rxbuff_num < RX_MAX_LEN)
-	        {
-                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;
-                Fac_rxbuff_num++;	
-                if(uart_testmode == 0){
-                    if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
-                        uart_testmode = 1;
-                        uart_testmode_timeout = 45000;//设置15分钟超时
-                        for(i=0;i<RX_LEN;i++){
-                            UART_Fac_rxbuff[i] = 0;
-                        }
-                        Fac_rxbuff_num = 0;
-                    }
-                    
-                }else{//uart_testmode == 1
-                    if(strncmp(&UART_Fac_rxbuff[0],"AT+FacExt",9)==0){
-                        uart_testmode = 0;
-                        for(i=0;i<RX_LEN;i++){
-                            UART_Fac_rxbuff[i] = 0;
-                        }
-                        Fac_rxbuff_num = 0;
-                        Fac_translate_flag = 0;
-                    }                    
-                }  
-                                 
-	        }
-#if 1//产测透传    接收上位机指令        
-            if(FACTORY_RX_END == 0 && Fac_translate_flag){//主循环发送完毕之后
-                Fac_translate_buff[Trans_rxbuff_num] = Recv_buff;
-                Trans_rxbuff_num++;
-                if(Trans_rxwait_flag==0 && (Recv_buff==0x36 || Recv_buff==0x34 || Recv_buff==0x35)){
-                    // Fac_Send_Cmd = Recv_buff;
-                    Trans_rxwait_flag = true;
-                }else if(Trans_rxwait_flag){
-                    if(Trans_rxbuff_num > 3){
-                        if(Trans_rxbuff_num >= (5+Fac_translate_buff[2]))
-                        {
-                            FACTORY_RX_END=1;
-                            Trans_rxwait_flag = 0;//结束上位机指令接收
-                        }
-                    }                  
-                }else{//!=0x36  && Trans_rxwait_flag==0
-                    Trans_rxbuff_num = 0;
-                    // for(i=0;i<20;i++)
-                    //     Fac_translate_buff[i] = 0;
-                }
+        if(Fac_rxbuff_num == 0)
+        {
+            // if(Recv_buff == 'A')
+            if(strncmp(&Recv_buff,"A",1)==0)
+            {   
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;               
+                Fac_rxbuff_num++;
             }
+
+        }   
+        else if(Fac_rxbuff_num == 1)
+        {
+            // if(Recv_buff == "T")
+            if(strncmp(&Recv_buff,"T",1)==0)
+            {
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
+                Fac_rxbuff_num++;
+            }
+            else
+            {
+                Fac_rxbuff_num=0;
+            }
+        }
+        else if(Fac_rxbuff_num == 2)
+        {
+            // if(Recv_buff == "+")
+            if(strncmp(&Recv_buff,"+",1)==0)
+            {
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
+                Fac_rxbuff_num++;
+            }
+            else
+            {
+                Fac_rxbuff_num=0;
+            }
+        }
+        else //if(Fac_rxbuff_num < RX_MAX_LEN)
+        {
+            UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;
+            Fac_rxbuff_num++;	
+            if(uart_testmode == 0){
+                if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
+                    uart_testmode = 1;
+                    uart_testmode_timeout = 45000;//设置15分钟超时
+                    for(i=0;i<RX_LEN;i++){
+                        UART_Fac_rxbuff[i] = 0;
+                    }
+                    Fac_rxbuff_num = 0;
+                }
+                
+            }else{//uart_testmode == 1
+                if(strncmp(&UART_Fac_rxbuff[0],"AT+FacExt",9)==0){
+                    uart_testmode = 0;
+                    for(i=0;i<RX_LEN;i++){
+                        UART_Fac_rxbuff[i] = 0;
+                    }
+                    Fac_rxbuff_num = 0;
+                    Fac_translate_flag = 0;
+                }                    
+            }  
+                                
+        }
+// #if 1//产测透传    接收上位机指令     
+#if defined(ENABLE_FAC_TRANSLAT)   
+        if(FACTORY_RX_END == 0 && Fac_translate_flag){//主循环发送完毕之后
+            Fac_translate_buff[Trans_rxbuff_num] = Recv_buff;
+            Trans_rxbuff_num++;
+            if(Trans_rxwait_flag==0 && (Recv_buff==0x36 || Recv_buff==0x34 || Recv_buff==0x35)){
+                Trans_rxwait_flag = true;
+            }else if(Trans_rxwait_flag){
+                if(Trans_rxbuff_num > 3){
+                    if(Trans_rxbuff_num >= (5+Fac_translate_buff[2]))
+                    {
+                        FACTORY_RX_END=1;
+                        Trans_rxwait_flag = 0;//结束上位机指令接收
+                    }
+                }                  
+            }else{//!=0x36  && Trans_rxwait_flag==0
+                Trans_rxbuff_num = 0;
+            }
+        }
 #endif
         //////////////////////////////////////////////////////////
 #endif
@@ -490,13 +490,9 @@ void UART2_IRQHandler(void)
                 if(ep_return_buff[0] == 0x43 || ep_return_buff[0] == 0x53 || ep_return_buff[0] == 0x63)
                 // if(Recv_buff == 0x43 || Recv_buff == 0x53)
                 {  
-                    // ep_return_buff[0] = Recv_buff;
-                                
                     rx_buff_num++;
                 }else{
-                    // ep_return_buff[0] = 0;
                     rx_buff_num = 0;
-                    // return;
                 }
             }else if(rx_buff_num == 1){
                 if(ep_return_buff[1]==UART0_rx_cmd)

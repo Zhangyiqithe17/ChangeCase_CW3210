@@ -13,7 +13,7 @@
 #include "user_icp_uart.h"
 #if 1
 
-//È«¾Öºê
+//å…¨å±€å®
 // *20ms
 #define KEY_DEBOUNCE				3
 #define KEY_LONG_PRESS				100		// 2sec
@@ -26,7 +26,7 @@
 #define ULTRA_LONG_KEY				3
 #define ULTRA_LONG_LONG_KEY			4
 
-#define  KEY_CLICK_INTERVAL     	20	// Á¬Ğø¼üµÄ¼ä¸ôÊ±¼ä*20ms
+#define  KEY_CLICK_INTERVAL     	20	// è¿ç»­é”®çš„é—´éš”æ—¶é—´*20ms
 #define  DOUBLECLICK_KEY        	5
 #define  THREECLICK_KEY         	6
 #define  FOURCLICK_KEY          	7
@@ -40,7 +40,7 @@
 
 #define  MUTIL_KEY_VALUE        18
 
-//È«¾Ö±äÁ¿
+//å…¨å±€å˜é‡
 // extern unsigned  int KeyCounter = 0;
 // extern uint8_t KeyValue = 0;
 // extern uint8_t eKey_Click_Count = 0;
