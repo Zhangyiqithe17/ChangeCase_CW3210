@@ -56,7 +56,7 @@ AT+LED-9_0  para: LED0 = 0,LED1 = 0,LED2 = 0,LED3 = 0
 static void at_cmd_led_set(void)
 {
 	// uint8_t ledn = UART_Fac_rxbuff[7];
-    uint8_t ledonoff = UART_Fac_rxbuff[9];
+    uint8_t ledonoff = UART_Fac_rxbuff[10];
 	// if(ledn == '1')
 	{     		
 	    if(ledonoff == '1') {
@@ -110,7 +110,7 @@ AT+Charge-A	para: 关闭USB输入的MOS
 *************************************************/
 static void at_cmd_charge_set(void)
 {
-    uint8_t tpara = UART_Fac_rxbuff[10];
+    uint8_t tpara = UART_Fac_rxbuff[11];
 	Ntc_Protectf = 0;
 	if(tpara == '0')
 	{
@@ -249,9 +249,7 @@ static void at_cmd_charge_set(void)
 		printf("AT+Chg-MOSOF\n");
 	}
 #endif
-    else if(tpara == 'A'){
-        my_printf("\nChg=%b,%b\n", (int)sy8805_st_bVOL_Loadon,(int)sy8805_st_bVOR_Loadon);
-    }
+    
 }
 /************************************************
 AT+Out5V-0	para: 使能充电盒对耳机充电
@@ -266,7 +264,7 @@ static void at_cmd_Out5V_set(void)
 {
     // int val1 = 0,val2 = 0;
 #if 1    
-    uint8_t tpara = UART_Fac_rxbuff[9];
+    uint8_t tpara = UART_Fac_rxbuff[10];
 	if(tpara == '0')
 	{
 		// printf("AT+5V-OF\n");
@@ -283,16 +281,14 @@ static void at_cmd_Out5V_set(void)
     else if(tpara == '2')	// 过流保护测试
 	{          
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_OCP), (int)(sy8805_st_bVOR_OCP));
-        // my_printf("\n5V2=%d,%d\n",(int)(sy8805_st_bVOL_OCP),(int)(sy8805_st_bVOR_OCP));
-        my_printf("\n5V=%b,%b\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
+        my_printf("\n5V2=%b,%b\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
     }
     else if(tpara == '3')
 	{
 	    // 截止电流测试	 
 	    #if 1   
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Ioff), (int)(sy8805_st_bVOR_Ioff)); 
-        // my_printf("\n5V3=%d,%d\n",(int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
-        my_printf("\n5V=%b,%b\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
+        my_printf("\n5V3=%b,%b\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
         #else
         printf("AT+Out5V-%d&%d\n",(int)(1), (int)(1));
         #endif
@@ -304,16 +300,9 @@ static void at_cmd_Out5V_set(void)
         // my_printf("\n5V4=%d\n",(int)Ntc_Res_Value);              
     // }
     else if(tpara == '5')
-	{
-	    //delay(3000);	            
-        // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
-        // my_printf("\n5V5=%d,%d\n",(int)sy8805_st_bVOL_Loadon,(int)sy8805_st_bVOR_Loadon);
-        // val1 = sy8805_st_bVOL_Loadon?1:0;
-        // val2 = sy8805_st_bVOR_Loadon?1:0;
+	{	    
         my_printf("\n5V5=%b,%b\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
-        // my_printf("\n5VA=%d,%d\n", (int)BatteryPrecent,(int)BatteryValue);
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
-        // printf("\n5V5=%d,%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
     }   
 	
 	//else
@@ -332,7 +321,7 @@ AT+CASE-5               para：退出产测模式
 *************************************************/
 static void at_cmd_case_set(void)
 {
-    uint8_t tpara = UART_Fac_rxbuff[8];
+    uint8_t tpara = UART_Fac_rxbuff[9];
     uint8_t i;
 #if 0
     if(tpara == '0')
@@ -437,52 +426,53 @@ void at_cmd_translate(void)
     }
 }
 #endif
+#define COM_SATRT_ADDR  4
 void at_cmd_exec(void)
 {   
     uint8_t i;
-    if(strncmp(&UART_Fac_rxbuff[0],"AT+",3))
+    if(strncmp(&UART_Fac_rxbuff[0],"AT+M",4))
     {
         //printf("ERROR\r\n");
 		return;
     }
 
-    if(strncmp(&UART_Fac_rxbuff[3],"Charge-",7)==0)   // AT+Charge-X
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"Charge-",7)==0)   // AT+Charge-X
     {     
         at_cmd_charge_set();
     }
     else 
-    if(strncmp(&UART_Fac_rxbuff[3],"Out5V-",6)==0)   // AT+Out5V-X
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"Out5V-",6)==0)   // AT+Out5V-X
     {  
         at_cmd_Out5V_set();
     }
     else 
-    if(strncmp(&UART_Fac_rxbuff[3],"LED-",4)==0)   // AT+LED-X_X
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"LED-",4)==0)   // AT+LED-X_X
     {    
         at_cmd_led_set();
     }
     else 
-    if(strncmp(&UART_Fac_rxbuff[3],"Power-",6)==0)   // AT+Power-X
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"Power-",6)==0)   // AT+Power-X
     {
         at_cmd_Power_set();
     }
     else 
-    if(strncmp(&UART_Fac_rxbuff[3],"Hall-?",6)==0)   // AT+Hall-?
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"Hall-?",6)==0)   // AT+Hall-?
     {
         at_cmd_hall_get();
     }
     else 
-    if(strncmp(&UART_Fac_rxbuff[3],"CASE-",5)==0)   // AT+CASE-X
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"CASE-",5)==0)   // AT+CASE-X
     {
         at_cmd_case_set();
     }
     else 
-    if(strncmp(&UART_Fac_rxbuff[3],"KEY-",4)==0)   // AT+KEY-X
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"KEY-",4)==0)   // AT+KEY-X
     {
         at_cmd_key_set();
     }
 #if defined(ENABLE_FAC_TRANSLAT)
     else
-    if(strncmp(&UART_Fac_rxbuff[3],"Trans",5)==0)
+    if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"Trans",5)==0)
     {
         at_cmd_translate();
     }

@@ -441,7 +441,7 @@ void UART2_IRQHandler(void)
             UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;
             Fac_rxbuff_num++;	
             if(uart_testmode == 0){
-                if(strncmp(&UART_Fac_rxbuff[0],"AT+FacIn",8)==0){
+                if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacIn",9)==0){
                     uart_testmode = 1;
                     uart_testmode_timeout = 45000;//设置15分钟超时
                     for(i=0;i<RX_LEN;i++){
@@ -451,7 +451,7 @@ void UART2_IRQHandler(void)
                 }
                 
             }else{//uart_testmode == 1
-                if(strncmp(&UART_Fac_rxbuff[0],"AT+FacExt",9)==0){
+                if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacExt",10)==0){
                     uart_testmode = 0;
                     for(i=0;i<RX_LEN;i++){
                         UART_Fac_rxbuff[i] = 0;
