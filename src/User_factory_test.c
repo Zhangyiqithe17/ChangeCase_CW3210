@@ -261,7 +261,7 @@ AT+Out5V-6	para: 耳机命令检测（不使用）
 *************************************************/
 static void at_cmd_Out5V_set(void)
 {
-    uint8_t val1,val2;
+    int val1 = 0,val2 = 0;
 #if 1    
     uint8_t tpara = UART_Fac_rxbuff[9];
 	if(tpara == '0')
@@ -281,7 +281,7 @@ static void at_cmd_Out5V_set(void)
 	{          
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_OCP), (int)(sy8805_st_bVOR_OCP));
         // my_printf("\n5V2=%d,%d\n",(int)(sy8805_st_bVOL_OCP),(int)(sy8805_st_bVOR_OCP));
-        my_printf("\n5V=%d-%d\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
+        my_printf("\n5V=%d,%d\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
     }
     else if(tpara == '3')
 	{
@@ -289,7 +289,7 @@ static void at_cmd_Out5V_set(void)
 	    #if 1   
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Ioff), (int)(sy8805_st_bVOR_Ioff)); 
         // my_printf("\n5V3=%d,%d\n",(int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
-        my_printf("\n5V=%d-%d\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
+        my_printf("\n5V=%d,%d\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
         #else
         printf("AT+Out5V-%d&%d\n",(int)(1), (int)(1));
         #endif
@@ -305,10 +305,14 @@ static void at_cmd_Out5V_set(void)
 	    //delay(3000);	            
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
         // my_printf("\n5V5=%d,%d\n",(int)sy8805_st_bVOL_Loadon,(int)sy8805_st_bVOR_Loadon);
-        val1 = sy8805_st_bVOL_Loadon;
-        val2 = sy8805_st_bVOR_Loadon;
-        my_printf("\n5V=%d,%d\n", (int)val1,(int)val2);
-        printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
+        val1 = sy8805_st_bVOL_Loadon?1:0;
+        val2 = sy8805_st_bVOR_Loadon?1:0;
+        my_printf("\n5V5=%d,%d\n",(int)(val1), (int)(val2));
+        my_printf("\n5V=");
+        my_printf("%d,",(int)(val1));
+        my_printf("%d\n",(int)(val2));
+        // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
+        printf("\n5V5=%d,%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
     }   
 	
 	//else
