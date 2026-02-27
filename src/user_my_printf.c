@@ -50,6 +50,15 @@ int my_printf(const char* format, ...) {
                    }
                    break;
                }
+               case 'b': {
+                   int val = va_arg(args, int);
+                   if (val == 0) {
+                        my_send_char('0');
+                   }else{
+                        my_send_char('1');
+                   }    
+                   break;
+               }
                case 's': {
                    char* str = va_arg(args, char*);
                    while (*str) {

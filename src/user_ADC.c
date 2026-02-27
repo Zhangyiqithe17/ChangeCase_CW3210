@@ -8,10 +8,12 @@ uint16_t BGR_1_2V_value;
 
 float BatteryValue;    // 电池电压值
 uint16_t BatteryVoltage;	// 电池电压ADC值
-float BV_fValue;
-float EPL_fValue;
-float EPR_fValue;
+// float BV_fValue;
+// float EPL_fValue;
+// float EPR_fValue;
 uint8_t BatteryPrecent;		// 电池剩余百分比
+uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
+uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
 uint16_t BatteryPrecent2;
 uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值
 uint8_t Ntc_big_current_flag = 1; // 根据温度，充电盒设置全电流充电标志

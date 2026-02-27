@@ -783,10 +783,10 @@ extern uint8_t BES2710_LOW_Time;
 ///////////////ADC Battery////////////////////
 extern float BatteryValue;    // 电池电压值
 extern uint16_t BatteryVoltage;	// 电池电压ADC值
-extern float BV_fValue;
+// extern float BV_fValue;
 // extern float BV_fValue1;
-extern float EPL_fValue;
-extern float EPR_fValue;
+// extern float EPL_fValue;
+// extern float EPR_fValue;
 extern uint8_t BatteryPrecent;		// 电池剩余百分比
 extern uint16_t BatteryPrecent2;
 extern uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值

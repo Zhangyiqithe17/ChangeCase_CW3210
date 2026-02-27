@@ -45,8 +45,8 @@ uint8_t sy8805_st_bHallOpen;// HALL 管脚状态
 uint8_t sy8805_st_bChgerror;// usb输入时，过压或欠压标志
 uint8_t sy8805_st_bBoosterr;// bat欠压无法升压5V标志
 
-uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
-uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
+// uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
+// uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
 uint8_t sy8805_st_bVOL_LoadIn;// VOL 负载插入状态
 uint8_t sy8805_st_bVOR_LoadIn;// VOR 负载插入状态
 uint8_t sy8805_st_bVOL_Ioff;// VOL 轻载状态
