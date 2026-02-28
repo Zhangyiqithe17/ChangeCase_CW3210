@@ -182,8 +182,11 @@ int32_t main(void)
             		
 				if(UART0_rx_succ)
 				{
-					for(i=0;i<Trans_rxbuff_num;i++)
-						putchar(Fac_translate_buff[i]);
+					// for(i=0;i<Trans_rxbuff_num;i++)
+					// 	putchar(Fac_translate_buff[i]);
+                    for(i=0;i<Trans_rxbuff_num;i++)
+						my_send_char(Fac_translate_buff[i]);
+                        
 				}
                 Trans_rxbuff_num = 0;
 				FACTORY_RX_END = 0;

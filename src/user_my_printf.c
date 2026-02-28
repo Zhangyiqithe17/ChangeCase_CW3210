@@ -27,6 +27,7 @@ int my_printf(const char* format, ...) {
    va_start(args, format);
    const char* p = format;
    int ret_num = 0;
+   uint8_t t;
    while (*p != '\0') {
        if (*p == '%') {
            p++;
@@ -77,6 +78,36 @@ int my_printf(const char* format, ...) {
                    char ch = (char)va_arg(args, int);
                    my_send_char(ch);
                    ret_num++;
+                   break;
+               }
+               case 'x': {
+                   int val = va_arg(args, int);
+                   if (val < 0) {
+                       my_send_char('-');
+                       val = -val;
+                       ret_num++;
+                   }
+                   int len = 0;
+                   int temp = val;
+                   while (temp) {
+                       len++;
+                       temp /= 10;
+                   }
+                   if(val == 0){
+                        my_send_char('0');
+                   }else
+                   {
+                        for (int i = len - 1; i >= 0; i--) {
+                            t = (val / m_pow_n(16, i)) % 16;
+                            if((t<=9 && t>0) || (i<(len - 1) && t==0))
+                                my_send_char(t+'0');
+                            else if(t>9)
+                                my_send_char(t-10+'A');
+                            ret_num++;
+                        }
+                   }
+
+                   
                    break;
                }
                default:

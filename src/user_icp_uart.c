@@ -338,8 +338,10 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             SysTickDelay(10);
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
             //printf("<-T:", 0);
-            
-            printf("<-Tout%d\n",Trans_rxbuff_num);
+            if(uart_testmode)
+                my_printf("<-Tout%d\n",Trans_rxbuff_num);
+            else
+                printf("<-Tout%d\n",Trans_rxbuff_num);
             // for(i=0;i<(UART0_rx_buff[2]+5);i++)
             //    printf("%x,",UART0_rx_buff[i]);  
             // printf("\n", 0);
@@ -358,10 +360,19 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             // if(crc == UART0_rx_crc)
             {
 #if 1//def ENABLE_PRINT_CMD_COMMAND    
-				printf("<-Ack:");
-				for(i=0;i<(ep_return_buff[2]+5);i++)
-					  printf("%x,",(int)ep_return_buff[i]);  
-				printf("\n");
+                if(uart_testmode){
+                    my_printf("<-Ack:");
+                    for(i=0;i<(ep_return_buff[2]+5);i++)
+                        my_printf("%x,",(int)ep_return_buff[i]);  
+                    my_printf("\n");
+                }
+                else{
+                    printf("<-Ack:");
+                    for(i=0;i<(ep_return_buff[2]+5);i++)
+                        printf("%x,",(int)ep_return_buff[i]);  
+                    printf("\n");
+                }
+				
 #endif    
 
 // #if 1//产测透传

@@ -103,7 +103,7 @@ static void at_cmd_led_set(void)
         ledR += (UART_Fac_rxbuff[i] - '0') * pow(10, c);
         c++;
     }
-    my_printf("\nR=%d,%d,%d\n",ledR,i,p);
+    // my_printf("\nR=%d,%d,%d\n",ledR,i,p);
     i = j = p+1;
     c = 0;
     
@@ -118,7 +118,7 @@ static void at_cmd_led_set(void)
         ledG += (UART_Fac_rxbuff[i] - '0') * pow(10, c);
         c++;
     }
-    my_printf("\nG=%d,%d,%d\n",ledG,i,p);
+    // my_printf("\nG=%d,%d,%d\n",ledG,i,p);
     i = j = p+1;
     c = 0;
 /////////////////////////
@@ -132,7 +132,7 @@ static void at_cmd_led_set(void)
         ledB += (UART_Fac_rxbuff[i] - '0') * pow(10, c);
         c++;
     }
-    my_printf("\nB=%d,%d,%d\n",ledB,i,p);
+    // my_printf("\nB=%d,%d,%d\n",ledB,i,p);
     // i = p+1;
     // c = 0;
 
@@ -498,11 +498,14 @@ static void at_cmd_key_set(void)
 #if defined(ENABLE_FAC_TRANSLAT)
 void at_cmd_translate(void)
 {
-//进入透传
     // if(strncmp(&UART_Fac_rxbuff[0],"AT+Trans",8)==0)
+    if(Fac_translate_flag == 0)//进入透传
     {
         Fac_translate_flag = 1;
-        printf("AT+Transin-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
+        printf("\nTransin-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
+    }else{//退出透传
+        Fac_translate_flag = 0;
+        printf("\nTransout-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
     }
 }
 #endif
