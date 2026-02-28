@@ -44,10 +44,16 @@ int my_printf(const char* format, ...) {
                        len++;
                        temp /= 10;
                    }
-                   for (int i = len - 1; i >= 0; i--) {
-                       my_send_char((val / m_pow_n(10, i)) % 10 + '0');
-                       ret_num++;
+                   if(val == 0){
+                        my_send_char('0');
+                   }else{
+                        for (int i = len - 1; i >= 0; i--) {
+                            my_send_char((val / m_pow_n(10, i)) % 10 + '0');
+                            ret_num++;
+                        }
                    }
+
+                   
                    break;
                }
                case 'b': {

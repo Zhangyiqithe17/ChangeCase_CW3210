@@ -8,7 +8,8 @@
 ******************************************************************************/
 
 #include "main.h"
-
+// #include <stdio.h>
+#include <math.h>
 #if 1 //def ENABLE_FACTORY_TEST
 uint8_t factory_flag;
 uint8_t UART_interval;
@@ -56,23 +57,102 @@ AT+LED-9_0  para: LED0 = 0,LED1 = 0,LED2 = 0,LED3 = 0
 static void at_cmd_led_set(void)
 {
 	// uint8_t ledn = UART_Fac_rxbuff[7];
-    uint8_t ledonoff = UART_Fac_rxbuff[10];
+    uint8_t i = 8;
+    uint8_t j = 8;
+    uint8_t p = i;
+    uint8_t c = 0;
+    static uint8_t ledR = 0;
+    static uint8_t ledG = 0;
+    static uint8_t ledB = 0;
+    uint8_t x = 0;
 	// if(ledn == '1')
-	{     		
-	    if(ledonoff == '1') {
-            Set_LEDs(LED_WHITE);  
-            Task_Reflash_LED();
-			// printf("AT+L-1\n");
-            my_printf("\nLED=1\n");
-	    }
-        else 
-        {
-            Set_LEDs(LED_BLACK); 
-            Task_Reflash_LED();
-			// printf("AT+L-0\n");	
-            my_printf("\nLED=0\n");
-        }
+	// {     		
+	//     if(ledonoff == '1') {
+    //         Set_LEDs(LED_WHITE);  
+    //         Task_Reflash_LED();
+	// 		// printf("AT+L-1\n");
+    //         my_printf("\nLED=1\n");
+	//     }
+    //     else 
+    //     {
+    //         Set_LEDs(LED_BLACK); 
+    //         Task_Reflash_LED();
+	// 		// printf("AT+L-0\n");	
+    //         my_printf("\nLED=0\n");
+    //     }
+    // }
+    // while(UART_Fac_rxbuff[i] != "," && UART_Fac_rxbuff[i] != ''){
+    
+    my_printf("%s",UART_Fac_rxbuff);
+    // if(UART_Fac_rxbuff[i] == "C"){
+    if(strncmp(&UART_Fac_rxbuff[i],"C",1) == 0){
+        //0x20~0x2F这几个寄存器是只写不读的
+        my_printf("\nLED=%d,%d,%d\n",ledR,ledG,ledB);
+        return;
     }
+    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /* && i<30*/){//0相同
+        i++;
+    }
+    // my_printf("ttt\n");
+    ledR = 0;
+    ledG = 0;
+    ledB = 0;
+    p = i;//i==","
+    i -= 1;
+    for(;i>=j;i--){
+        ledR += (UART_Fac_rxbuff[i] - '0') * pow(10, c);
+        c++;
+    }
+    my_printf("\nR=%d,%d,%d\n",ledR,i,p);
+    i = j = p+1;
+    c = 0;
+    
+////////////////////////
+    // while(UART_Fac_rxbuff[i] != "," && UART_Fac_rxbuff[i] != ''){
+    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /*&& i<30*/ ){//0相同
+        i++;
+    }
+    p = i;
+    i -= 1;
+    for(;i>=j;i--){
+        ledG += (UART_Fac_rxbuff[i] - '0') * pow(10, c);
+        c++;
+    }
+    my_printf("\nG=%d,%d,%d\n",ledG,i,p);
+    i = j = p+1;
+    c = 0;
+/////////////////////////
+    // while(UART_Fac_rxbuff[i] != "," && UART_Fac_rxbuff[i] != ''){
+    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0)  /*&& i<30*/){//0相同
+        i++;
+    }
+    p = i;
+    i -= 1;
+    for(;i>=j;i--){
+        ledB += (UART_Fac_rxbuff[i] - '0') * pow(10, c);
+        c++;
+    }
+    my_printf("\nB=%d,%d,%d\n",ledB,i,p);
+    // i = p+1;
+    // c = 0;
+
+
+    LED_Reg20_Red = LED_Reg23_Red = LED_Reg26_Red = ledR;
+    LED_Reg21_Green = LED_Reg24_Green = LED_Reg27_Green = ledG;
+    LED_Reg22_Blue = LED_Reg25_Blue = LED_Reg28_Blue = ledB;
+    ICP_Write(LED_DRIVER_ADDR,0x20,LED_Reg20_Red);
+    ICP_Write(LED_DRIVER_ADDR,0x21,LED_Reg21_Green);
+    ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+
+    ICP_Write(LED_DRIVER_ADDR,0x23,LED_Reg23_Red);
+    ICP_Write(LED_DRIVER_ADDR,0x24,LED_Reg24_Green);
+    ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+
+    ICP_Write(LED_DRIVER_ADDR,0x26,LED_Reg26_Red);
+    ICP_Write(LED_DRIVER_ADDR,0x27,LED_Reg27_Green);
+    ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
+    // Task_Reflash_LED();
+    my_printf("\nLED=%d,%d,%d\n",ledR,ledG,ledB);
 }
 
 /************************************************

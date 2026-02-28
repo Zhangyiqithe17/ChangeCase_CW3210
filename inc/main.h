@@ -75,7 +75,7 @@ extern "C" {
 #define WEEK_VERSION_CHAR   	6   // 主版本号
 #define OUTPUT_VERSION_CHAR   	1   // 次版本号 0：debug      1:official
 // #define FAC_VERSION "AT+VC26.06.01\n"
-#define RX_LEN  20
+#define RX_LEN  30
 
 #define ENABLE_FACTORY_TEST//产测流程
 #define ENABLE_FAC_TRANSLAT //透传
@@ -542,7 +542,7 @@ extern "C" {
 #define DELAY_TO_SLEEP 20//休眠时间
 #define DELAY_TO_SLEEP2 40
 
-#define RX_MAX_LEN  20
+#define RX_MAX_LEN  30
 #define CMDLEN_MAX 8
 
 #define EAR_CHARGING_10MIN              600     // 耳机充电10分钟后，后面不再执行强制充电功能
