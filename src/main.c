@@ -235,6 +235,8 @@ int32_t main(void)
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
                 printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
                 printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
+                //PAIR_KEY_PRESS() || RECOR_KEY_PRESS()
+                printf("pairk:%d recok:%d",PAIR_KEY_PRESS(),RECOR_KEY_PRESS());
                 // printf("ft:%d tr:%d ",uart_testmode,Fac_translate_flag);
 
                 //BatteryPrecent

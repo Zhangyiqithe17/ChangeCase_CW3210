@@ -209,20 +209,15 @@ void GPIO_Configuration(void)
     GPIO_Init(Pin_to_Port(HW_RST_PIN), &GPIO_InitStructure);
     GPIO_GPIO2RST();
 
-    //PA04
-    // GPIO_InitStructure.Pins = GPIO_PIN_4;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.IT = GPIO_IT_NONE;
-    // GPIO_Init(CW_GPIOA, &GPIO_InitStructure);
-    if(KEY1_PIN == PA04){
-        GPIO_InitStructure.Pins = Pin_to_Pin(PA07) | Pin_to_Pin(PA08);
-        GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-        // GPIO_InitStructure.IT = GPIO_IT_NONE;
-        GPIO_Init(Pin_to_Port(PA07), &GPIO_InitStructure);
-    }    
+    // if(KEY1_PIN == PA04){
+    //     GPIO_InitStructure.Pins = Pin_to_Pin(PA07) | Pin_to_Pin(PA08);
+    //     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    //     // GPIO_InitStructure.IT = GPIO_IT_NONE;
+    //     GPIO_Init(Pin_to_Port(PA07), &GPIO_InitStructure);
+    // }    
     
-    KEY_Configuration(KEY1_PIN);
-    KEY_Configuration(KEY2_PIN);
+    // KEY_Configuration(KEY1_PIN);
+    KEY_Configuration(PAIR_KEY_PIN);
     BT_PIN_Configuration();
     IIC_Configuration(IIC1);
     

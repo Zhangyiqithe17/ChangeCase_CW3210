@@ -601,6 +601,8 @@ typedef enum _ENENT
 #define LED_W   0
 #define LED_N   7
 
+
+
 /// @brief main.c//////////////////////////////////////
 extern unsigned char ATIM_1000ms_f;
 extern unsigned char ATIM_20ms_f;
@@ -776,6 +778,8 @@ extern uint8_t LED_Show_Time;
 extern uint8_t event_state;
 extern uint8_t Deteciton_BT_State;
 
+////////////////key////////////////////
+#define RECOR_KEY_PRESS() (SY8805_Get_Key_State() == 0)
 //////////////BES2710///////////////////
 extern uint8_t BES2710_Reset_f;
 extern uint8_t BES2710_LOW_Time;

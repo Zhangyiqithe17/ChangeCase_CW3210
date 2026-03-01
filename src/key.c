@@ -8,11 +8,11 @@ uint8_t eKey_Release_Count = 0;
 uint8_t eKey_Last_Value = 0;
 
 uint8_t key_id = 0;
-
+// uint8_t SC8815_Key_sta;
 
 void Key_Scan(void)
 {
-    if (KEY_S1_PRESS() || KEY_S2_PRESS())		 //key pressed
+    if (PAIR_KEY_PRESS() || RECOR_KEY_PRESS())		 //key pressed
     {
         eKey_Release_Count=KEY_CLICK_INTERVAL;
         if(KeyCounter<=KEY_ULTRA_LONG_LONG_PRESS)
@@ -33,7 +33,7 @@ void Key_Scan(void)
         eKey_Last_Value=KeyValue;
 
         key_id = 1;
-        if(KEY_S2_PRESS())
+        if(RECOR_KEY_PRESS())
             key_id = 2;
     }
     else

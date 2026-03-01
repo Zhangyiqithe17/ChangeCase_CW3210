@@ -37,9 +37,9 @@
 
 /////key pin////
 // #define KEY1_PIN         PA07
-// #define KEY2_PIN         PA08
+// #define PAIR_KEY_PIN         PA08
 #define KEY1_PIN         PA04
-#define KEY2_PIN         PA02
+#define PAIR_KEY_PIN         PA02
 ////////////////
 
 /////LED pin////
@@ -81,8 +81,10 @@
 #define IRQ_PIN     PB02
 
 //////////NTC////////////
-#define NTC_PIN     PB01
-#define NTC_POWER_PIN   PB00       
+// #define NTC_PIN     PB01
+// #define NTC_POWER_PIN   PB00       
+#define NTC_PIN     PB05
+#define NTC_POWER_PIN   PB06 
 
 /////IIC pin////
 #define IIC1            1
@@ -635,22 +637,22 @@
 
 
 /////////////////////////////////////////
-#if (KEY2_PIN == PA08)
-#define KEY_S1_PRESS()                  (PA08_GETVALUE() == FALSE)
-#define KEY_S1_RELEASE()                (PA08_GETVALUE() == TRUE)
-#elif (KEY2_PIN == PA02)
-#define KEY_S1_PRESS()                  (PA02_GETVALUE() == FALSE)
-#define KEY_S1_RELEASE()                (PA02_GETVALUE() == TRUE)
+#if (PAIR_KEY_PIN == PA08)
+#define PAIR_KEY_PRESS()                  (PA08_GETVALUE() == FALSE)
+#define PAIR_KEY_RELEASE()                (PA08_GETVALUE() == TRUE)
+#elif (PAIR_KEY_PIN == PA02)
+#define PAIR_KEY_PRESS()                  (PA02_GETVALUE() == FALSE)
+#define PAIR_KEY_RELEASE()                (PA02_GETVALUE() == TRUE)
 #endif
 
 
-#if  (KEY1_PIN == PA07)
-#define KEY_S2_PRESS()                  (PA07_GETVALUE() == FALSE)
-#define KEY_S2_RELEASE()                (PA07_GETVALUE() == TRUE)
-#elif (KEY1_PIN == PA04)
-#define KEY_S2_PRESS()                  (PA04_GETVALUE() == FALSE)
-#define KEY_S2_RELEASE()                (PA04_GETVALUE() == TRUE)
-#endif
+// #if  (KEY1_PIN == PA07)
+// #define RECOR_KEY_PRESS()                  (PA07_GETVALUE() == FALSE)
+// #define RECOR_KEY_RELEASE()                (PA07_GETVALUE() == TRUE)
+// #elif (KEY1_PIN == PA04)
+// #define RECOR_KEY_PRESS()                  (PA04_GETVALUE() == FALSE)
+// #define RECOR_KEY_RELEASE()                (PA04_GETVALUE() == TRUE)
+// #endif
 
 #if (BT_RST_PIN == PA00)
 #define BT_RST_PIN_SET_SIGH             (PA00_SETHIGH())

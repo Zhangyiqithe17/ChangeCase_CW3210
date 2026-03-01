@@ -647,6 +647,21 @@ uint8_t SY8805_Get_Hall_State(void)
 }
 
 /****************************************************************
+ ** Function     : get SY8805 Key state 
+ ** input para   :
+ ** output para  :
+ ** return value :
+ ** description  :
+*****************************************************************/
+uint8_t SY8805_Get_Key_State(void)
+{
+	if(ICP_Read(SY8805_ADDR,RegAddr_SY8805_ChipSTA) & SY8805_KEY)
+		return 1;
+	else 
+		return 0;
+}
+
+/****************************************************************
  ** Function     : Initial SY8805
  ** input para   :
  ** output para  :

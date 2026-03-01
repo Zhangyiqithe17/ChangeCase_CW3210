@@ -246,7 +246,7 @@ uint8_t SY8805_I2C_CMD( I2C_CMD_TYPE cmd) ;
 uint8_t SY8805_WDT_RST(void) ;
 uint8_t SY8805_VOX_Disable_ADT( Stat_TYPE DIS_ADT);
 uint8_t SY8805_Get_Hall_State(void);
-
+uint8_t SY8805_Get_Key_State(void);
 void SY8805_InitFun(void) ;
 #endif
 
