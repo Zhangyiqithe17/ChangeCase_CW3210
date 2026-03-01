@@ -131,7 +131,7 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
     // PB01_SETHIGH();
-    PB01_SETLOW();
+    PB05_SETLOW();
 #endif
 
     GPIO_InitStructure.Pins = Pin_to_Pin(RSTN_PIN);

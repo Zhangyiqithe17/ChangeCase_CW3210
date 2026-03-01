@@ -34,6 +34,9 @@ void RCC_Configuration(void)
     //外设时钟使能
     SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
     DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
+
+    SYSCTRL_AHBPeriphClk_Enable(SYSCTRL_AHB_PERIPH_GPIOB, ENABLE);
+    DEBUG_UART_APBClkENx(SYSCTRL_APB1_PERIPH_UART1, ENABLE);
     
 }  
 
@@ -110,6 +113,16 @@ void Gpio_icp_uart_config(void)
      //UART TX RX 复用
     // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE
     COMM_TX1_ENABLE;
+
+    // GPIO_WritePin(Pin_to_Port(COMM_TX2_PIN), Pin_to_Pin(COMM_TX2_PIN),GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_UART_TX1_GPIO_PIN;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
+    // // GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
+    // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+    //  //UART TX RX 复用
+    // // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE
+    // COMM_TX2_ENABLE;
+    // COMM_RX2_ENABLE;
 }
 
 /**
@@ -175,21 +188,24 @@ void GPIO_Configuration(void)
     
     //UART TX RX 复用
     DEBUG_TX_ENABLE;
-    DEBUG_RX_ENABLE;
+    // DEBUG_RX_ENABLE;
 
     //PB05 PB06 BES2710
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//GPIO_MODE_OUTPUT_PP
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
     // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
     // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
 
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
-    COMM_TX2_DISABLE;
-    COMM_RX2_DISABLE;
+    // COMM_TX2_DISABLE;
+    // COMM_RX2_DISABLE;
+    COMM_TX2_ENABLE;
+    COMM_RX2_ENABLE;
 
 #if (COMM_TX2_PIN != PB05)
     GPIO_InitStructure.Pins = Pin_to_Pin(PB05) | Pin_to_Pin(PB06);
@@ -282,13 +298,14 @@ void NVIC_Configuration(void)
     // NVIC_SetPriority(DEBUG_UART_IRQ, 0);
     //UARTx中断使能
     NVIC_EnableIRQ(DEBUG_UART_IRQ);
-#if (COMM_TX1_UART_IRQ != DEBUG_UART_IRQ)
-    NVIC_EnableIRQ(COMM_TX1_UART_IRQ);
-#endif
+// #if (COMM_TX1_UART_IRQ != DEBUG_UART_IRQ)
+//     NVIC_EnableIRQ(COMM_TX1_UART_IRQ);
+// #endif
 
-#if (COMM_TX2_UART_IRQ != DEBUG_UART_IRQ)
-    NVIC_EnableIRQ(COMM_TX2_UART_IRQ);
-#endif
+// #if (COMM_TX2_UART_IRQ != DEBUG_UART_IRQ)
+//     NVIC_EnableIRQ(COMM_TX2_UART_IRQ);
+// #endif
+    NVIC_EnableIRQ(UART1_IRQn);
     //////ATIMER中断使能
     // __disable_irq();
     NVIC_SetPriority(ATIMER_IRQ, 1);

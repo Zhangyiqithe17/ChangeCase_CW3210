@@ -779,7 +779,8 @@ extern uint8_t event_state;
 extern uint8_t Deteciton_BT_State;
 
 ////////////////key////////////////////
-#define RECOR_KEY_PRESS() (SY8805_Get_Key_State() == 0)
+#define RECOR_KEY_PRESS() 	(SY8805_Get_Key_State() == 0)
+#define RECOR_KEY_RELEASE() (SY8805_Get_Key_State() == 1)
 //////////////BES2710///////////////////
 extern uint8_t BES2710_Reset_f;
 extern uint8_t BES2710_LOW_Time;

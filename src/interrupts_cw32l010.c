@@ -373,28 +373,13 @@ void SPI1_IRQHandler(void)
 void UART1_IRQHandler(void)
 {
     /* USER CODE BEGIN */
-			
-    /* USER CODE END */
-}
-
-/**
- * @brief This funcation handles UART2
- */
-void UART2_IRQHandler(void)
-{
-    /* USER CODE BEGIN */    
     uint8_t i = 0;
-#if 1
-    if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
-    {
-        if(rx_buff_num > RX_MAX_LEN)
-            rx_buff_num = 0;
-// #if 1 //Factory test
+	if(UART_GetITStatus(CW_UART1, UART_IT_RC) != RESET){
+        // #if 1 //Factory test
 #if defined(ENABLE_FACTORY_TEST)
         if(Fac_rxbuff_num > RX_MAX_LEN)
             Fac_rxbuff_num = 0;
-        // UART_Fac_rxbuff[Fac_rxbuff_num]= UART_ReceiveData_8bit(CW_UART2);
-        Recv_buff = UART_ReceiveData_8bit(CW_UART2);
+        Recv_buff = UART_ReceiveData_8bit(CW_UART1);
         //////////////////////////////////////////////////////////
         if(uart_testmode)
         {
@@ -484,11 +469,28 @@ void UART2_IRQHandler(void)
 #endif
         //////////////////////////////////////////////////////////
 #endif
+    UART_ClearITPendingBit(CW_UART1, UART_IT_RC);
+    }
+    /* USER CODE END */
+}
+
+/**
+ * @brief This funcation handles UART2
+ */
+void UART2_IRQHandler(void)
+{
+    /* USER CODE BEGIN */    
+    uint8_t i = 0;
+#if 1
+    if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
+    {
+        if(rx_buff_num > RX_MAX_LEN)
+            rx_buff_num = 0;
+
         if(UART0_rx_succ == 0){
             ep_return_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);  
             if(rx_buff_num == 0){
                 if(ep_return_buff[0] == 0x43 || ep_return_buff[0] == 0x53 || ep_return_buff[0] == 0x63)
-                // if(Recv_buff == 0x43 || Recv_buff == 0x53)
                 {  
                     rx_buff_num++;
                 }else{

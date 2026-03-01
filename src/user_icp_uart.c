@@ -49,8 +49,8 @@ void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    COMM_TX2_DISABLE;
-    COMM_RX2_DISABLE;
+    // COMM_TX2_DISABLE;
+    // COMM_RX2_DISABLE;
     UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TRX,UART_SINGLE);    
 }
 
@@ -165,8 +165,8 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
 				// Send_SY5501_Private_Command(OnlyCh2, 0x24); // 使耳机进入TRX模式
 			}
             COMM_TX1_DISABLE;//作为普通io口发私有协议
-            COMM_TX2_DISABLE;
-            COMM_RX2_DISABLE;
+            // COMM_TX2_DISABLE;
+            // COMM_RX2_DISABLE;
             SysTickDelay(1);
             Send_SY5501_Private_Command(OnlyCh1, 0x24); // 使耳机进入TRX模式
             SysTickDelay(1);

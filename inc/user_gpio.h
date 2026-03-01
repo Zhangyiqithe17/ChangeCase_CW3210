@@ -51,9 +51,11 @@
 #define DEBUG_TX_PIN    PA03
 #define DEBUG_RX_PIN    PB06
 #define COMM_TX1_PIN    PA03
-// #define COMM_TX2_PIN    PA08
-#define FAC_UARTx       DEBUG_UARTx
-// #define FAC_UARTx       CW_UART1
+// #define COMM_TX1_PIN    PB01
+// #define COMM_RX1_PIN    PB00
+
+// #define FAC_UARTx       DEBUG_UARTx
+#define FAC_UARTx       CW_UART1
 
 
 #define DIRECTION_TX    1
@@ -62,10 +64,10 @@
 
 #define UART_SINGLE     1//单线半双工
 #define UART_DOUBLE     2//异步全双工
-#define COMM_TX2_PIN    PB05
-#define COMM_RX2_PIN    PB06
-// #define COMM_TX2_PIN    PB01
-// #define COMM_RX2_PIN    PB00
+// #define COMM_TX2_PIN    PB05
+// #define COMM_RX2_PIN    PB06
+#define COMM_TX2_PIN    PB01//2710通讯口
+#define COMM_RX2_PIN    PB00
 
 ////////////////
 

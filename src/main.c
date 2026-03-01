@@ -145,9 +145,14 @@ int32_t main(void)
     //配置UART
     // UART_Configuration();
     UART_mode_Set(DEBUG_UARTx,DIRECTION_TRX,UART_SINGLE);
+    UART_mode_Set(CW_UART1,DIRECTION_TRX,UART_DOUBLE);//COMM_TX1_UARTx
     //使能UARTx RC中断
     UART_ITConfig(DEBUG_UARTx, UART_IT_RC, ENABLE);
+    // UART_ITConfig(CW_UART1, UART_IT_RC, ENABLE);
+    UART_ITConfig(CW_UART1,UART_IT_RC,ENABLE);
+
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
+    UART_SendString(CW_UART1, "\r\nUart1 ENable\r\n");
 	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
     // printf("%d",TEST_ENTER_BUFF);
     
