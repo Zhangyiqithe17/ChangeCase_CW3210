@@ -36,7 +36,7 @@ void Key_Scan(void)
         if(RECOR_KEY_PRESS())
             key_id = 2;
     }
-    else
+    else if(PAIR_KEY_RELEASE() && RECOR_KEY_RELEASE())
     {
         KeyCounter = 0;
         if(eKey_Release_Count)

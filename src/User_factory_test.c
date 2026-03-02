@@ -607,6 +607,10 @@ void at_cmd_exec(void)
         my_printf("\nOK\n");
         printf("\nOK\n");
     }
+    else if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"FacIn",5)==0){
+        my_printf("\nOK\n");
+        printf("\nOK\n");
+    }
     for(i=0;i<RX_LEN;i++)
         UART_Fac_rxbuff[i]=0;
     Fac_rxbuff_num=0;

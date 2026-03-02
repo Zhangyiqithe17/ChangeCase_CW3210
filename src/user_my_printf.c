@@ -28,6 +28,7 @@ int my_printf(const char* format, ...) {
    const char* p = format;
    int ret_num = 0;
    uint8_t t;
+//    SysTickDelay(3);
    while (*p != '\0') {
        if (*p == '%') {
            p++;

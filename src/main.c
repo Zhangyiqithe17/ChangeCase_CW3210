@@ -152,7 +152,7 @@ int32_t main(void)
     UART_ITConfig(CW_UART1,UART_IT_RC,ENABLE);
 
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
-    UART_SendString(CW_UART1, "\r\nUart1 ENable\r\n");
+    // UART_SendString(CW_UART1, "\r\nUart1 ENable\r\n");
 	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
     // printf("%d",TEST_ENTER_BUFF);
     
@@ -160,6 +160,12 @@ int32_t main(void)
     SY8805_InitFun();
     SleepTimer = DELAY_TO_SLEEP;
     chargetype = CASE_FULL_CHARGE;
+    if(BES2710_Reset_f == false){
+        BES2710_Reset_f = true;
+        BES2710_LOW_Time = 10;
+        BT_OFF_SET_LOW;
+        // BT_RST_PIN_SET_SIGH;
+    }
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     
     while(1)
