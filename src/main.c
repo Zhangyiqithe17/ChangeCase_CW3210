@@ -227,14 +227,9 @@ int32_t main(void)
             if(ATIM_1000ms_f){
                 ATIM_1000ms_f = FALSE;
                 // PA03_AFx_GPIO();
-                printf("V26.04.01 %d ",BatteryPrecent);
+                printf("V26.10.01 %d ",BatteryPrecent);
                 SY8805_Case_Charge_Setting();
-                Task_Sleep_Process();
-                // ADC_VDD_Detection();
-                // printf("adc:%d:%.3fV ",Get_ADC_Value(),Get_MCU_VDD());
-                // ADC_TEMP_Detection(&valueAdc);
-                // fTsDegree = ADC_GetTs(3.3, valueAdc);
-                // printf("TsD:%.3f ",fTsDegree);
+                // Task_Sleep_Process();
 
                 printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);

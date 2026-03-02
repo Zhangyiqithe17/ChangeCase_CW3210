@@ -436,14 +436,14 @@ void UART1_IRQHandler(void)
                 }
                 
             }else{//uart_testmode == 1
-                if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacExt",10)==0){
-                    uart_testmode = 0;
-                    for(i=0;i<RX_LEN;i++){
-                        UART_Fac_rxbuff[i] = 0;
-                    }
-                    Fac_rxbuff_num = 0;
-                    Fac_translate_flag = 0;
-                }                    
+                // if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacExt",10)==0){
+                //     uart_testmode = 0;
+                //     for(i=0;i<RX_LEN;i++){
+                //         UART_Fac_rxbuff[i] = 0;
+                //     }
+                //     Fac_rxbuff_num = 0;
+                //     Fac_translate_flag = 0;
+                // }                    
             }  
                                 
         }

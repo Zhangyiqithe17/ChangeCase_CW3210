@@ -610,7 +610,7 @@ void Task_Read_AD(void)
                         	ICP_UART_LoopCommand(CMD_SEND_R_OPEN,3);
 						}
 					}
-					Task_Sleep_Process();
+					// Task_Sleep_Process();
 				}
 			}
 			else

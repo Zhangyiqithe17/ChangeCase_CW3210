@@ -96,11 +96,12 @@ static void at_cmd_led_set(void)
     // }
     // while(UART_Fac_rxbuff[i] != "," && UART_Fac_rxbuff[i] != ''){
     
-    my_printf("%s",UART_Fac_rxbuff);
+    // my_printf("%s",UART_Fac_rxbuff);
     // if(UART_Fac_rxbuff[i] == "C"){
     if(strncmp(&UART_Fac_rxbuff[i],"C",1) == 0){
         //0x20~0x2F这几个寄存器是只写不读的
         my_printf("\n+MLED=%d,%d,%d\n",ledR,ledG,ledB);
+        printf("\n+MLED=%d,%d,%d\n",ledR,ledG,ledB);
         return;
     }
     while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /* && i<30*/){//0相同
@@ -166,6 +167,7 @@ static void at_cmd_led_set(void)
     ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
     // Task_Reflash_LED();
     my_printf("\n+MLED=%d,%d,%d\n",ledR,ledG,ledB);
+    printf("\n+MLED=%d,%d,%d\n",ledR,ledG,ledB);
 }
 
 /************************************************
@@ -181,11 +183,18 @@ static void at_cmd_hall_get(void)
     #else
     if(sy8805_st_bHallOpen)
     #endif
+    {
         my_printf("\n+MHall=1\n");
+        printf("\n+MHall=1\n");
 	    // printf("AT+H-1\n");
-    else
+    }
+        
+    else{
         my_printf("\n+MHall=0\n");
+        printf("\n+MHall=0\n");
         // printf("AT+H-0\n");
+    }
+        
 }
 
 /************************************************
@@ -270,6 +279,7 @@ static void at_cmd_charge_set(void)
         Get_Battery_Percent();
         // printf("AT+Chg-%d&%d\n",(int)BatteryPrecent,(int)BatteryValue);
         my_printf("\n+MCharge=%d,%d\n", (int)BatteryPrecent,(int)BatteryValue);
+        printf("\n+MCharge=%d,%d\n", (int)BatteryPrecent,(int)BatteryValue);
         if(SY8805_Vin_Charging())
         {         
             chargetype = chgbak;
@@ -364,12 +374,14 @@ static void at_cmd_Out5V_set(void)
 	{
 		// printf("AT+5V-OF\n");
         my_printf("\n+MOut5V=0,1\n");
+        printf("\n+MOut5V=0,1\n");
         SY8805_BOOST_VOLR_DI();
 	}
 	else if(tpara == '1')
 	{
 		// printf("AT+5V-ON\n");
         my_printf("\n+MOut5V=1,1\n");
+        printf("\n+MOut5V=1,1\n");
         SY8805_BOOST_VOL_EN(0);
         SY8805_BOOST_VOR_EN(0);
 	}
@@ -377,6 +389,7 @@ static void at_cmd_Out5V_set(void)
 	{          
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_OCP), (int)(sy8805_st_bVOR_OCP));
         my_printf("\n+MOut5V=2,%b,%b\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
+        printf("\n+MOut5V=2,%b,%b\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
     }
     else if(tpara == '3')
 	{
@@ -384,6 +397,7 @@ static void at_cmd_Out5V_set(void)
 	    #if 1   
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Ioff), (int)(sy8805_st_bVOR_Ioff)); 
         my_printf("\n+MOut5V=3,%b,%b\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
+        printf("\n+MOut5V=3,%b,%b\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
         #else
         printf("AT+Out5V-%d&%d\n",(int)(1), (int)(1));
         #endif
@@ -397,6 +411,7 @@ static void at_cmd_Out5V_set(void)
     else if(tpara == '5')
 	{	    
         my_printf("\n+MOut5V=5,%b,%b\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
+        printf("\n+MOut5V=5,%b,%b\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Loadon), (int)(sy8805_st_bVOR_Loadon));
     }   
 	
@@ -470,6 +485,7 @@ static void at_cmd_case_set(void)
 	{
 	    // printf(FAC_VERSION);
         my_printf("\n+MCASE=4,%d.%d.%d\n",YEAR_VERSION_CHAR,WEEK_VERSION_CHAR,OUTPUT_VERSION_CHAR);
+        printf("\n+MCASE=4,%d.%d.%d\n",YEAR_VERSION_CHAR,WEEK_VERSION_CHAR,OUTPUT_VERSION_CHAR);
     }
     else if(tpara == '5')
     {
@@ -509,6 +525,7 @@ static void at_cmd_key_set(void)
     key_state2 = !RECOR_KEY_PRESS();
     // printf("AT+K-%d-%d\n",(int)key_state1,(int)key_state2);
     my_printf("\n+MKEY=%b,%b\n",(int)key_state1,(int)key_state2);
+    printf("\n+MKEY=%b,%b\n",(int)key_state1,(int)key_state2);
 }
 #if defined(ENABLE_FAC_TRANSLAT)
 void at_cmd_translate(void)
@@ -516,6 +533,7 @@ void at_cmd_translate(void)
     // if(strncmp(&UART_Fac_rxbuff[0],"AT+Trans",8)==0)
     Fac_translate_flag = Find_Fac_rxbuff_tpara();
     my_printf("\nOK\n");
+    printf("\nOK\n");
     // if(Fac_translate_flag == 0)//进入透传
     // {
     //     Fac_translate_flag = 1;
@@ -579,6 +597,16 @@ void at_cmd_exec(void)
         at_cmd_translate();
     }
 #endif
+    else if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"FacExt",6)==0){//FacExt
+        uart_testmode = 0;
+        for(i=0;i<RX_LEN;i++){
+            UART_Fac_rxbuff[i] = 0;
+        }
+        Fac_rxbuff_num = 0;
+        Fac_translate_flag = 0;
+        my_printf("\nOK\n");
+        printf("\nOK\n");
+    }
     for(i=0;i<RX_LEN;i++)
         UART_Fac_rxbuff[i]=0;
     Fac_rxbuff_num=0;
