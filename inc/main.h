@@ -72,7 +72,7 @@ extern "C" {
 #define MAJOR_VERSION   0   // 主版本号
 #define MINOR_VERSION   1   // 次版本号
 #define YEAR_VERSION_CHAR    	26   // 头版本号
-#define WEEK_VERSION_CHAR   	6   // 主版本号
+#define WEEK_VERSION_CHAR   	10   // 主版本号
 #define OUTPUT_VERSION_CHAR   	1   // 次版本号 0：debug      1:official
 // #define FAC_VERSION "AT+VC26.06.01\n"
 #define RX_LEN  30

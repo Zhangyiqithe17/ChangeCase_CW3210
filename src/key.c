@@ -32,9 +32,9 @@ void Key_Scan(void)
             KeyValue = ULTRA_LONG_LONG_KEY;
         eKey_Last_Value=KeyValue;
 
-        key_id = 1;
+        key_id = 2;
         if(RECOR_KEY_PRESS())
-            key_id = 2;
+            key_id = 1;
     }
     else if(PAIR_KEY_RELEASE() && RECOR_KEY_RELEASE())
     {
