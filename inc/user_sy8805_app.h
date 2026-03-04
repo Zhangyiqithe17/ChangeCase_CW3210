@@ -9,12 +9,12 @@
 #include "user_sy8805.h"
 #include "cw32l010_systick.h"
 
-#define CASE_CLOSE_CHARGE   0   // ³äµçºÐ²»³äµç
-#define CASE_MIN_CHARGE     CASE_CLOSE_CHARGE   // ³äµçºÐ×îÐ¡µçÁ÷³äµç
-// #define CASE_Trickle_CHARGE 2   // ³äµçºÐä¸Á÷³äµç
-#define CASE_HALF_CHARGE    1   // ³äµçºÐ°ëµçÁ÷³äµç
-// #define CASE_FULLSUB_CHARGE 4   // ³äµçºÐÈ«Á÷-0.125CµçÁ÷³äµç
-#define CASE_FULL_CHARGE    2   // ³äµçºÐÈ«µçÁ÷³äµç
+#define CASE_CLOSE_CHARGE   0   // å……ç”µç›’ä¸å……ç”µ
+#define CASE_MIN_CHARGE     CASE_CLOSE_CHARGE   // å……ç”µç›’æœ€å°ç”µæµå……ç”µ
+// #define CASE_Trickle_CHARGE 2   // å……ç”µç›’æ¶“æµå……ç”µ
+#define CASE_HALF_CHARGE    1   // å……ç”µç›’åŠç”µæµå……ç”µ
+// #define CASE_FULLSUB_CHARGE 4   // å……ç”µç›’å…¨æµ-0.125Cç”µæµå……ç”µ
+#define CASE_FULL_CHARGE    2   // å……ç”µç›’å…¨ç”µæµå……ç”µ
 
 //=================================================
 //=================================================

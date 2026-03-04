@@ -139,7 +139,7 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
     // PB01_SETHIGH();
     PB04_SETLOW();
-    
+    PA04_SETLOW();//LED_ON拉高
 
 #if 1
     //// IIC_Configuration(IIC1);
@@ -228,7 +228,7 @@ void Task_Sleep_Process(void)
 
 	    }
         // SY8805_ChargeEn(ClrBit);
-		// SY8805_VDDbypass_En(1);
+		SY8805_VDDbypass_En(1);
 
         //关闭各个模块
 
@@ -277,7 +277,7 @@ void Task_Sleep_Process(void)
                 // ATIM_Configuration();
                  
                 GPIO_Configuration();
-                // SY8805_VDDbypass_En(0);
+                SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
                 LED_IIC_Set();
                 printf("wake up");

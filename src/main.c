@@ -235,7 +235,7 @@ int32_t main(void)
                 // PA03_AFx_GPIO();
                 printf("V26.10.01 %d ",BatteryPrecent);
                 SY8805_Case_Charge_Setting();
-                // Task_Sleep_Process();
+                Task_Sleep_Process();
 
                 printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
                 printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
