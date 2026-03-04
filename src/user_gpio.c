@@ -158,8 +158,14 @@ void LED_IIC_Set(void)
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_InitStructure.Pins = Pin_to_Pin(RSTN_PIN);
     GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
+
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Pins = Pin_to_Pin(LED_ON_PIN);
+    GPIO_Init(Pin_to_Port(LED_ON_PIN), &GPIO_InitStructure);
+
     SysTickDelay(1);
     PB04_SETHIGH();//RSTN拉高
+    PA04_SETHIGH();//LED_ON拉高
     SysTickDelay(50);
     ICP_Write(LED_IIC_ADDR,0x11,0x93);
 #if 1 //配置为LED模式

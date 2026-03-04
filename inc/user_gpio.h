@@ -44,6 +44,7 @@
 
 /////LED pin////
 #define RSTN_PIN        PB04
+#define LED_ON_PIN      PA04
 ////////////////
 
 /////uart pin////
