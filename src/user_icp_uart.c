@@ -650,19 +650,7 @@ void ICP_UART_Command_Pro(uint8_t cmd_type)
 	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_FAC_RESET);  
     //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_FAC_RESET);  
 	//} 
-	// else if(cmd_type==CMD_SEND_L_RECORDING)
-	// {			
-	// 	ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);	    
-	// }
-	// else if(cmd_type==CMD_SEND_R_RECORDING)
-	// {
-	// 	ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_RECORDING);
-	// }
-	//else if(cmd_type==CMD_SEND_LR_RECORDING)
-    //{   
-	//	LCmdOK = ICP_SendUART_Command(OnlyCh1, ONEWIRE_CMD_RECORDING);  
-    //    RCmdOK = ICP_SendUART_Command(OnlyCh2, ONEWIRE_CMD_RECORDING);  
-	//} 
+	 
 //pair_end:	
     //Earphone_L_Addr_OK = 0;
     //Earphone_R_Addr_OK = 0;

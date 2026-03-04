@@ -19,7 +19,8 @@
 #define ONEWIRE_CMD_SET_BT_PAIRING      0x95
 #define ONEWIRE_CMD_FAC_RESET	        0xf8
 #define ONEWIRE_CMD_SINGLEWIREUPDATE	0x49
-#define ONEWIRE_CMD_BT_STATE			0xe2
+// #define ONEWIRE_CMD_BT_STATE			0xe2
+#define ONEWIRE_CMD_BT_STATE			0xe6
 
 #define ONEWIRE_CMD_GET_TWS_R_ADDR		0x71
 #define ONEWIRE_CMD_ENTER_TWS_R_PAIR	0xf1
@@ -31,7 +32,7 @@
 
 #define ONEWIRE_CMD_CASE_INFO           0xE0    // 送充电盒信息给耳机
 #define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// 查询耳机NTC保护标志
-#define ONEWIRE_CMD_RECORDING			0xe6	// 录音
+// #define ONEWIRE_CMD_RECORDING			0xe6	// 录音
 
 #define ONEWIRE_CMD_KEYEVENT			0xe8 //向2710发送按键事件
 

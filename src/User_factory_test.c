@@ -501,22 +501,14 @@ static void at_cmd_Power_set(void)
 {	
 	// if(UART_Fac_rxbuff[9] == '0')
 	{
-		// printf("AT+POF\n");
-        my_printf("\nOK\n");
-		//SleepTimer = 0;
+        // my_printf("\nOK\n");
         Batterypoweroff = 1;
-		//BatterypoweroffDelay = 0;
+        // UART_ClearITPendingBit(CW_UART1, UART_IT_RC);
+        // UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
+        UART_ITConfig(CW_UART1, UART_IT_RC, DISABLE);
+        // SysTickDelay(10);
         Task_Sleep_Process();
 	}
-//	else if(UART_Fac_rxbuff[9] == '1')
-//	{
-//		printf("AT+Power-SHIP\n");
-//        Batterypoweroff = 1;
-//		//BatterypoweroffDelay = 0;
-//        Task_Sleep_Process();
-//	}
-	//else
-	//	printf("AT+Power-ER\n");
 }
 static void at_cmd_key_set(void)
 {

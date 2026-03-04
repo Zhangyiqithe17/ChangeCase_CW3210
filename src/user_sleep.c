@@ -61,13 +61,17 @@ void Gpio_Sleep_config(void)
     // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
     // PB05_SETLOW();
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+    PB01_SETHIGH();
 #endif
 
 #if 1//原
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.IT = GPIO_IT_FALLING;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
 #else
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
@@ -139,7 +143,7 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
     // PB01_SETHIGH();
     PB04_SETLOW();
-    PA04_SETLOW();//LED_ON拉高
+    // PA04_SETLOW();//LED_ON拉高
 
 #if 1
     //// IIC_Configuration(IIC1);
@@ -240,11 +244,12 @@ void Task_Sleep_Process(void)
         // GPIO_GPIO2RST();
         ADC_DeInit();
         ADC_Disable();
-        // ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xff);//0xb7
-		// ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0xff);
+        ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN0, 0xC6);//0xb7
+		ICP_Write(SY8805_ADDR,RegAddr_SY8805_IRQ_EN1, 0x2C);
         CH_IQR_Wakeup_f = false;
 #if 1//def ENABLE_PRINT_SYSINFO
-         printf("sleep:%d %d\r\n",Batterypoweroff,CH_IQR_Wakeup_f);
+        if(!Batterypoweroff)
+            printf("sleep:%d %d\r\n",Batterypoweroff,CH_IQR_Wakeup_f);
 #endif
         Gpio_Sleep_config();
         // __SYSCTRL_ADC_CLK_DISABLE();
@@ -275,7 +280,7 @@ void Task_Sleep_Process(void)
                 // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
                 // __SYSCTRL_I2C_CLK_ENABLE();
                 // ATIM_Configuration();
-                 
+                UART_ITConfig(CW_UART1, UART_IT_RC, ENABLE); 
                 GPIO_Configuration();
                 SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
