@@ -36,7 +36,7 @@ void at_cmd_exit_test_mode(void)
     uart_testmode = 0;    // 退出产测程序，跑正常程序
     factory_flag = 0;    // 清产测模式标志  
     //EEPROM_Store(); // clear factory_flag  
-    for(i=0;i<RX_LEN;i++)
+    for(i=0;i<RX_MAX_LEN;i++)
 		UART_Fac_rxbuff[i]=0;
 	UART_interval = 0;
 	// UART_Fac_rxlen = 0;
@@ -501,7 +501,8 @@ static void at_cmd_Power_set(void)
 {	
 	// if(UART_Fac_rxbuff[9] == '0')
 	{
-        // my_printf("\nOK\n");
+        my_printf("\nOK\n");
+        printf("\nOK\n");
         Batterypoweroff = 1;
         // UART_ClearITPendingBit(CW_UART1, UART_IT_RC);
         // UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
@@ -591,7 +592,7 @@ void at_cmd_exec(void)
 #endif
     else if(strncmp(&UART_Fac_rxbuff[COM_SATRT_ADDR],"FacExt",6)==0){//FacExt
         uart_testmode = 0;
-        for(i=0;i<RX_LEN;i++){
+        for(i=0;i<RX_MAX_LEN;i++){
             UART_Fac_rxbuff[i] = 0;
         }
         Fac_rxbuff_num = 0;
@@ -603,7 +604,7 @@ void at_cmd_exec(void)
         my_printf("\nOK\n");
         printf("\nOK\n");
     }
-    for(i=0;i<RX_LEN;i++)
+    for(i=0;i<RX_MAX_LEN;i++)
         UART_Fac_rxbuff[i]=0;
     Fac_rxbuff_num=0;
 }
@@ -622,7 +623,7 @@ void at_cmd_main_loop(void)
     		if(UART_interval >= 2)
     		{	
     			at_cmd_exec();       			
-    			//memset(UART_Fac_rxbuff,0,RX_LEN);	
+    			//memset(UART_Fac_rxbuff,0,RX_MAX_LEN);	
     			UART_interval = 0;
     			// UART_Fac_rxlen = 0;	                
     		}

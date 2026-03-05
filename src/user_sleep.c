@@ -42,9 +42,10 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
 #else
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
-    PA03_SETHIGH();
+    // PA03_SETHIGH();
     COMM_TX2_DISABLE;
 #endif
 
@@ -56,16 +57,12 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
 #else
-    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    // PB05_SETLOW();
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    PB01_SETHIGH();
+    // PB01_SETHIGH();
 #endif
 
 #if 1//原
@@ -222,9 +219,10 @@ void Task_Sleep_Process(void)
         // if(Hall_Status==CLOSE_STATUS)
 		//     SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
 		//while(1);
-		if(Batterypoweroff)  //充电仓低电关机
+		if(Batterypoweroff /*|| Hall_Status==CLOSE_STATUS*/)  //充电仓低电关机
 	    {   
             SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
+            //6uA
 	    }
 	    else
 	    {

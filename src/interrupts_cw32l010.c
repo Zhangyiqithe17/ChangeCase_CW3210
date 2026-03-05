@@ -61,17 +61,19 @@ extern uint16_t gCntEoc;
 
 uint8_t rx_buff_num;
 uint8_t Fac_rxbuff_num;
+uint8_t BT_rxbuff_num;
 uint8_t Trans_rxwait_flag;//置1表示正在等上位机发送完数据
 uint8_t LED_f;
 uint8_t ep_return_buff[20];
+uint8_t bt_return_buff[20];
 uint8_t CH_IQR_Wakeup_f;
 uint8_t uart_testmode;
-char UART_Fac_rxbuff[RX_LEN];
+char UART_Fac_rxbuff[RX_MAX_LEN];
 // const uint8_t TEST_ENTER_BUFF[12]={0x41,0x54,0x2B,0x46,0x61,0x63,0x74,0x6F,0x72,0x79,0x2D,0x3F};
 const uint8_t TEST_ENTER_BUFF[12]="AT+Factory-?";
 static char Recv_buff;
 uint8_t uart_fa_f;
-uint8_t Fac_translate_buff[RX_LEN];//接收的上位机的指令，以及返回耳机回复给上位机
+uint8_t Fac_translate_buff[RX_MAX_LEN];//接收的上位机的指令，以及返回耳机回复给上位机
 //true：接收过0x36，等上位机发送数据
 uint8_t Trans_rxbuff_num;
 //true：主循环中透传发码
@@ -375,11 +377,11 @@ void UART1_IRQHandler(void)
     /* USER CODE BEGIN */
     uint8_t i = 0;
 	if(UART_GetITStatus(CW_UART1, UART_IT_RC) != RESET){
-        // #if 1 //Factory test
+        Recv_buff = UART_ReceiveData_8bit(CW_UART1);
+        //产测AT指令
 #if defined(ENABLE_FACTORY_TEST)
         if(Fac_rxbuff_num > RX_MAX_LEN)
             Fac_rxbuff_num = 0;
-        Recv_buff = UART_ReceiveData_8bit(CW_UART1);
         //////////////////////////////////////////////////////////
         if(uart_testmode)
         {
@@ -429,7 +431,7 @@ void UART1_IRQHandler(void)
                 if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacIn",9)==0){
                     uart_testmode = 1;
                     uart_testmode_timeout = 45000;//设置15分钟超时
-                    for(i=0;i<RX_LEN;i++){
+                    for(i=0;i<RX_MAX_LEN;i++){
                         UART_Fac_rxbuff[i] = 0;
                     }
                     Fac_rxbuff_num = 0;
@@ -438,7 +440,7 @@ void UART1_IRQHandler(void)
             }else{//uart_testmode == 1
                 // if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacExt",10)==0){
                 //     uart_testmode = 0;
-                //     for(i=0;i<RX_LEN;i++){
+                //     for(i=0;i<RX_MAX_LEN;i++){
                 //         UART_Fac_rxbuff[i] = 0;
                 //     }
                 //     Fac_rxbuff_num = 0;
@@ -467,6 +469,14 @@ void UART1_IRQHandler(void)
             }
         }
 #endif
+/////////与蓝牙模块2710通讯
+        // if(BT_rxbuff_num > RX_LEN)
+        //     BT_rxbuff_num = 0;
+        //MCU发送后等2710回复
+
+        //2710主动发送给MCU
+        // bt_return_buff[BT_rxbuff_num] =  Recv_buff;
+////////
         //////////////////////////////////////////////////////////
 #endif
     UART_ClearITPendingBit(CW_UART1, UART_IT_RC);

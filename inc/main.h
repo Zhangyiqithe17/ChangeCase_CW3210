@@ -73,9 +73,9 @@ extern "C" {
 #define MINOR_VERSION   1   // 次版本号
 #define YEAR_VERSION_CHAR    	26   // 头版本号
 #define WEEK_VERSION_CHAR   	10   // 主版本号
-#define OUTPUT_VERSION_CHAR   	1   // 次版本号 0：debug      1:official
+#define OUTPUT_VERSION_CHAR   	3   // 次版本号 0：debug      1:official
 // #define FAC_VERSION "AT+VC26.06.01\n"
-#define RX_LEN  30
+#define RX_LEN  20
 
 #define ENABLE_FACTORY_TEST//产测流程
 #define ENABLE_FAC_TRANSLAT //透传
@@ -774,6 +774,7 @@ extern uint8_t LED_Reg26_Red;
 extern uint8_t LED_Reg27_Green;
 extern uint8_t LED_Reg28_Blue;
 extern uint8_t ep_return_buff[];
+extern uint8_t bt_return_buff[];
 extern uint8_t LED_Show_Time;
 extern uint8_t event_state;
 extern uint8_t Deteciton_BT_State;
@@ -784,7 +785,7 @@ extern uint8_t Deteciton_BT_State;
 //////////////BES2710///////////////////
 extern uint8_t BES2710_Reset_f;
 extern uint8_t BES2710_LOW_Time;
-
+extern uint8_t BT_rxbuff_num;
 ///////////////ADC Battery////////////////////
 extern float BatteryValue;    // 电池电压值
 extern uint16_t BatteryVoltage;	// 电池电压ADC值
