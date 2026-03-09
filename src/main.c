@@ -166,6 +166,7 @@ int32_t main(void)
         BT_OFF_SET_LOW;
         // BT_RST_PIN_SET_SIGH;
     }
+    Hall_Status = !SY8805_Get_Hall_State();
  //////////////////////////////////////////////////////////////////////////////////////////////////////
     
     while(1)
@@ -223,6 +224,8 @@ int32_t main(void)
                 Task_Hall_Scan();
                 Task_USB_Scan();
                 Task_BES2710_Reset();
+                Task_Breath_LED();
+                BES2710_Receive_Command();
             }
             if(ATIM_500ms_f){
                 ATIM_500ms_f = FALSE;
@@ -232,22 +235,9 @@ int32_t main(void)
             }
             if(ATIM_1000ms_f){
                 ATIM_1000ms_f = FALSE;
-                // PA03_AFx_GPIO();
-                printf("V26.10.01 %d ",BatteryPrecent);
                 SY8805_Case_Charge_Setting();
-                Task_Sleep_Process();
-
-                printf("u:%d Sl:%d f:%d LED:%x ST:%d ",USBstatus,SleepTimer,CH_IQR_Wakeup_f,LED_Color,DisplayStatus);
-                printf("L:%d R:%d H:%d %d %d ",Earphone_putin_f[EP_L],Earphone_putin_f[EP_R],Hall_Status,Earphone_L_Stopf,Earphone_R_Stopf);
-                printf("BVf:%.1f Lf:%.1f Rf:%.1f ",BatteryValue,Earphone_Current[EP_L],Earphone_Current[EP_R]);
-                printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
-                //PAIR_KEY_PRESS() || RECOR_KEY_PRESS()
-                printf("pairk:%d recok:%d",PAIR_KEY_PRESS(),RECOR_KEY_PRESS());
-                // printf("ft:%d tr:%d ",uart_testmode,Fac_translate_flag);
-
-                //BatteryPrecent
-                printf("\n");
-
+                Debug_print();
+                // Task_Sleep_Process();
                 if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
                     ///每秒发一次
                     if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){

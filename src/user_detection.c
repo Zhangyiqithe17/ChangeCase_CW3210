@@ -517,7 +517,8 @@ void Ep_Det_Charge_State(uint8_t EP_n)
         || (Batterylow && BatterylowDelay==0) //仓低电
         || (sy8801_boost_timer[EP_n]>=EAR_CHARGING_TIMESUM && sy8801_boost_timer[EP_n]!=0xffff)
         //|| sy8805_st_bBoosterr)    //充电超时  
-        || boosterr)    //充电超时             
+        || boosterr)    //充电超时 
+
     {
         // 通道2轻载标志
         Earphone_stop_cnt[EP_n]++;
@@ -527,7 +528,13 @@ void Ep_Det_Charge_State(uint8_t EP_n)
         {
             Earphone_stop_cnt[EP_n] = 0;      
             if(Batterylow) 
-                printf("low close5V"); 
+                printf("low close5V "); 
+            else if(boosterr)
+                printf("boosterr ");
+            else if(light_load)
+                printf("lightload ");
+            else    
+                printf("boostT:%ld ",sy8801_boost_timer[EP_n]);
             printf("stop C%d ",EP_n);               
             //if(Earphone_R_Stopf == 0)                    
             {                

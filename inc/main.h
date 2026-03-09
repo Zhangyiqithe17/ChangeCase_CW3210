@@ -40,6 +40,7 @@ extern "C" {
 #include "user_sleep.h"
 #include "user_LED.h"
 #include "User_factory_test.h"
+#include "user_debug.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -72,8 +73,8 @@ extern "C" {
 #define MAJOR_VERSION   0   // 主版本号
 #define MINOR_VERSION   1   // 次版本号
 #define YEAR_VERSION_CHAR    	26   // 头版本号
-#define WEEK_VERSION_CHAR   	10   // 主版本号
-#define OUTPUT_VERSION_CHAR   	3   // 次版本号 0：debug      1:official
+#define WEEK_VERSION_CHAR   	11   // 主版本号
+#define OUTPUT_VERSION_CHAR   	1   // 次版本号 0：debug      1:official
 // #define FAC_VERSION "AT+VC26.06.01\n"
 #define RX_LEN  20
 
@@ -579,6 +580,9 @@ typedef enum _DISPLAY_STATUS
 	STATUS_2s_KEY,
 	STATUS_EP_RST,
 	STATUS_KEY_TEST,
+	STATUS_BT_RECODING,
+	STATUS_BT_TRANSLATING,
+	STATUS_BT_PAIRING,
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
@@ -752,7 +756,7 @@ extern uint8_t Earphone_L_Addr[];
 extern uint8_t Earphone_R_Addr[];
 extern uint8_t BatteryEarPrecent;  
 extern uint8_t UART0_rx_timout;
-extern uint8_t UART0_rx_crc;
+extern uint16_t UART0_rx_crc;
 extern uint8_t icp_cmdcnt;
 extern uint8_t icp_cmdtimer;
 extern uint8_t rx_buff_num;
@@ -778,7 +782,9 @@ extern uint8_t bt_return_buff[];
 extern uint8_t LED_Show_Time;
 extern uint8_t event_state;
 extern uint8_t Deteciton_BT_State;
-
+extern uint8_t Breath_time;
+extern uint8_t Middle_lightValue;
+extern uint8_t Other_lightValue;
 ////////////////key////////////////////
 #define RECOR_KEY_PRESS() 	(SY8805_Get_Key_State() == 0)
 #define RECOR_KEY_RELEASE() (SY8805_Get_Key_State() == 1)
@@ -786,6 +792,12 @@ extern uint8_t Deteciton_BT_State;
 extern uint8_t BES2710_Reset_f;
 extern uint8_t BES2710_LOW_Time;
 extern uint8_t BT_rxbuff_num;
+extern uint16_t UART1_rx_crc;
+extern uint8_t BT_COMM_St;
+extern uint8_t BT_Pair_St;
+extern uint8_t BT_PWRON_St;
+extern uint8_t Cmd_2710;
+extern uint8_t Sta_2710;
 ///////////////ADC Battery////////////////////
 extern float BatteryValue;    // 电池电压值
 extern uint16_t BatteryVoltage;	// 电池电压ADC值

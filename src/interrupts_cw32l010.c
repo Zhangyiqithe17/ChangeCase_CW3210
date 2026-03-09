@@ -65,7 +65,7 @@ uint8_t BT_rxbuff_num;
 uint8_t Trans_rxwait_flag;//置1表示正在等上位机发送完数据
 uint8_t LED_f;
 uint8_t ep_return_buff[20];
-uint8_t bt_return_buff[20];
+uint8_t bt_return_buff[20];//2710主动发送，或返回的指令
 uint8_t CH_IQR_Wakeup_f;
 uint8_t uart_testmode;
 char UART_Fac_rxbuff[RX_MAX_LEN];
@@ -470,12 +470,61 @@ void UART1_IRQHandler(void)
         }
 #endif
 /////////与蓝牙模块2710通讯
-        // if(BT_rxbuff_num > RX_LEN)
-        //     BT_rxbuff_num = 0;
-        //MCU发送后等2710回复
-
-        //2710主动发送给MCU
-        // bt_return_buff[BT_rxbuff_num] =  Recv_buff;
+        if(BT_rxbuff_num > RX_LEN)
+            BT_rxbuff_num = 0;
+        bt_return_buff[BT_rxbuff_num] =  Recv_buff;
+        if(Recv_buff == 0x47)
+            uart_fa_f = 1;
+        switch(BT_rxbuff_num){
+            case 0:
+                if(bt_return_buff[BT_rxbuff_num] == 0x73){//MCU发送后等2710回复
+                    BT_rxbuff_num++;
+                    BT_COMM_St = 1;
+                }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
+                    BT_rxbuff_num++;
+                    BT_COMM_St = 2;
+                }else{
+                    BT_rxbuff_num = 0;
+                    BT_COMM_St = 0;
+                }
+                break;
+            case 1://cmd
+                switch(bt_return_buff[BT_rxbuff_num]){
+                    case BT_CMD_KEY_STATE://按键
+                        BT_rxbuff_num++;
+                        break;
+                    case BT_CMD_WAKEUP://唤醒帧
+                        BT_rxbuff_num++;
+                        break;
+                    case BT_CMD_PAIR_STATE://配对
+                        BT_rxbuff_num++;
+                        break;
+                    case BT_CMD_RECORD_STATE://录制
+                        BT_rxbuff_num++;
+                        break;
+                    case BT_CMD_TRANS_STATE://翻译
+                        BT_rxbuff_num++;
+                        break;
+                    case BT_CMD_PWR_STATE://开机//关机
+                        BT_rxbuff_num++;
+                        break;
+                    default:
+                        BT_rxbuff_num = 0;
+                        break;
+                }
+                break;
+            default:
+                BT_rxbuff_num++;
+                if(bt_return_buff[2] > 11)
+                    bt_return_buff[2] = 11;
+                if(BT_rxbuff_num >= (bt_return_buff[2] + 5)){
+                    UART1_rx_crc = (bt_return_buff[BT_rxbuff_num-1]<<8)|bt_return_buff[BT_rxbuff_num-2];
+                    BT_rxbuff_num = 0;
+                    BT_COMM_St += 2;
+                }
+                break;
+        }
+    
 ////////
         //////////////////////////////////////////////////////////
 #endif

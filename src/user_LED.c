@@ -18,6 +18,15 @@ uint8_t LED_Show_Time;
 #define LED_MAX             25
 #define LED_ORANGE_GREEN    2
 
+#define Breath_step                 50
+#define Breath_fadein_time          1200
+#define Breath_fadeout_time         1500
+#define Breath_fadein_delay_time    150
+// #define Breath_fadeout_delay_time   200
+#define Breath_fadeout_delay_time   150
+
+#define Breath_MAX_LIGHT            Breath_fadein_time/Breath_step//120/150/120-15/150-15 的公积数:7、9、8、10的公倍数
+
 const uint8_t colors_table[][3] = {
     {LED_NO,LED_NO,LED_NO},
     {LED_MAX,LED_NO,LED_NO},//LED_RED
@@ -40,7 +49,9 @@ uint8_t LED_Reg27_Green;
 uint8_t LED_Reg28_Blue;
 uint8_t event_state;
 uint8_t Deteciton_BT_State;
-
+uint8_t Breath_time;
+uint8_t Middle_lightValue;
+uint8_t Other_lightValue;
 void Set_LEDs(uint8_t Color)
 {
     LED_Color = Color;
@@ -91,35 +102,102 @@ void Task_Reflash_LED(void)
         ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
     }
 }
+
+void Set_Blue_LED(uint8_t LED_id,uint8_t light_value)
+{
+    //LED_id 0:1:2
+    if(light_value < 0)
+        light_value = 0;
+    else if(light_value > Breath_MAX_LIGHT)
+        light_value = Breath_MAX_LIGHT;
+    ICP_Write(LED_DRIVER_ADDR,0x22+LED_id*3,light_value);
+}
+
+void Task_Breath_LED(void)//50ms
+{
+    static uint8_t flash_time;
+    if(DisplayStatus == STATUS_PAIRING || DisplayStatus == STATUS_BT_PAIRING){
+        flash_time++;
+        if(flash_time == 6){
+            flash_time = 0;
+            if(LED_Color == LED_BLACK){
+                Set_LEDs(LED_WHITE);
+            }else{
+                Set_LEDs(LED_BLACK);
+            }
+        }
+        
+        Task_Reflash_LED();
+        return;
+    }
+    //翻译中，蓝色呼吸
+    else if(DisplayStatus != STATUS_BT_TRANSLATING){
+        flash_time = 0;
+        Breath_time = 0;
+        Middle_lightValue = 0;
+        Other_lightValue = 0;
+        return;
+    }
+    flash_time = 0;
+    //0~150：中间先亮
+    //150~1200：中间和两边渐亮，最后中间先亮至最高
+    //1200~1350：两边渐亮最高
+    //1350~1200+300：中间和两边保持最大亮度
+    //1500~1500+150：两边先渐灭
+    //1650~2700：两边灭完
+    //2700~2850：中间灭完
+    //2850~3000：都保持灭状态
+    if(Breath_time<=(Breath_fadein_delay_time/Breath_step)){//0~150：中间先亮
+        // Set_Blue_LED(1,time);
+        Set_Blue_LED(1,Middle_lightValue++);
+    }else if(Breath_time<=(Breath_fadein_time/Breath_step)){//150~1200：中间和两边渐亮，最后中间先亮至最高
+        // Set_Blue_LED(1,Breath_time);
+        // Set_Blue_LED(0,Breath_time-(Breath_fadein_delay_time/Breath_step));
+        // Set_Blue_LED(2,Breath_time-(Breath_fadein_delay_time/Breath_step));
+        Set_Blue_LED(1,Middle_lightValue++);
+        Set_Blue_LED(0,Other_lightValue++);
+        Set_Blue_LED(2,Other_lightValue++);
+    }else if(Breath_time<=((Breath_fadein_time + Breath_fadein_delay_time)/Breath_step)){//1200~1350：两边渐亮最高
+        // Set_Blue_LED(0,Breath_time-(Breath_fadein_delay_time/Breath_step));
+        // Set_Blue_LED(2,Breath_time-(Breath_fadein_delay_time/Breath_step));
+        Set_Blue_LED(0,Other_lightValue++);
+        Set_Blue_LED(2,Other_lightValue++);
+    }else if(Breath_time<=Breath_fadeout_time/Breath_step){//1350~1200+300：中间和两边保持最大亮度
+
+    }else if(Breath_time<=((Breath_fadeout_time + Breath_fadeout_delay_time)/Breath_step)){//1500~1500+150：两边先渐灭
+        // Set_Blue_LED(0,Breath_MAX_LIGHT - (Breath_time-(Breath_fadeout_time/Breath_step)));
+        // Set_Blue_LED(2,Breath_MAX_LIGHT - (Breath_time-(Breath_fadeout_time/Breath_step)));
+        Set_Blue_LED(0,Other_lightValue--);
+        Set_Blue_LED(2,Other_lightValue--);
+    }else if(Breath_time<=((Breath_fadeout_time +  Breath_fadein_time)/Breath_step)){//1650~2700：两边灭完
+        Set_Blue_LED(1,Middle_lightValue--);
+        Set_Blue_LED(0,Other_lightValue--);
+        Set_Blue_LED(2,Other_lightValue--);
+    }else if(Breath_time<=((Breath_fadeout_time +  Breath_fadein_time + Breath_fadeout_delay_time)/Breath_step)){//2700~2850：中间灭完
+        Set_Blue_LED(1,Middle_lightValue--);
+    }else if(Breath_time<=(Breath_fadeout_time*2)/Breath_step){
+        Set_Blue_LED(1,0);
+        Set_Blue_LED(0,0);
+        Set_Blue_LED(2,0);
+    }else{
+        Breath_time = 0;
+    }
+
+    Breath_time++;
+}
 void Task_Display_Led(void)	
 {
     static uint8_t prev_led_st;
     static uint8_t LED_time = 0;
-    // if(LED_f){//tws
-    //     LED_time++;
-    //     DisplayTimer = 0;
-    //     if(LED_time == 1){//red
-    //         Set_LEDs(LED_RED);
-    //     }else if(LED_time == 2){//blue
-    //         Set_LEDs(LED_GREEN);
-    //     }else if(LED_time == 3){//green
-    //         Set_LEDs(LED_BLUE);
-    //     }else if(LED_time == 4){//white
+   
+    // if(DisplayStatus == STATUS_PAIRING || DisplayStatus == STATUS_BT_PAIRING){
+    //     if(LED_Color == LED_BLACK){
     //         Set_LEDs(LED_WHITE);
-    //     }else if(LED_time == 5){//no
-    //         LED_time = 0;
-    //         LED_f = false;
-    //         // LED_Color = LED_BLACK;
+    //     }else{
     //         Set_LEDs(LED_BLACK);
-    //     }
-    // }else 
-    if(DisplayStatus == STATUS_PAIRING){
-        if(LED_Color == LED_BLACK){
-            Set_LEDs(LED_WHITE);
-        }else{
-            Set_LEDs(LED_BLACK);
-        }
-    }else{
+    //     }           
+    // }else
+    {
         if(prev_led_st != DisplayStatus){
         prev_led_st = DisplayStatus;
         switch(DisplayStatus){
@@ -150,12 +228,34 @@ void Task_Display_Led(void)
                 Set_LEDs(LED_BLUE);
                 break;
 
+            case STATUS_BT_RECODING://录音中，红色常亮
+                Set_LEDs(LED_RED);
+                break;            
+
             case STATUS_IDLE:
                 DisplayTimer = 0;
                 event_state = EVENT_IDLE;
                 Set_LEDs(LED_BLACK);
                 break;                
             default:
+                LED_Color = LED_Color_Prev = LED_BLACK;
+                if(DisplayStatus == STATUS_BT_TRANSLATING){
+                    ICP_Write(LED_DRIVER_ADDR,0x20,0);
+                    ICP_Write(LED_DRIVER_ADDR,0x21,0);
+                    // ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+
+                    ICP_Write(LED_DRIVER_ADDR,0x23,0);
+                    ICP_Write(LED_DRIVER_ADDR,0x24,0);
+                    // ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+
+                    ICP_Write(LED_DRIVER_ADDR,0x26,0);
+                    ICP_Write(LED_DRIVER_ADDR,0x27,0);
+                    // ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue); 
+                    
+                    return;
+                }else   
+                    return;
+                    
                 break;
         }
     }

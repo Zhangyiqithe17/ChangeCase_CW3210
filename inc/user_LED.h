@@ -20,5 +20,6 @@
 void Task_Display_Led(void);
 void Set_LEDs(uint8_t Color);
 void Task_Reflash_LED(void);
+void Task_Breath_LED(void);
 #endif
 

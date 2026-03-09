@@ -79,7 +79,8 @@ void Key_Scan(void)
 **************************************************************************************/
 uint8_t BES2710_COMM_f;
 uint8_t BES2710_COMM_KeyState;
-uint8_t BES2710_SendBuff[6];
+// uint8_t BES2710_SendBuff[6];
+char BES2710_SendBuff[10];
 void Task_Key_Process(void)
 {
     uint16_t crc;
@@ -100,6 +101,8 @@ void Task_Key_Process(void)
                 }else if(Earphone_putin_f[EP_R]){
                     ICP_UART_Command(COM_SEND_R_BT_STATE);
                 }
+                // DisplayStatus = STATUS_BT_TRANSLATING;
+                // DisplayTimer = 0xff;
             }
                    
         }
@@ -117,8 +120,9 @@ void Task_Key_Process(void)
             }
                 
             else{
-                DisplayStatus = STATUS_KEY_TEST;
-                DisplayTimer = 0xff;
+                // DisplayStatus = STATUS_KEY_TEST;
+                // DisplayStatus = STATUS_BT_TRANSLATING;
+                // DisplayTimer = 0xff;
             }
             
         }
@@ -126,10 +130,28 @@ void Task_Key_Process(void)
         {       
 			printf(" Trible click\n");	
             DisplayStatus = STATUS_IDLE;	
+#if 1
+            if(key_id == 2){//pair按键三击，让2710关机
+                //\nAT+POFF\n 
+                BES2710_SendBuff[0] = 0xA;//"\n";
+                BES2710_SendBuff[1] = 0x41;//"A"
+                BES2710_SendBuff[2] = 0x54;//"T";//
+                BES2710_SendBuff[3] = 0x2B;//"+";//
+                // crc = cmd_checksum(BES2710_SendBuff,4);
+                BES2710_SendBuff[4] = 0x50;//"P";
+                BES2710_SendBuff[5] = 0x4F;//"O";
+                BES2710_SendBuff[6] = 0x46;//"F";
+                BES2710_SendBuff[7] = 0x46;//"F";
+                BES2710_SendBuff[8] = 0xA;//"\n";
+                BES2710_Write_Byte(&BES2710_SendBuff[0],9);
+            }
+#endif
         }
         else if(KeyValue==FOURCLICK_KEY)
         {        
-			printf("Quadra click\n");		
+			printf("Quadra click\n");	
+            DisplayStatus = STATUS_PAIRING;	
+            DisplayTimer = 0xff;
         }
 		else if(KeyValue==FIVECLICK_KEY)//耳机硬件复位
         {
@@ -158,7 +180,7 @@ void Task_Key_Process(void)
         if(KeyValue==ULTRA_LONG_KEY)
         {               
             printf("5s key\n");
-            if(BES2710_Reset_f == false){
+            if(BES2710_Reset_f == false){//唤醒2710
                 BES2710_Reset_f = true;
                 BES2710_LOW_Time = 10;
                 // PA01_SETLOW();
@@ -166,6 +188,7 @@ void Task_Key_Process(void)
                 // BT_RST_PIN_SET_SIGH;
                 DisplayTimer = 4;
                 DisplayStatus = STATUS_BT_ON;
+                uart_fa_f = 0;
             }
             
         }
@@ -192,12 +215,15 @@ void Task_Key_Process(void)
 
         }
         // if(BES2710_COMM_f == false)
-        if(key_id == 1)
+        // if(key_id == 1)
         {
             BES2710_COMM_f = true;
             BES2710_COMM_KeyState = KeyValue;
             BES2710_SendBuff[0] = 0x37;
-            BES2710_SendBuff[1] = ONEWIRE_CMD_KEYEVENT;
+            if(key_id == 1)
+                BES2710_SendBuff[1] = ONEWIRE_CMD_RECORD_KEYEVENT;
+            else if(key_id == 2)
+                BES2710_SendBuff[1] = ONEWIRE_CMD_RAIR_KEYEVENT;
             BES2710_SendBuff[2] = 0x01;
             BES2710_SendBuff[3] = BES2710_COMM_KeyState;
             crc = cmd_checksum(BES2710_SendBuff,4);

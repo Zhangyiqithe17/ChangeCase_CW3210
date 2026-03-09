@@ -23,52 +23,52 @@
 
 #if 0
 //*20ms
-#define DELAY_CASEINFO_COMMAND      50      // ÈëºÐ1Ãëºó·¢ËÍ³äµçºÐÐÅÏ¢ÃüÁî¸ø¶ú»ú
-#define DELAY_CASEINFO_COMMAND2     1       // ÂíÉÏ·¢
-#define DELAY_CASEINFO_COMMAND3     150     // 3Ãëºó·¢ËÍ³äµçºÐÐÅÏ¢ÃüÁî¸ø¶ú»ú
-#define DELAY_PAIR_COMMAND          500     // ÈëºÐ10ÃëËÍ¶ÁµØÖ·ÃüÁî£¨µÈ´ý·¢Íê³äµçºÐÐÅÏ¢ÃüÁî£©
-#define DELAY_PAIR_COMMAND2         100//1       // ÂíÉÏ·¢
-#define DELAY_RESET_COMMAND         500     // ÑÓÊ±10Ãë
+#define DELAY_CASEINFO_COMMAND      50      // å…¥ç›’1ç§’åŽå‘é€å……ç”µç›’ä¿¡æ¯å‘½ä»¤ç»™è€³æœº
+#define DELAY_CASEINFO_COMMAND2     1       // é©¬ä¸Šå‘
+#define DELAY_CASEINFO_COMMAND3     150     // 3ç§’åŽå‘é€å……ç”µç›’ä¿¡æ¯å‘½ä»¤ç»™è€³æœº
+#define DELAY_PAIR_COMMAND          500     // å…¥ç›’10ç§’é€è¯»åœ°å€å‘½ä»¤ï¼ˆç­‰å¾…å‘å®Œå……ç”µç›’ä¿¡æ¯å‘½ä»¤ï¼‰
+#define DELAY_PAIR_COMMAND2         100//1       // é©¬ä¸Šå‘
+#define DELAY_RESET_COMMAND         500     // å»¶æ—¶10ç§’
 #define DELAY_OPEN_COMMAND          1//150  // 1  //7
 #define DELAY_CLOSE_COMMAND			1//150	// 1  //7
 #define DELAY_CLOSE_COMMAND1        50     //
-#define DELAY_CLOSE_COMMAND2        50     // ¸ø¶ú»úÓ²¼þ¸´Î»ÍêºóÖØÐÂ¸ø¶ú»úËÍ¹Ø¸ÇÖ¸Áî
-#define DELAY_PWROFF_COMMAND        750     // ÑÓÊ±15Ãë
-#define DELAY_PWROFF_COMMAND2       250     // ÑÓÊ±5Ãë
-#define EAR_TWS_WAIT_TIME			150		// ¶ú»úTWS×é¶ÓÖÐ£¬ÏÂÒ»¸öÃüÁîÐèÒªµÈ´ý3Ãë
+#define DELAY_CLOSE_COMMAND2        50     // ç»™è€³æœºç¡¬ä»¶å¤ä½å®ŒåŽé‡æ–°ç»™è€³æœºé€å…³ç›–æŒ‡ä»¤
+#define DELAY_PWROFF_COMMAND        750     // å»¶æ—¶15ç§’
+#define DELAY_PWROFF_COMMAND2       250     // å»¶æ—¶5ç§’
+#define EAR_TWS_WAIT_TIME			150		// è€³æœºTWSç»„é˜Ÿä¸­ï¼Œä¸‹ä¸€ä¸ªå‘½ä»¤éœ€è¦ç­‰å¾…3ç§’
 
-#define EAR_FULL_TIME_LID_OPEN		25		// 500ms¿ª¸Ç£¬¶ú»úÂúµçÊ±¼ä
-#define EAR_FULL_TIME_LID_CLOSE		200		// 4000ms¹Ø¸Ç£¬¶ú»úÂúµçÊ±¼ä
-#define EAR_FULL_TIME_BAT_LOW		25		// 500ms¿ª¸Ç£¬¶ú»úÍ£Ö¹³äµçÊ±¼ä
+#define EAR_FULL_TIME_LID_OPEN		25		// 500mså¼€ç›–ï¼Œè€³æœºæ»¡ç”µæ—¶é—´
+#define EAR_FULL_TIME_LID_CLOSE		200		// 4000mså…³ç›–ï¼Œè€³æœºæ»¡ç”µæ—¶é—´
+#define EAR_FULL_TIME_BAT_LOW		25		// 500mså¼€ç›–ï¼Œè€³æœºåœæ­¢å……ç”µæ—¶é—´
 #define EAR_OUT_DET_TIME			5		// 100ms
 #define EAR_IN_DET_TIME				5		// 100ms
 
-#define LID_DET_TIME				5		// 100ms£¬¿ª¹Ø¸Ç·À¶¶Ê±¼ä
+#define LID_DET_TIME				5		// 100msï¼Œå¼€å…³ç›–é˜²æŠ–æ—¶é—´
 #else
 //*50ms
-#define DELAY_CASEINFO_COMMAND      20      // ÈëºÐ1Ãëºó·¢ËÍ³äµçºÐÐÅÏ¢ÃüÁî¸ø¶ú»ú
-#define DELAY_CASEINFO_COMMAND2     24      // ÂíÉÏ·¢
-#define DELAY_CASEINFO_COMMAND3     60     	// 3Ãëºó·¢ËÍ³äµçºÐÐÅÏ¢ÃüÁî¸ø¶ú»ú
-#define DELAY_PAIR_COMMAND          200     // ÈëºÐ10ÃëËÍ¶ÁµØÖ·ÃüÁî£¨µÈ´ý·¢Íê³äµçºÐÐÅÏ¢ÃüÁî£©
-#define DELAY_PAIR_COMMAND2         40//1   // ÂíÉÏ·¢
-#define DELAY_RESET_COMMAND         200     // ÑÓÊ±10Ãë
+#define DELAY_CASEINFO_COMMAND      20      // å…¥ç›’1ç§’åŽå‘é€å……ç”µç›’ä¿¡æ¯å‘½ä»¤ç»™è€³æœº
+#define DELAY_CASEINFO_COMMAND2     24      // é©¬ä¸Šå‘
+#define DELAY_CASEINFO_COMMAND3     60     	// 3ç§’åŽå‘é€å……ç”µç›’ä¿¡æ¯å‘½ä»¤ç»™è€³æœº
+#define DELAY_PAIR_COMMAND          200     // å…¥ç›’10ç§’é€è¯»åœ°å€å‘½ä»¤ï¼ˆç­‰å¾…å‘å®Œå……ç”µç›’ä¿¡æ¯å‘½ä»¤ï¼‰
+#define DELAY_PAIR_COMMAND2         40//1   // é©¬ä¸Šå‘
+#define DELAY_RESET_COMMAND         200     // å»¶æ—¶10ç§’
 #define DELAY_OPEN_COMMAND          2//60  // 1  //7
 #define DELAY_CLOSE_COMMAND			2//60	// 1  //7
 #define DELAY_CLOSE_COMMAND1        20     //
-#define DELAY_CLOSE_COMMAND2        60//80     // ¸ø¶ú»úÓ²¼þ¸´Î»ÍêºóÖØÐÂ¸ø¶ú»úËÍ¹Ø¸ÇÖ¸Áî
-#define DELAY_PWROFF_COMMAND        300     // ÑÓÊ±15Ãë
-#define DELAY_PWROFF_COMMAND2       200     // ÑÓÊ±10Ãë
-#define DELAY_PWROFF_COMMAND3       240     // ÑÓÊ±12Ãë
+#define DELAY_CLOSE_COMMAND2        60//80     // ç»™è€³æœºç¡¬ä»¶å¤ä½å®ŒåŽé‡æ–°ç»™è€³æœºé€å…³ç›–æŒ‡ä»¤
+#define DELAY_PWROFF_COMMAND        300     // å»¶æ—¶15ç§’
+#define DELAY_PWROFF_COMMAND2       200     // å»¶æ—¶10ç§’
+#define DELAY_PWROFF_COMMAND3       240     // å»¶æ—¶12ç§’
 #define DELAY_PWROFF_COMMAND4		40
-#define EAR_TWS_WAIT_TIME			60		// ¶ú»úTWS×é¶ÓÖÐ£¬ÏÂÒ»¸öÃüÁîÐèÒªµÈ´ý3Ãë
+#define EAR_TWS_WAIT_TIME			60		// è€³æœºTWSç»„é˜Ÿä¸­ï¼Œä¸‹ä¸€ä¸ªå‘½ä»¤éœ€è¦ç­‰å¾…3ç§’
 
-#define EAR_FULL_TIME_LID_OPEN		10		// 500ms¿ª¸Ç£¬¶ú»úÂúµçÊ±¼ä
-#define EAR_FULL_TIME_LID_CLOSE		80 //10		// 4000ms¹Ø¸Ç£¬¶ú»úÂúµçÊ±¼ä
-#define EAR_FULL_TIME_BAT_LOW		10		// 500ms¿ª¸Ç£¬¶ú»úÍ£Ö¹³äµçÊ±¼ä
+#define EAR_FULL_TIME_LID_OPEN		10		// 500mså¼€ç›–ï¼Œè€³æœºæ»¡ç”µæ—¶é—´
+#define EAR_FULL_TIME_LID_CLOSE		80 //10		// 4000mså…³ç›–ï¼Œè€³æœºæ»¡ç”µæ—¶é—´
+#define EAR_FULL_TIME_BAT_LOW		10		// 500mså¼€ç›–ï¼Œè€³æœºåœæ­¢å……ç”µæ—¶é—´
 #define EAR_OUT_DET_TIME			3		// 150ms
 #define EAR_IN_DET_TIME				3		// 150ms
-// ¿ª¹Ø¸Ç·À¶¶Ê±¼äÒ»¶¨Òª±È¶ú»úÈë²Ö¼ì²â·À¶¶Ê±¼ä³¤£¬·ñÔò²åÍâµç¸´Î»ºó£¬²»»áÅÜ¿ª¹Ø¸ÇÁ÷³Ì
-#define LID_DET_TIME				4		// 200ms£¬¿ª¹Ø¸Ç·À¶¶Ê±¼ä
+// å¼€å…³ç›–é˜²æŠ–æ—¶é—´ä¸€å®šè¦æ¯”è€³æœºå…¥ä»“æ£€æµ‹é˜²æŠ–æ—¶é—´é•¿ï¼Œå¦åˆ™æ’å¤–ç”µå¤ä½åŽï¼Œä¸ä¼šè·‘å¼€å…³ç›–æµç¨‹
+#define LID_DET_TIME				4		// 200msï¼Œå¼€å…³ç›–é˜²æŠ–æ—¶é—´
 #endif
 
 #define CLOSE_STATUS    0

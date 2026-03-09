@@ -34,9 +34,17 @@
 #define ONEWIRE_CMD_GET_NTC_FLAG		0x7a	// 查询耳机NTC保护标志
 // #define ONEWIRE_CMD_RECORDING			0xe6	// 录音
 
-#define ONEWIRE_CMD_KEYEVENT			0xe8 //向2710发送按键事件
+#define ONEWIRE_CMD_RECORD_KEYEVENT			0xe8 //向2710发送按键事件
+#define ONEWIRE_CMD_RAIR_KEYEVENT			0xe7
 
 #define ONEWIRE_CMD_FAC_CMD				0x11	// pc command
+
+#define BT_CMD_KEY_STATE		0xe8//按键
+#define BT_CMD_PAIR_STATE		0xe9//配对
+#define BT_CMD_RECORD_STATE		0xec//录制
+#define BT_CMD_TRANS_STATE		0xed//翻译
+#define BT_CMD_PWR_STATE		0xeb//开机//关机
+#define BT_CMD_WAKEUP			0xea//唤醒帧
 
 #define CMD_GET_LR_ADDR          0
 #define CMD_SEND_LR_ADDR         8
@@ -120,5 +128,8 @@ uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size);
 
 void Task_BES2710_Reset(void);
 void BES2710_Write_Byte(uint8_t *wdata,uint8_t length);
+// void BES2710_Write_Byte(char *wdata,uint8_t length);
 void Send_BES_ResetCommand(uint8_t swLR);
+
+void BES2710_Receive_Command(void);
 #endif
