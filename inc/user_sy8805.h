@@ -205,9 +205,8 @@ typedef enum
 #define FAIL                1
 #define PASS                0
 
-// #define USB_CHARGING_FULL_CURRENT		ICC_SET_500mA	// USB充电全流（大于15度）
-// #define USB_CHARGING_HALF_CURRENT		ICC_SET_250mA	// USB充电半流（小于15度）
 #define USB_CHARGING_FULL_CURRENT		ICC_SET_600mA	// USB充电全流（大于15度）
+// #define USB_CHARGING_FULL_CURRENT		ICC_SET_1500mA	// USB充电全流（大于15度）
 #define USB_CHARGING_HALF_CURRENT		ICC_SET_300mA	// USB充电半流（小于15度）
 #define CHARGING_MIN_CURRENT			ICC_SET_40mA	// 充电最小电流
 

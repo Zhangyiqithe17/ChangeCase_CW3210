@@ -17,10 +17,10 @@ void Earphone_Recharge_en(uint8_t EP_n)
 	if(Earphone_putin_f[EP_n])// && Earphone_B_Stopf)
     {
     	if(EP_n == EP_L){
-			Earphone_Lpwroff_flag = 0;
+			Earphone_pwroff_flag[EP_L] = 0;
         	Earphone_L_recharge=1;  // 为了不亮灯
 		}else if(EP_n == EP_R){
-			Earphone_Rpwroff_flag = 0;
+			Earphone_pwroff_flag[EP_R] = 0;
         	Earphone_R_recharge=1;  // 为了不亮灯
 		}
         Earphone_In_Deal(EP_n,1);	// 插外电，关盖/开盖满电复充
@@ -229,6 +229,7 @@ void Task_Sleep_Process(void)
 	        // INT_Init();
 
 	    }
+        Set_BES2710_Sleep();
         // SY8805_ChargeEn(ClrBit);
 		SY8805_VDDbypass_En(1);
 

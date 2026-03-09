@@ -132,18 +132,7 @@ void Task_Key_Process(void)
             DisplayStatus = STATUS_IDLE;	
 #if 1
             if(key_id == 2){//pair按键三击，让2710关机
-                //\nAT+POFF\n 
-                BES2710_SendBuff[0] = 0xA;//"\n";
-                BES2710_SendBuff[1] = 0x41;//"A"
-                BES2710_SendBuff[2] = 0x54;//"T";//
-                BES2710_SendBuff[3] = 0x2B;//"+";//
-                // crc = cmd_checksum(BES2710_SendBuff,4);
-                BES2710_SendBuff[4] = 0x50;//"P";
-                BES2710_SendBuff[5] = 0x4F;//"O";
-                BES2710_SendBuff[6] = 0x46;//"F";
-                BES2710_SendBuff[7] = 0x46;//"F";
-                BES2710_SendBuff[8] = 0xA;//"\n";
-                BES2710_Write_Byte(&BES2710_SendBuff[0],9);
+                Set_BES2710_Sleep();
             }
 #endif
         }

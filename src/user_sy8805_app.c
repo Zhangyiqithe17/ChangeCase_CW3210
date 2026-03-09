@@ -47,6 +47,7 @@ void SY8805_BOOST_VOL_EN( uint8_t boost_timer_en)    // 开升压开关和左耳
 
 	Earphone_L_Stopf = 0;  
     Earphone_stop_cnt[EP_L] = 0;
+	Earphone_pwroff_flag[EP_L] = 0;
     if(boost_timer_en)
         sy8801_boost_timer[EP_L] = 0;// 设置左耳充电开始计时
 #ifdef ENABLE_PRINT_POGOPIN_BST
@@ -97,6 +98,7 @@ void SY8805_BOOST_VOR_EN( uint8_t boost_timer_en)    // 开升压开关和右耳
 
 	Earphone_R_Stopf = 0;  
     Earphone_stop_cnt[EP_R] = 0;
+	Earphone_pwroff_flag[EP_R] = 0;
     if(boost_timer_en)
         sy8801_boost_timer[EP_R] = 0;// 设置左耳充电开始计时
 #ifdef ENABLE_PRINT_POGOPIN_BST
@@ -130,6 +132,8 @@ void SY8805_BOOST_VOLR_EN(void)   // 开升压开关和左右耳5V
     SY8805_BOOST_En(SetBit);
     // 打开VOL,VOLR输出
     SY8805_VOX_POW_En(SetBit, SetBit);
+	Earphone_pwroff_flag[EP_L] = 0;
+	Earphone_pwroff_flag[EP_R] = 0;
 #ifdef ENABLE_PRINT_POGOPIN_BST
 	printf("bst VOLR EN\n");
 #endif
@@ -290,6 +294,7 @@ void SY8805_IQR_Handle(void)
 						Earphone_OCPf = 1; // 设置耳机过流保护标志 			
 						// 关5V输出
 						SY8805_BOOST_VOLR_DI();
+						printf(" ocp..");
 	                }
 	            }  
 	            else

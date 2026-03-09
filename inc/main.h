@@ -702,8 +702,9 @@ extern uint8_t Earphone_caseinfo_delay[];
 extern uint8_t Earphone_reset_delay[];
 #endif
 extern uint8_t Earphone_hall_delay[];
-extern uint8_t Earphone_Lpwroff_flag;
-extern uint8_t Earphone_Rpwroff_flag;
+// extern uint8_t Earphone_Lpwroff_flag;
+// extern uint8_t Earphone_Rpwroff_flag;
+extern uint8_t Earphone_pwroff_flag[];
 extern uint16_t xEarphone_pwroff_delay[];  
 
 extern uint8_t Earphone_L_recharge;  
@@ -798,6 +799,7 @@ extern uint8_t BT_Pair_St;
 extern uint8_t BT_PWRON_St;
 extern uint8_t Cmd_2710;
 extern uint8_t Sta_2710;
+extern char BES2710_SendBuff[];
 ///////////////ADC Battery////////////////////
 extern float BatteryValue;    // 电池电压值
 extern uint16_t BatteryVoltage;	// 电池电压ADC值

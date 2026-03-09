@@ -237,7 +237,7 @@ int32_t main(void)
                 ATIM_1000ms_f = FALSE;
                 SY8805_Case_Charge_Setting();
                 Debug_print();
-                // Task_Sleep_Process();
+                Task_Sleep_Process();
                 if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
                     ///每秒发一次
                     if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){

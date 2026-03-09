@@ -27,10 +27,12 @@ uint8_t BatteryEarPrecent;
 void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 {
     COMM_TX1_ENABLE;//
-    SysTickDelay(30);
+    COMM_TX1_SETLOW;
+    // SysTickDelay(30);
+    SysTickDelay(5);
     UART_SendBuff(COMM_TX1_UARTx, wdata,length);
     while(UART_GetFlagStatus(COMM_TX1_UARTx, UART_FLAG_TXE) == RESET);
-    // PA03_AFx_GPIO();
+    COMM_TX1_SETLOW;
     COMM_TX1_DISABLE;
     SysTickDelay(2);
 }
@@ -60,7 +62,21 @@ void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
     // COMM_RX2_DISABLE;
     UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TRX,UART_DOUBLE);    
 }
-
+void Set_BES2710_Sleep(void)
+{
+    //\nAT+POFF\n 
+    BES2710_SendBuff[0] = 0xA;//"\n";
+    BES2710_SendBuff[1] = 0x41;//"A"
+    BES2710_SendBuff[2] = 0x54;//"T";//
+    BES2710_SendBuff[3] = 0x2B;//"+";//
+    // crc = cmd_checksum(BES2710_SendBuff,4);
+    BES2710_SendBuff[4] = 0x50;//"P";
+    BES2710_SendBuff[5] = 0x4F;//"O";
+    BES2710_SendBuff[6] = 0x46;//"F";
+    BES2710_SendBuff[7] = 0x46;//"F";
+    BES2710_SendBuff[8] = 0xA;//"\n";
+    BES2710_Write_Byte(&BES2710_SendBuff[0],9);
+}
 void BES2710_Receive_Command(void)
 {
     uint8_t i;
@@ -546,6 +562,13 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                             }
                                 
                             break;
+                        case ONEWIRE_CMD_POWEROFF:
+                            if(chx_sel==OnlyCh1){
+
+                            }else if(chx_sel==OnlyCh2){
+
+                            }
+                            break;
                     }
                 }
                 
@@ -941,25 +964,16 @@ void ICP_UART_ReCommand(void)
                     Earphone_charge_delay[EP_L]=DELAY_PAIR_COMMAND2;
                     Earphone_charge_delay[EP_R]=DELAY_PAIR_COMMAND2;
                 }
-				else if(icp_cmdtype==CMD_SEND_L_PWROFF)
-				{
-					Earphone_Lpwroff_flag = 1;
-				#if 0//def CASE_POGOPIN_OUT0V_ENABLE
-					Pogopin_output_TrCom0V(0);
-				#endif
-				}
-				else if(icp_cmdtype==CMD_SEND_R_PWROFF)
-				{
-					Earphone_Rpwroff_flag = 1;
-				#if 0//def CASE_POGOPIN_OUT0V_ENABLE
-					Pogopin_output_TrCom0V(1);
-				#endif
-				}
-				//else if(icp_cmdtype==CMD_SEND_LR_PWROFF)
-				//{
-				//	Earphone_Lpwroff_flag = 1;
-				//	Earphone_Rpwroff_flag = 1;
-				//}
+				// else if(icp_cmdtype==CMD_SEND_L_PWROFF)
+				// {
+				// 	Earphone_pwroff_flag[EP_L] = 1;
+
+				// }
+				// else if(icp_cmdtype==CMD_SEND_R_PWROFF)
+				// {
+				// 	Earphone_pwroff_flag[EP_R] = 1;
+				// }
+				
                 ICP_UART_ReCommand_Rst();  
                 Earphone_cmd_Fail = 0;              
             }

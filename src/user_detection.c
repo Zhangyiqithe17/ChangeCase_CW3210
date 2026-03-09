@@ -21,8 +21,9 @@ uint8_t Earphone_reset_delay[2];
 #endif
 uint8_t Earphone_hall_delay[2];
 
-uint8_t Earphone_Lpwroff_flag;
-uint8_t Earphone_Rpwroff_flag;
+// uint8_t Earphone_Lpwroff_flag;
+// uint8_t Earphone_Rpwroff_flag;
+uint8_t Earphone_pwroff_flag[2];
 uint16_t Earphone_pwroff_delay[2];  
 
 uint8_t Earphone_L_recharge;  
@@ -214,7 +215,7 @@ void Task_Hall_Scan(void)
                 if(Earphone_putin_f[EP_L])
                 {               
                     Clr_All_Delay(EP_L); 
-					Earphone_Lpwroff_flag=0;
+					Earphone_pwroff_flag[EP_L]=0;
                     if(Earphone_L_Stopf)
                     {
                     	// 左耳在盒内满电关机了，先给5V激活耳机，然后延时送开盖命令
@@ -233,7 +234,7 @@ void Task_Hall_Scan(void)
                 if(Earphone_putin_f[EP_R])
                 {              
                     Clr_All_Delay(EP_R);
-					Earphone_Rpwroff_flag=0;
+					Earphone_pwroff_flag[EP_R]=0;
                     if(Earphone_R_Stopf)
                     {
                     	// 右耳在盒内满电关机了，先给5V激活耳机，然后延时送开盖命令
@@ -517,6 +518,7 @@ void Ep_Det_Charge_State(uint8_t EP_n)
         || (Batterylow && BatterylowDelay==0) //仓低电
         || (sy8801_boost_timer[EP_n]>=EAR_CHARGING_TIMESUM && sy8801_boost_timer[EP_n]!=0xffff)
         //|| sy8805_st_bBoosterr)    //充电超时  
+        // || (Hall_Status==OPEN_STATUS)
         || boosterr)    //充电超时 
 
     {
@@ -730,9 +732,9 @@ void Earphone_In_And_Out_Detection(void)
 	if(Earphone_ntc_alarm)
 	{
 		// 设置升压输出
-		if(Earphone_putin_f[EP_L] && Earphone_L_Stopf && Earphone_Lpwroff_flag==0)
+		if(Earphone_putin_f[EP_L] && Earphone_L_Stopf && Earphone_pwroff_flag[EP_L]==0)
 			SY8805_BOOST_VOL_EN(1);
-		if(Earphone_putin_f[EP_R] && Earphone_R_Stopf && Earphone_Rpwroff_flag==0)
+		if(Earphone_putin_f[EP_R] && Earphone_R_Stopf && Earphone_pwroff_flag[EP_R]==0)
 			SY8805_BOOST_VOR_EN(1);
 		// 耳机NTC保护了，保持5V输出，等待温度下降，耳机恢复充电
 		if((!Earphone_ntc_alarm_timeout))
@@ -1116,39 +1118,6 @@ void Earphone_In_And_Out_Detection(void)
         if(Earphone_putin_f[EP_L])
         {
             Send_Open_or_Close_Lid_cmd(EP_L);
-// #if 0//def CONFIG_ENABLE_CASEINFO_CMD
-//             if(Earphone_caseinfo_delay[EP_L])
-//             {
-//                 Earphone_caseinfo_delay[EP_L]--;
-//                 if(Earphone_caseinfo_delay[EP_L]==0)
-//                 {
-//                     if(Earphone_putin_f[1-EP_L]==0)
-//                     {                   
-//                         if(Hall_Status==OPEN_STATUS)                       
-//                             ICP_UART_Command(CMD_SEND_L_OPEN); 
-// 						else
-// 							ICP_UART_Command(CMD_SEND_L_CLOSE);
-//                     }
-//                 }
-//             }
-// #endif
-//             if(Earphone_hall_delay[EP_L])
-//             {
-//                 // OPEN/CLOSE                                    
-//                 Earphone_hall_delay[EP_L]--;              
-//                 if(Earphone_hall_delay[EP_L]==0)
-//                 {                         
-//                     if(Earphone_putin_f[1-EP_L]==0)
-//                     {
-//                         // 右耳不存在，单送左耳开、关盖指令
-//                     	if(Hall_Status==OPEN_STATUS)            		               
-//                         	ICP_UART_Command(CMD_SEND_L_OPEN);  	// 给左耳送open命令   
-//                         else
-//         					ICP_UART_Command(CMD_SEND_L_CLOSE);  	// 给左耳送close命令   
-//                     }
-//                 }         
-//             }
-
             if(Earphone_pwroff_delay[EP_L])
             {               
                 Earphone_pwroff_delay[EP_L]--;              
@@ -1166,10 +1135,7 @@ void Earphone_In_And_Out_Detection(void)
 						else 
 	                    {
 	                        ICP_UART_Command(CMD_SEND_L_PWROFF);  	// 给左耳送关机命令  
-							Earphone_Lpwroff_flag = UART0_rx_succ;	// 设置左耳关机标志
-						#if 0//def CASE_POGOPIN_OUT0V_ENABLE
-							Pogopin_output_TrCom0V(0);
-						#endif
+							// Earphone_pwroff_flag[EP_L] = UART0_rx_succ;	// 设置左耳关机标志
 						}
                 	}
                 }         
@@ -1191,66 +1157,6 @@ void Earphone_In_And_Out_Detection(void)
         if(Earphone_putin_f[EP_R])
         {
             Send_Open_or_Close_Lid_cmd(EP_R);
-// #if 0//def CONFIG_ENABLE_CASEINFO_CMD
-//             if(Earphone_caseinfo_delay[EP_R])
-//             {
-//                 Earphone_caseinfo_delay[EP_R]--;
-//                 if(Earphone_caseinfo_delay[EP_R]==0)
-//                 {
-//                 	if(Earphone_putin_f[1-EP_R]==0) 
-//                 	{
-//                     	if(Hall_Status==OPEN_STATUS)                   	                           
-//                             ICP_UART_Command(CMD_SEND_R_OPEN); 
-//                         else        
-// 							ICP_UART_Command(CMD_SEND_R_CLOSE);       
-//                     }
-// 					else
-// 					{
-// 						if(Hall_Status==OPEN_STATUS)
-//                     	   	ICP_UART_Command(CMD_SEND_LR_OPEN);  	
-//                         else
-//     					    ICP_UART_Command(CMD_SEND_LR_CLOSE);
-// 					}
-//                 }
-//             }
-// #endif
-//             if(Earphone_hall_delay[EP_R])
-//             {
-//                 // OPEN/CLOSE                                      
-//                 Earphone_hall_delay[EP_R]--;              
-//                 if(Earphone_hall_delay[EP_R]==0)
-//                 {                 
-//                     if(Earphone_putin_f[1-EP_R]==0)
-//                     {
-//                         // 左耳不存在，单送右耳开/关盖指令
-//                         if(Hall_Status==OPEN_STATUS)
-//                     	    ICP_UART_Command(CMD_SEND_L_OPEN + EP_R);	// 给右耳送open命令 
-//                         else
-//     					    ICP_UART_Command(CMD_SEND_L_CLOSE + EP_R);  	// 给右耳送close命令    
-//                     }
-//                     else
-//                     {
-//                         // 左耳存在，左右耳同时送开/关盖指令
-//                         if(Hall_Status==OPEN_STATUS)
-//                     	    ICP_UART_Command(CMD_SEND_LR_OPEN);	// 给左右耳送open命令 
-//                         else
-//                         {
-//     					    ICP_UART_Command(CMD_SEND_LR_CLOSE);  	// 给左右耳送close命令   					    
-//     					    if(UART0_rx_succ 
-// #ifdef ENABLE_BES_COMMAND_TO_EARPHONE								
-// 								&& Earphone_reset_delay[EP_R]
-// #endif
-// 							)
-//                             {
-//                                 // 双耳发关盖命令成功后，接着送组队命令
-//                                 Earphone_charge_delay[EP_L]=DELAY_PAIR_COMMAND2;
-//                                 Earphone_charge_delay[EP_R]=DELAY_PAIR_COMMAND2;
-//                             }
-//                         }
-//                     }
-                    
-//                 }        
-//             }
             if(Earphone_pwroff_delay[EP_R])
             {               
                 Earphone_pwroff_delay[EP_R]--;              
@@ -1268,10 +1174,7 @@ void Earphone_In_And_Out_Detection(void)
 						else 
 	                    {
 	                        ICP_UART_Command(CMD_SEND_R_PWROFF);  	// 给右耳送关机命令                        
-							Earphone_Rpwroff_flag = UART0_rx_succ;
-						#if 0//def CASE_POGOPIN_OUT0V_ENABLE
-							Pogopin_output_TrCom0V(1);
-						#endif
+							// Earphone_pwroff_flag[EP_R] = UART0_rx_succ;
 						}
                 	}
                 }         
