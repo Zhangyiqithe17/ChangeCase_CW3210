@@ -54,7 +54,6 @@
 // void NVIC_Configuration(void);
 void UART_SendString(UART_TypeDef *UARTx, char *String);
 void ATIM_IRQHandlerCallBack(void);
-void SYSCTRL_Configuration(void);
 // void ADC_Detction(void);
 /******************************************************************************
  * Local variable definitions ('static')                                      *

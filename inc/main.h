@@ -827,6 +827,8 @@ extern uint8_t FACTORY_RX_END;
 extern uint8_t Trans_rxbuff_num;
 extern uint8_t Trans_rxwait_flag;//置1表示正在等上位机发送完数据
 // extern uint8_t Fac_Send_Cmd;
+
+extern void SYSCTRL_Configuration(void);
 #ifdef __cplusplus
 }
 #endif

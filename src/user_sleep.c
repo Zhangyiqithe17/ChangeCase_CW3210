@@ -131,13 +131,27 @@ void Gpio_Sleep_config(void)
     PA04_SETLOW();//
     // PA04_SETHIGH();
 #endif
+
 /////IIC
-#if 1
-    //// IIC_Configuration(IIC1);
-    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
+#if 0//原始
+    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);   
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+    // PA05_SETHIGH();////
+    // PA06_SETHIGH();////
+    PA05_SETLOW();////
+    PA06_SETLOW();////
+#elif 0
+    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);   
+    GPIO_InitStructure.Mode = GPIO_MODE_ANALOG;////
+    GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+#elif 1
+    GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);   
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;////
+    GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+    PA05_SETHIGH();////
+    PA06_SETHIGH();////
 #endif
 
 #if 0//是否设定似乎没差别
@@ -226,7 +240,7 @@ void Task_Sleep_Process(void)
         // DisplayStatus = STATUS_IDLE;
 		Batterylowcnt = 0;
 //        Batterypoweroffcnt = 0;
-        SY8805_VDDbypass_En(1);
+        
 		if(Batterypoweroff /*|| Hall_Status==CLOSE_STATUS*/)  //充电仓低电关机
 	    {   
             SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
@@ -236,12 +250,13 @@ void Task_Sleep_Process(void)
 	    {
 
 	    }
+        SY8805_VDDbypass_En(1);
         //关闭8805的通讯功能
-        SY8805_VOX_COMM_En(ClrBit,ClrBit);
-        ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x40);
+        SY8805_VOX_COMM_En(ClrBit,ClrBit);//与耳机通讯时会对应开启
+        ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x43);//0x40
         printf("sta:%x ",ICP_Read(SY8805_ADDR,RegAddr_SY8805_ChipSTA));
         // Set_BES2710_Sleep();//不能待机前让2710也待机，否则会造成无法唤醒、功耗高等问题
-        // SY8805_ChargeEn(ClrBit);
+        SY8805_ChargeEn(ClrBit);
 		
         //IO口设置
 		//=======================================
@@ -270,6 +285,7 @@ void Task_Sleep_Process(void)
         __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
         __SYSCTRL_UART1_CLK_DISABLE();
         __SYSCTRL_UART2_CLK_DISABLE();//
+        SYSCTRL_HSI_Disable();//
         SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
         DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
 
@@ -292,15 +308,16 @@ void Task_Sleep_Process(void)
                 __SYSCTRL_UART1_CLK_ENABLE();
                 __SYSCTRL_UART2_CLK_ENABLE();
                 __SYSCTRL_GPIOA_CLK_ENABLE();
-
+                SYSCTRL_Configuration();
                 ATIM_Configuration();
                 UART_ITConfig(CW_UART1, UART_IT_RC, ENABLE); 
                 GPIO_Configuration();
                 SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
                 LED_IIC_Set();
-                // SY8805_ChargeEn(SetBit);
-                ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x74);
+                SY8805_ChargeEn(SetBit);
+                SY8805_InitFun();
+                // ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x74);
                 printf("wake up ");
                 break;
             }               
