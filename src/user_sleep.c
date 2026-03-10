@@ -43,7 +43,8 @@ void Gpio_Sleep_config(void)
 #else
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
     // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
     // PA03_SETHIGH();
     COMM_TX2_DISABLE;
@@ -52,18 +53,12 @@ void Gpio_Sleep_config(void)
     //BES2710
 #if 1 //800mA
 
-#if 0//原始
-    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-#else
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    // PB01_SETHIGH();
-#endif
+    PB01_SETHIGH();
 
 #if 1//原
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
@@ -121,17 +116,16 @@ void Gpio_Sleep_config(void)
     // PB03_SETLOW();//x
 
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_POWER_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
-    // GPIO_InitStructure.Pins = Pin_to_Pin(NTC_POWER_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
     // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
-    // PB00_SETHIGH();
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
+    // PB06_SETHIGH();
 
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
-    // PB01_SETHIGH();
+    // PB05_SETHIGH();
     PB05_SETLOW();
 #endif
 
@@ -140,8 +134,16 @@ void Gpio_Sleep_config(void)
     GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
     // PB01_SETHIGH();
     PB04_SETLOW();
-    // PA04_SETLOW();//LED_ON拉高
 
+////LED_ON
+#if 0
+    GPIO_InitStructure.Pins = Pin_to_Pin(LED_ON_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
+    // PA04_SETLOW();//LED_ON拉高
+#endif
+/////IIC
 #if 1
     //// IIC_Configuration(IIC1);
     GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);
@@ -182,6 +184,7 @@ void Task_Sleep_Process(void)
 			// 进入sleep倒计时时间未到
 	        return;
 	    }	
+#if 1
 	    if(Earphone_putin_f[EP_L] && Earphone_L_Stopf == 0)
 	    {
 			// 充电盒正在给耳机充电
@@ -192,6 +195,14 @@ void Task_Sleep_Process(void)
             // 充电盒正在给耳机充电      
             return;
         }
+// #else
+//         if(!Earphone_pwroff_flag[EP_L] && Earphone_putin_f[EP_L]){//在仓且未关机
+//             return;
+//         }
+//         if(!Earphone_pwroff_flag[EP_R] && Earphone_putin_f[EP_R]){//在仓且未关机
+//             return;
+//         }
+#endif
 		
         if(Earphone_OCPf)// || icp_record_flag)
         {
@@ -284,7 +295,8 @@ void Task_Sleep_Process(void)
                 SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
                 LED_IIC_Set();
-                printf("wake up");
+                // SY8805_ChargeEn(SetBit);
+                printf("wake up ");
                 break;
             }               
         }

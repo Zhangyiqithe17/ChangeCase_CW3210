@@ -564,9 +564,9 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                             break;
                         case ONEWIRE_CMD_POWEROFF:
                             if(chx_sel==OnlyCh1){
-
+                                Earphone_pwroff_flag[EP_L] = 1;
                             }else if(chx_sel==OnlyCh2){
-
+                                Earphone_pwroff_flag[EP_R] = 1;
                             }
                             break;
                     }
