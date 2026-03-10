@@ -226,9 +226,7 @@ void Task_Sleep_Process(void)
         // DisplayStatus = STATUS_IDLE;
 		Batterylowcnt = 0;
 //        Batterypoweroffcnt = 0;
-        // if(Hall_Status==CLOSE_STATUS)
-		//     SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V	
-		//while(1);
+        SY8805_VDDbypass_En(1);
 		if(Batterypoweroff /*|| Hall_Status==CLOSE_STATUS*/)  //充电仓低电关机
 	    {   
             SY8805_I2C_CMD(I2C_CMD_EnterShipmode);	// 进入船运，mcu将断电，pogopin->0V
@@ -236,20 +234,21 @@ void Task_Sleep_Process(void)
 	    }
 	    else
 	    {
-	        // INT_Init();
 
 	    }
+        //关闭8805的通讯功能
+        SY8805_VOX_COMM_En(ClrBit,ClrBit);
+        ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x40);
+        printf("sta:%x ",ICP_Read(SY8805_ADDR,RegAddr_SY8805_ChipSTA));
         // Set_BES2710_Sleep();//不能待机前让2710也待机，否则会造成无法唤醒、功耗高等问题
-        SY8805_ChargeEn(ClrBit);
-		SY8805_VDDbypass_En(1);
-
-        //关闭各个模块
-
-	 	//=======================================
+        // SY8805_ChargeEn(ClrBit);
+		
         //IO口设置
 		//=======================================
-        // 
-        
+        Gpio_Sleep_config();
+
+        //关闭各个模块
+	 	//=======================================        
         // GPIO_GPIO2RST();
         ADC_DeInit();
         ADC_Disable();
@@ -260,24 +259,23 @@ void Task_Sleep_Process(void)
         if(!Batterypoweroff)
             printf("sleep:%d %d\r\n",Batterypoweroff,CH_IQR_Wakeup_f);
 #endif
-        Gpio_Sleep_config();
-        // __SYSCTRL_ADC_CLK_DISABLE();
-        // __SYSCTRL_GTIM1_CLK_DISABLE();
-        // __SYSCTRL_ATIM_CLK_DISABLE();
-        // __SYSCTRL_GPIOB_CLK_DISABLE();//ok
-        // __SYSCTRL_GPIOA_CLK_DISABLE();//ok
-        // __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
-        // __SYSCTRL_UART1_CLK_DISABLE();//no
-
-        // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
-        // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
+        
+        __SYSCTRL_ADC_CLK_DISABLE();
+        __SYSCTRL_GTIM1_CLK_DISABLE();
+        __SYSCTRL_ATIM_CLK_DISABLE();//
+        __SYSCTRL_GPIOA_CLK_DISABLE();
+#if 0//GPIOB CLK必须使能，才能接收到中断
+        // __SYSCTRL_GPIOB_CLK_DISABLE();//ok     
+#endif
+        __SYSCTRL_I2C_CLK_DISABLE(); //使能IIC模块时钟 no
+        __SYSCTRL_UART1_CLK_DISABLE();
+        __SYSCTRL_UART2_CLK_DISABLE();//
+        SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
+        DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
 
         GPIO_GPIO2RST();
-        // ATIM_DeInit();
-        // ATIM_Cmd(DISABLE);
-        // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, DISABLE);
-        // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, DISABLE);
-        // __SYSCTRL_I2C_CLK_DISABLE();
+        ATIM_DeInit();
+        ATIM_Cmd(DISABLE);
         while(SleepTimer == 0){   
             // SCB->SCR = 0x04;
             // __WFI();
@@ -285,16 +283,24 @@ void Task_Sleep_Process(void)
             SYSCTRL_GotoDeepSleep();
             if(CH_IQR_Wakeup_f){
                 SleepTimer = DELAY_TO_SLEEP;
-                // SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
-                // DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
-                // __SYSCTRL_I2C_CLK_ENABLE();
-                // ATIM_Configuration();
+                __SYSCTRL_GTIM1_CLK_ENABLE();
+                __SYSCTRL_ATIM_CLK_ENABLE();//
+                SYSCTRL_AHBPeriphClk_Enable(DEBUG_UART_GPIO_CLK, ENABLE);
+                DEBUG_UART_APBClkENx(DEBUG_UART_CLK, ENABLE);
+                __SYSCTRL_I2C_CLK_ENABLE();
+                __SYSCTRL_ADC_CLK_ENABLE();
+                __SYSCTRL_UART1_CLK_ENABLE();
+                __SYSCTRL_UART2_CLK_ENABLE();
+                __SYSCTRL_GPIOA_CLK_ENABLE();
+
+                ATIM_Configuration();
                 UART_ITConfig(CW_UART1, UART_IT_RC, ENABLE); 
                 GPIO_Configuration();
                 SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
                 LED_IIC_Set();
-                SY8805_ChargeEn(SetBit);
+                // SY8805_ChargeEn(SetBit);
+                ICP_Write(SY8805_ADDR,RegAddr_SY8805_VOX_Conf, 0x74);
                 printf("wake up ");
                 break;
             }               
