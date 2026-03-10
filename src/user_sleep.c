@@ -34,21 +34,15 @@ void Earphone_Recharge_en(uint8_t EP_n)
 void Gpio_Sleep_config(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-#if 0
-    ///////uart初始化
+////DEBUG TX
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;////输出高，和上拉输入差别不大
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
-#else
-    GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//DEBUG_UART_TX_GPIO_PIN;//DEBUG_TX_PIN
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
     // PA03_SETHIGH();
+    PA03_SETLOW();////输出高和低，功耗上差距不大
     COMM_TX2_DISABLE;
-#endif
 
     //BES2710
 #if 1 //800mA
@@ -59,22 +53,15 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
     PB01_SETHIGH();
+    // PB01_SETLOW();//输出低电平 功耗高很多
 
-#if 1//原
+//TX2
     GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//输入，带不带上拉都差距不大
     GPIO_InitStructure.IT = GPIO_IT_FALLING;
     GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
-#else
-    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
-    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_RX2_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    // GPIO_Init(Pin_to_Port(COMM_RX2_PIN), &GPIO_InitStructure);
-    // // PB06_SETLOW();
-    // PB06_SETHIGH();
-#endif
+
     COMM_TX2_DISABLE;
     COMM_RX2_DISABLE;
     // COMM_TX2_ENABLE;//使能TX 看log
@@ -93,6 +80,7 @@ void Gpio_Sleep_config(void)
     BT_OFF_SET_LOW;
     // BT_ON_SET_HIGH;
 #endif
+
 #if 0
     GPIO_InitStructure.Pins = Pin_to_Pin(BT_RST_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
@@ -106,42 +94,42 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     GPIO_Init(Pin_to_Port(NTC_PIN), &GPIO_InitStructure);
 #else
-    // GPIO_InitStructure.Pins = Pin_to_Pin(XSEN_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_Init(Pin_to_Port(XSEN_PIN), &GPIO_InitStructure);
     GPIO_InitStructure.Pins = Pin_to_Pin(XSEN_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////上拉输入或输出高，功耗差距不大
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;////
     GPIO_Init(Pin_to_Port(XSEN_PIN), &GPIO_InitStructure);
-    PB03_SETHIGH();
+    // PB03_SETHIGH();
     // PB03_SETLOW();//x
 
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_POWER_PIN);
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT;
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;////
+    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////
     GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
-    // PB06_SETHIGH();
+    // PB06_SETHIGH();////x
+    // PB06_SETLOW();//x 输出低电平，功耗更高
 
     GPIO_InitStructure.Pins = Pin_to_Pin(NTC_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;////
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////和输出高电平差不多功耗
     GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
-    // PB05_SETHIGH();
-    PB05_SETLOW();
+    PB05_SETHIGH();////
+    // PB05_SETLOW();//功耗更高
 #endif
 
     GPIO_InitStructure.Pins = Pin_to_Pin(RSTN_PIN);
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
-    // PB01_SETHIGH();
-    PB04_SETLOW();
+    PB04_SETLOW();//要低电平让LED ic待机
 
 ////LED_ON
-#if 0
+#if 1
     GPIO_InitStructure.Pins = Pin_to_Pin(LED_ON_PIN);
-    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;//x 待机功耗反而更高
     GPIO_Init(Pin_to_Port(RSTN_PIN), &GPIO_InitStructure);
-    // PA04_SETLOW();//LED_ON拉高
+    PA04_SETLOW();//
+    // PA04_SETHIGH();
 #endif
 /////IIC
 #if 1
@@ -150,6 +138,17 @@ void Gpio_Sleep_config(void)
     GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
     // GPIO_Init(I2C1_SCL_GPIO_PORT, &GPIO_InitStructure);
     GPIO_Init(Pin_to_Port(IIC1_SDA_PIN), &GPIO_InitStructure);
+#endif
+
+#if 0//是否设定似乎没差别
+    GPIO_InitStructure.Pins = Pin_to_Pin(PA07) | Pin_to_Pin(PA08);
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_Init(Pin_to_Port(PA07), &GPIO_InitStructure);
+    // PA07_SETLOW();////
+    // PA08_SETLOW();////
+    PA07_SETHIGH();////
+    PA08_SETHIGH();////
 #endif
 }
 
@@ -240,8 +239,8 @@ void Task_Sleep_Process(void)
 	        // INT_Init();
 
 	    }
-        Set_BES2710_Sleep();
-        // SY8805_ChargeEn(ClrBit);
+        // Set_BES2710_Sleep();//不能待机前让2710也待机，否则会造成无法唤醒、功耗高等问题
+        SY8805_ChargeEn(ClrBit);
 		SY8805_VDDbypass_En(1);
 
         //关闭各个模块
@@ -295,7 +294,7 @@ void Task_Sleep_Process(void)
                 SY8805_VDDbypass_En(0);
                 ADC_Init_Configuartion(); 
                 LED_IIC_Set();
-                // SY8805_ChargeEn(SetBit);
+                SY8805_ChargeEn(SetBit);
                 printf("wake up ");
                 break;
             }               
