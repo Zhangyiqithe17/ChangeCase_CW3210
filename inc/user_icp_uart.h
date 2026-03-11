@@ -41,10 +41,11 @@
 
 #define BT_CMD_KEY_STATE		0xe8//按键
 #define BT_CMD_PAIR_STATE		0xe9//配对
+#define BT_CMD_WAKEUP			0xea//唤醒帧
+#define BT_CMD_PWR_STATE		0xeb//开机//关机
 #define BT_CMD_RECORD_STATE		0xec//录制
 #define BT_CMD_TRANS_STATE		0xed//翻译
-#define BT_CMD_PWR_STATE		0xeb//开机//关机
-#define BT_CMD_WAKEUP			0xea//唤醒帧
+#define BT_CMD_MAX				0xed
 
 #define CMD_GET_LR_ADDR          0
 #define CMD_SEND_LR_ADDR         8

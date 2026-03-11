@@ -101,6 +101,7 @@ unsigned char ATIM_1000ms_f;
 unsigned char ATIM_50ms_f;
 unsigned char ATIM_20ms_f;
 unsigned char ATIM_5ms_f;
+unsigned char ATIM_2ms_f;
 unsigned char ATIM_500ms_f;
 
 
@@ -207,6 +208,10 @@ int32_t main(void)
 		else 
 #endif
         {
+            if(ATIM_2ms_f){
+                ATIM_2ms_f = FALSE;
+                BES2710_Receive_Command();//2710回复
+            }
             if(ATIM_20ms_f){
                 ATIM_20ms_f = FALSE; 
                 if(BES2710_Reset_f){
@@ -223,13 +228,14 @@ int32_t main(void)
                 Task_Hall_Scan();
                 Task_USB_Scan();
                 Task_BES2710_Reset();
-                Task_Breath_LED();
-                BES2710_Receive_Command();
+                Task_Display_Led();
+                // Task_Breath_LED();
+                // BES2710_Receive_Command();//2710回复
             }
             if(ATIM_500ms_f){
                 ATIM_500ms_f = FALSE;
                 ICP_UART_ReCommand();   // 重发命令
-                Task_Display_Led();
+                // Task_Display_Led();
                 // printf("T:%d ",GetTick());                
             }
             if(ATIM_1000ms_f){
@@ -308,6 +314,9 @@ void ATIM_IRQHandlerCallBack(void)
             }
         }
 #endif
+        if(ATIM_count && ATIM_count%2 == 0){
+            ATIM_2ms_f = TRUE;
+        }
         if(ATIM_count && ATIM_count%5 == 0){
             ATIM_5ms_f = TRUE;
         }

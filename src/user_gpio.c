@@ -104,14 +104,12 @@ void Gpio_icp_uart_config(void)
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     ////1、UART1的通信引脚配置---PA03，开漏输出
     //TX1
-    // GPIO_WritePin(COMM_UART_TX1_GPIO_PORT, COMM_UART_TX1_GPIO_PIN,GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
+    
     GPIO_WritePin(Pin_to_Port(DEBUG_TX_PIN), Pin_to_Pin(DEBUG_TX_PIN),GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲
     GPIO_InitStructure.Pins = Pin_to_Pin(DEBUG_TX_PIN);//COMM_UART_TX1_GPIO_PIN;
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;//开漏输出
-    // GPIO_Init(COMM_UART_TX1_GPIO_PORT, &GPIO_InitStructure);
     GPIO_Init(Pin_to_Port(DEBUG_TX_PIN), &GPIO_InitStructure);
-     //UART TX RX 复用
-    // PA03_AFx_UART2TXD();//COMM_TX1_DISABLE
+
     COMM_TX1_ENABLE;
 
     // GPIO_WritePin(Pin_to_Port(COMM_TX2_PIN), Pin_to_Pin(COMM_TX2_PIN),GPIO_Pin_SET);    // 设置TXD的默认电平为高，空闲

@@ -40,27 +40,26 @@ void UART_Write_Byte(uint8_t *wdata,uint8_t length)
 void BES2710_Write_Byte(uint8_t *wdata,uint8_t length)
 // void BES2710_Write_Byte(char *wdata,uint8_t length)
 {
-    GPIO_InitTypeDef GPIO_InitStructure = {0};
+    // GPIO_InitTypeDef GPIO_InitStructure = {0};
 
     COMM_TX2_ENABLE;//
     COMM_TX2_SETLOW;
-    SysTickDelay(5);
-    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TX,UART_DOUBLE);
+    SysTickDelay(2);
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);//COMM_TX2_PIN
+    // GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
+    // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+    UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TRX,UART_DOUBLE);
   
     UART_SendBuff(COMM_TX2_UARTx, wdata,length);
     while(UART_GetFlagStatus(COMM_TX2_UARTx , UART_FLAG_TXE) == RESET);
     COMM_TX2_SETLOW;
-    SysTickDelay(30);
+    // SysTickDelay(1);
 
-    GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
-    GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
-    GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
-    // COMM_TX2_DISABLE;
-    // COMM_RX2_DISABLE;
-    UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TRX,UART_DOUBLE);    
+    // GPIO_InitStructure.Pins = Pin_to_Pin(COMM_TX2_PIN);
+    // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;
+    // GPIO_Init(Pin_to_Port(COMM_TX2_PIN), &GPIO_InitStructure);
+    
+    // UART_mode_Set(COMM_TX2_UARTx,DIRECTION_TRX,UART_DOUBLE);    
 }
 void Set_BES2710_Sleep(void)
 {
@@ -76,75 +75,136 @@ void Set_BES2710_Sleep(void)
     BES2710_SendBuff[7] = 0x46;//"F";
     BES2710_SendBuff[8] = 0xA;//"\n";
     BES2710_Write_Byte(&BES2710_SendBuff[0],9);
+    memset(BES2710_SendBuff, 0, sizeof((char *)BES2710_SendBuff)); // 将数组的每个字节设置为 '0'
+}
+
+uint8_t Find_cmd(uint8_t cmd)
+{
+    uint8_t i=0;
+    while(i<20){
+        if(bt_return_buff[i] == cmd){  
+            if(bt_return_buff[i+1] >= 0xe7 && bt_return_buff[i+1] <= BT_CMD_MAX)
+                return i;
+            else
+                i++;      
+        }else{
+            i++;
+        }     
+    }
+    return 0xff;
 }
 void BES2710_Receive_Command(void)
 {
     uint8_t i;
     if(BT_COMM_St){
-        switch(BT_COMM_St){
-            case 1:
-                break;
-            case 3:
+        // switch(BT_COMM_St)
+        if(BT_COMM_St)
+        {
+            // case 1:
+            printf("COMM:%d\n",BT_COMM_St);
+            if(Find_cmd(0x47) == 0xff && Find_cmd(0x73) == 0xff){
+                BT_rxbuff_num = 0;
+                BT_COMM_St = 0;
+                // for(i=0;i<RX_LEN;i++)
+                //     bt_return_buff[i]=0;
+                return;
+            }
+                
+            if(Find_cmd(0x73) != 0xff){
                 printf("<-Ack2710:");//MCU->2710 2710的回复
+#if 0
                 for(i=0;i<(bt_return_buff[2]+5);i++)
                     printf("%x,",(int)bt_return_buff[i]);  
+#else
+                for(i=Find_cmd(0x73);i<(bt_return_buff[Find_cmd(0x73)+2]+5);i++)
+                    printf("%x,",(int)bt_return_buff[i]);
+#endif
                 printf("\n");
-                BT_COMM_St = 0;
-                break;
-            case 4:
-                printf("2710Send->:");//2710->MCU 2710主动发送
-                for(i=0;i<(bt_return_buff[2]+5);i++)
-                    printf("%x,",(int)bt_return_buff[i]);  
-                printf("\n");
-                BT_COMM_St = 5;//MCU将回复
-                Cmd_2710 = bt_return_buff[1];
-                Sta_2710 = bt_return_buff[3];
-                switch(Cmd_2710){
-                    case BT_CMD_WAKEUP://唤醒帧
+            }
+                
+                // BT_COMM_St = 0;
+                // BT_rxbuff_num = 0;
+                // for(i=0;i<RX_LEN;i++)
+                //     bt_return_buff[i]=0;
+                // memset(bt_return_buff, 0, sizeof((char *)bt_return_buff));
+                // break;
+            // case 2:
+            // case 3://先1后2
+            // case 4:
+                if(Find_cmd(0x47) != 0xff){
+                    printf("2710Send->:");//2710->MCU 2710主动发送
+    #if 0
+                    for(i=0;i<(bt_return_buff[2]+5);i++)
+                        printf("%x,",(int)bt_return_buff[i]);  
+    #else
+                    // for(i=0;bt_return_buff[i];i++)
+                    // for(i=0;i<20;i++)
+                    for(i=Find_cmd(0x47);i<(bt_return_buff[Find_cmd(0x47)+2]+5);i++)
+                        printf("%x,",(int)bt_return_buff[i]);
+    #endif
+                    printf("\n");
+                    // BT_COMM_St = 5;//MCU将回复
+    #if 0                
+                        Cmd_2710 = bt_return_buff[1];
+                        Sta_2710 = bt_return_buff[3];
+    #else
+                    Cmd_2710 = bt_return_buff[Find_cmd(0x47)+1];
+                    Sta_2710 = bt_return_buff[Find_cmd(0x47)+3];
+    #endif
+                    
+                    switch(Cmd_2710){
+                        case BT_CMD_WAKEUP://唤醒帧
 
-                        break;
-                    case BT_CMD_PAIR_STATE://配对状态
-                        BT_Pair_St = bt_return_buff[3];
-                        if(BT_Pair_St == 0x01){
-                            DisplayStatus = STATUS_BT_PAIRING;
-                            DisplayTimer = 0xff;
-                        }else{
-                            DisplayStatus = STATUS_IDLE;
-                        }
-                        break;
-                    case BT_CMD_RECORD_STATE://录制
-                        if(Sta_2710){
-                            DisplayStatus = STATUS_BT_RECODING;
-                            DisplayTimer = 0xff;
-                        }else{
-                            DisplayStatus = STATUS_IDLE;
-                        }
-                        break;
-                    case BT_CMD_TRANS_STATE://翻译
-                        if(Sta_2710){
-                            DisplayStatus = STATUS_BT_TRANSLATING;
-                            DisplayTimer = 0xff;
-                        }else{
-                            DisplayStatus = STATUS_IDLE;
-                        }
-                        break;
-                    case BT_CMD_PWR_STATE://开机//关机
-                        BT_PWRON_St = Sta_2710;
-                        break;
-                    default:
-                        BT_COMM_St = 0;
-                        break;
+                            break;
+                        case BT_CMD_PAIR_STATE://配对状态
+                            BT_Pair_St = bt_return_buff[3];
+                            if(BT_Pair_St == 0x01){
+                                DisplayStatus = STATUS_BT_PAIRING;
+                                DisplayTimer = 0xff;
+                            }else{
+                                DisplayStatus = STATUS_IDLE;
+                            }
+                            break;
+                        case BT_CMD_RECORD_STATE://录制
+                            if(Sta_2710){
+                                DisplayStatus = STATUS_BT_RECODING;
+                                DisplayTimer = 0xff;
+                            }else{
+                                DisplayStatus = STATUS_IDLE;
+                            }
+                            break;
+                        case BT_CMD_TRANS_STATE://翻译
+                            if(Sta_2710){
+                                DisplayStatus = STATUS_BT_TRANSLATING;
+                                DisplayTimer = 0xff;
+                            }else{
+                                DisplayStatus = STATUS_IDLE;
+                            }
+                            break;
+                        case BT_CMD_PWR_STATE://开机//关机
+                            BT_PWRON_St = Sta_2710;
+                            break;
+                        default:
+                            BT_COMM_St = 0;
+                            break;
+                    }
                 }
-                break;
-            case 5://向2710返回
+                
+                BT_rxbuff_num = 0;
                 BT_COMM_St = 0;
-                for(i=0;i<RX_LEN;i++)
-                    bt_return_buff[i]=0;
-                break;
-            default://清除
-                for(i=0;i<RX_LEN;i++)
-                    bt_return_buff[i]=0;
-                break;
+                // for(i=0;i<RX_LEN;i++)
+                //     bt_return_buff[i]=0;
+              
+            // case 5://向2710返回
+            //     BT_COMM_St = 0;
+            //     for(i=0;i<RX_LEN;i++)
+            //         bt_return_buff[i]=0;
+            //     break;
+            // default://清除
+                // for(i=0;i<RX_LEN;i++)
+                //     bt_return_buff[i]=0;
+                // memset(bt_return_buff, 0, sizeof((char *)bt_return_buff));
+                // break;
         }
     }
 }
@@ -496,7 +556,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                                             DisplayTimer = 0xff;
                                         }else if(Earphone_BT_State == 0x02){
                                             DisplayStatus = STATUS_EARPHONE_PAIR_OK;
-                                            DisplayTimer = 6;
+                                            DisplayTimer = DISPLAY_3_SEC;
                                         }
                                     }
                                     // else{//是入仓灯效
@@ -514,7 +574,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                                             
                                     //     // if(event_state == EVENT_EP_R_IN || event_state == EVENT_EP_L_IN)
                                     //     {
-                                    //         DisplayTimer = 10;//5s
+                                    //         DisplayTimer = DISPLAY_5_SEC;//5s
                                     //         event_state = EVENT_IDLE;
                                     //     }
                                     // }

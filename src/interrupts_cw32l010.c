@@ -482,7 +482,7 @@ void UART1_IRQHandler(void)
                     BT_COMM_St = 1;
                 }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
                     BT_rxbuff_num++;
-                    BT_COMM_St = 2;
+                    // BT_COMM_St = 2;
                 }else{
                     BT_rxbuff_num = 0;
                     BT_COMM_St = 0;
@@ -494,22 +494,33 @@ void UART1_IRQHandler(void)
                         BT_rxbuff_num++;
                         break;
                     case BT_CMD_WAKEUP://唤醒帧
+                        BT_COMM_St = 2;
                         BT_rxbuff_num++;
                         break;
                     case BT_CMD_PAIR_STATE://配对
+                        BT_COMM_St = 2;
                         BT_rxbuff_num++;
                         break;
                     case BT_CMD_RECORD_STATE://录制
+                        BT_COMM_St = 2;
                         BT_rxbuff_num++;
                         break;
                     case BT_CMD_TRANS_STATE://翻译
+                        BT_COMM_St = 2;
                         BT_rxbuff_num++;
                         break;
                     case BT_CMD_PWR_STATE://开机//关机
+                        BT_COMM_St = 2;
                         BT_rxbuff_num++;
                         break;
                     default:
-                        BT_rxbuff_num = 0;
+                        if(bt_return_buff[BT_rxbuff_num] != 0x47){
+                            BT_COMM_St = 0;
+                            BT_rxbuff_num = 0;
+                        }else{
+
+                        }
+                        
                         break;
                 }
                 break;
@@ -517,11 +528,49 @@ void UART1_IRQHandler(void)
                 BT_rxbuff_num++;
                 if(bt_return_buff[2] > 11)
                     bt_return_buff[2] = 11;
-                if(BT_rxbuff_num >= (bt_return_buff[2] + 5)){
+#if 0
+                if(BT_rxbuff_num == (bt_return_buff[2] + 5)){
                     UART1_rx_crc = (bt_return_buff[BT_rxbuff_num-1]<<8)|bt_return_buff[BT_rxbuff_num-2];
                     BT_rxbuff_num = 0;
-                    BT_COMM_St += 2;
                 }
+#elif 0
+                // if(BT_rxbuff_num == (bt_return_buff[2] + 5)){      
+                //     if(bt_return_buff[BT_rxbuff_num] == 0x73){//MCU发送后等2710回复
+                //         if(BT_COMM_St == 2)//先2后1
+                //             BT_COMM_St = 4;
+                //     }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
+                //         if(BT_COMM_St == 1)//先1后2
+                //             BT_COMM_St = 3;
+                //     }else{
+                //         BT_rxbuff_num = 0;
+                //     }
+                                             
+                // }
+                // else if(BT_rxbuff_num >= (bt_return_buff[2] + 5 + 5 + bt_return_buff[bt_return_buff[2] + 5 + 2])){
+                //     BT_rxbuff_num = 0;
+                // }
+
+                if(BT_rxbuff_num == (bt_return_buff[2] + 5)){      
+                    
+                                             
+                }else if(BT_rxbuff_num == (bt_return_buff[2] + 6)){
+                    if(bt_return_buff[BT_rxbuff_num] == 0x73){//MCU发送后等2710回复
+                        if(BT_COMM_St == 2)//先2后1
+                            BT_COMM_St = 4;
+                    }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
+                        if(BT_COMM_St == 1)//先1后2
+                            BT_COMM_St = 3;
+                    }else{
+                        BT_rxbuff_num = 0;
+                    }
+                }
+                else if(BT_rxbuff_num >= (bt_return_buff[2] + 5 + 5 + bt_return_buff[bt_return_buff[2] + 5 + 2])){
+                    BT_rxbuff_num = 0;
+                }
+#elif 1 
+                if(BT_rxbuff_num > 20)
+                    BT_rxbuff_num = 0;
+#endif
                 break;
         }
     

@@ -133,7 +133,7 @@ void Gpio_Sleep_config(void)
 #endif
 
 /////IIC
-#if 0//原始
+#if 1//原始
     GPIO_InitStructure.Pins = Pin_to_Pin(IIC1_SDA_PIN) | Pin_to_Pin(IIC1_SCL_PIN);   
     // GPIO_InitStructure.Mode = GPIO_MODE_INPUT_PULLUP;////
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;
@@ -169,6 +169,11 @@ void Gpio_Sleep_config(void)
 void Task_Sleep_Process(void)
 {	
 #if 1
+    if(DisplayTimer == 0xff){
+        SleepTimer = DELAY_TO_SLEEP;
+        return;
+    }
+        
     if(SleepTimer)
 		SleepTimer--;
 	if(Batterypoweroff == 0)
@@ -224,6 +229,7 @@ void Task_Sleep_Process(void)
         }
         if(DisplayStatus != STATUS_IDLE){
             DisplayStatus = STATUS_IDLE;
+            DisplayTimer = 0;
             Task_Display_Led();
         }
 

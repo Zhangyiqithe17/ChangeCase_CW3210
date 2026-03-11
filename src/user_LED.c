@@ -35,7 +35,21 @@ const uint8_t colors_table[][3] = {
     {LED_MAX,LED_ORANGE_GREEN,LED_NO},//LED_ORANGE
     {LED_MAX/3,LED_MAX/3,LED_MAX/3},//LED_WHITE
 };
-
+const uint8_t Display_Priority_Index[][2] = {
+    {STATUS_EP_RST,0},
+    {STATUS_BT_RECODING,1},//仓录音
+    {STATUS_BT_TRANSLATING,1},//仓翻译
+    {STATUS_EARPHONE_PAIR_OK,2},//耳机配对成功
+    {STATUS_BT_PAIRING,3},//仓配对
+    {STATUS_PAIRING,3},//耳机配对
+    {STATUS_EP_L_IN,4},//出入仓
+    {STATUS_EP_R_IN,4},
+    {STATUS_EP_L_OUT,4},
+    {STATUS_EP_R_OUT,4},
+    {STATUS_OPEN_CASE,5},//开关盖
+    {STATUS_CLOSE_CASE,5},
+    {STATUS_USB_PLUGIN,6},//充电
+};
 uint8_t LED_Color = 0;
 uint8_t LED_Color_Prev = 0;
 uint8_t LED_Reg20_Red;
@@ -52,6 +66,24 @@ uint8_t Deteciton_BT_State;
 uint8_t Breath_time;
 uint8_t Middle_lightValue;
 uint8_t Other_lightValue;
+
+uint8_t Get_Priority(uint8_t Display_status)
+{
+    uint8_t i;
+    uint8_t rows;
+    uint8_t Priority = 7;
+    rows = sizeof(Display_Priority_Index)/sizeof(Display_Priority_Index[0]);
+
+    for(i=0;i<rows;i++){
+        if(Display_Priority_Index[i][0] == Display_status){
+            Priority = Display_Priority_Index[i][1];
+            break;
+        }
+        
+    }
+    return Priority;
+}
+
 void Set_LEDs(uint8_t Color)
 {
     LED_Color = Color;
@@ -130,14 +162,16 @@ void Task_Breath_LED(void)//50ms
         Task_Reflash_LED();
         return;
     }
-    //翻译中，蓝色呼吸
-    else if(DisplayStatus != STATUS_BT_TRANSLATING){
+    
+    else if(DisplayStatus != STATUS_BT_TRANSLATING){//STATUS_BT_RECODING
         flash_time = 0;
         Breath_time = 0;
         Middle_lightValue = 0;
         Other_lightValue = 0;
+        Task_Reflash_LED();
         return;
     }
+    //翻译中，蓝色呼吸
     flash_time = 0;
     //0~150：中间先亮
     //150~1200：中间和两边渐亮，最后中间先亮至最高
@@ -188,101 +222,110 @@ void Task_Breath_LED(void)//50ms
 void Task_Display_Led(void)	
 {
     static uint8_t prev_led_st;
+    static uint8_t prev_led_time;
     static uint8_t LED_time = 0;
    
-    // if(DisplayStatus == STATUS_PAIRING || DisplayStatus == STATUS_BT_PAIRING){
-    //     if(LED_Color == LED_BLACK){
-    //         Set_LEDs(LED_WHITE);
-    //     }else{
-    //         Set_LEDs(LED_BLACK);
-    //     }           
-    // }else
-    {
-        if(prev_led_st != DisplayStatus){
-        prev_led_st = DisplayStatus;
-        switch(DisplayStatus){
-
-            case STATUS_OPEN_CASE:
-            case STATUS_CLOSE_CASE:
-            case STATUS_EP_L_IN:
-            case STATUS_EP_L_OUT:
-            case STATUS_EP_R_IN:
-            case STATUS_EP_R_OUT:
-            case STATUS_USB_PLUGIN:
-            case STATUS_EARPHONE_PAIR_OK:
-                Task_Display_Det();
-                break;
-            case STATUS_KEY_TEST:
-            case STATUS_FACTORY_RESET:
-                Set_LEDs(LED_WHITE);
-                break;
-           
-            
-            case STATUS_BT_ON:
-                Set_LEDs(LED_RED);
-                break;
-            case STATUS_2s_KEY:
-                Set_LEDs(LED_GREEN);
-                break;
-            case STATUS_EP_RST:
-                Set_LEDs(LED_BLUE);
-                break;
-
-            case STATUS_BT_RECODING://录音中，红色常亮
-                Set_LEDs(LED_RED);
-                break;            
-
-            case STATUS_IDLE:
-                DisplayTimer = 0;
-                event_state = EVENT_IDLE;
+    
+    if(prev_led_st != DisplayStatus){
+        if(Get_Priority(prev_led_st) < Get_Priority(DisplayStatus)){//上一个灯效的优先级高
+            if(DisplayStatus != STATUS_IDLE){//维持原先灯效
+                DisplayStatus = prev_led_st;
+                DisplayTimer = prev_led_time;
+            }else{//如果是IDLE灯效进来
+                prev_led_st = DisplayStatus;
+                prev_led_time = DisplayTimer = 0;
                 Set_LEDs(LED_BLACK);
-                break;                
-            default:
-                LED_Color = LED_Color_Prev = LED_BLACK;
-                if(DisplayStatus == STATUS_BT_TRANSLATING){
-                    ICP_Write(LED_DRIVER_ADDR,0x20,0);
-                    ICP_Write(LED_DRIVER_ADDR,0x21,0);
-                    // ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+            }
+            
+        }else{//新灯效优先级高
+            prev_led_st = DisplayStatus;
+            prev_led_time = DisplayTimer;
+            switch(DisplayStatus){//常亮灯效
+                case STATUS_OPEN_CASE:
+                case STATUS_CLOSE_CASE:
+                case STATUS_EP_L_IN:
+                case STATUS_EP_L_OUT:
+                case STATUS_EP_R_IN:
+                case STATUS_EP_R_OUT:
+                case STATUS_USB_PLUGIN:
+                case STATUS_EARPHONE_PAIR_OK:
+                    Task_Display_Det();
+                    break;
+                case STATUS_KEY_TEST:
+                case STATUS_FACTORY_RESET:
+                    Set_LEDs(LED_WHITE);
+                    break;
+            
+                
+                case STATUS_BT_ON:
+                    Set_LEDs(LED_RED);
+                    break;
+                case STATUS_2s_KEY:
+                    Set_LEDs(LED_GREEN);
+                    break;
+                case STATUS_EP_RST:
+                    Set_LEDs(LED_BLUE);
+                    break;
 
-                    ICP_Write(LED_DRIVER_ADDR,0x23,0);
-                    ICP_Write(LED_DRIVER_ADDR,0x24,0);
-                    // ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+                case STATUS_BT_RECODING://录音中，红色常亮
+                    Set_LEDs(LED_RED);
+                    break;            
 
-                    ICP_Write(LED_DRIVER_ADDR,0x26,0);
-                    ICP_Write(LED_DRIVER_ADDR,0x27,0);
-                    // ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue); 
-                    
-                    return;
-                }else   
-                    return;
-                    
-                break;
-        }
+                case STATUS_IDLE:
+                    DisplayTimer = 0;
+                    event_state = EVENT_IDLE;
+                    Set_LEDs(LED_BLACK);
+                    break;                
+                default:
+                    LED_Color = LED_Color_Prev = LED_BLACK;
+                    if(DisplayStatus == STATUS_BT_TRANSLATING){
+                        ICP_Write(LED_DRIVER_ADDR,0x20,0);
+                        ICP_Write(LED_DRIVER_ADDR,0x21,0);
+                        // ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+
+                        ICP_Write(LED_DRIVER_ADDR,0x23,0);
+                        ICP_Write(LED_DRIVER_ADDR,0x24,0);
+                        // ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+
+                        ICP_Write(LED_DRIVER_ADDR,0x26,0);
+                        ICP_Write(LED_DRIVER_ADDR,0x27,0);
+                        // ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue); 
+                        
+                        return;
+                    }else   
+                        return;
+                        
+                    break;
+            }
+        } 
     }
-        if(DisplayTimer && (DisplayTimer != 0xff)){
+    
+    // if(DisplayTimer && (DisplayTimer != 0xff)){
+    //     DisplayTimer--;
+    //     prev_led_time = DisplayTimer;
+    //     if(DisplayTimer == 0){
+    //         DisplayStatus = STATUS_IDLE;
+    //         Set_LEDs(LED_BLACK);
+    //     }
+    // }
+
+    if(DisplayTimer != 0xff){
+        if(DisplayTimer){
             DisplayTimer--;
+            prev_led_time = DisplayTimer;
             if(DisplayTimer == 0){
                 DisplayStatus = STATUS_IDLE;
                 Set_LEDs(LED_BLACK);
             }
         }
-    }     
-    Task_Reflash_LED();
-    // if(LED_Color_Prev!=LED_Color){
-    //     LED_Color_Prev = LED_Color;
-    //     ICP_Write(LED_DRIVER_ADDR,0x20,LED_Reg20_Red);
-    //     ICP_Write(LED_DRIVER_ADDR,0x21,LED_Reg21_Green);
-    //     ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
-
-    //     ICP_Write(LED_DRIVER_ADDR,0x23,LED_Reg23_Red);
-    //     ICP_Write(LED_DRIVER_ADDR,0x24,LED_Reg24_Green);
-    //     ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
-
-    //     ICP_Write(LED_DRIVER_ADDR,0x26,LED_Reg26_Red);
-    //     ICP_Write(LED_DRIVER_ADDR,0x27,LED_Reg27_Green);
-    //     ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
-    // }
-           
+        Task_Reflash_LED();
+    }else{
+        // if(DisplayStatus == STATUS_BT_RECODING)
+        //     Task_Reflash_LED();
+        // else
+        Task_Breath_LED();
+    }
+        
 }
 
 

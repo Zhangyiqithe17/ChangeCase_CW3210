@@ -17,9 +17,16 @@
 #define LED_ORANGE  4
 #define LED_WHITE   5
 
+#define DISPLAY_STEP        50
+#define DISPLAY_1_SEC       (1000/DISPLAY_STEP)
+#define DISPLAY_3_SEC       (3000/DISPLAY_STEP)
+#define DISPLAY_5_SEC       (5000/DISPLAY_STEP)
+#define DISPLAY_10_SEC      (10000/DISPLAY_STEP) //200
+
 void Task_Display_Led(void);
 void Set_LEDs(uint8_t Color);
 void Task_Reflash_LED(void);
 void Task_Breath_LED(void);
+uint8_t Get_Priority(uint8_t Display_status);
 #endif
 

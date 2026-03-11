@@ -101,8 +101,6 @@ void Task_Key_Process(void)
                 }else if(Earphone_putin_f[EP_R]){
                     ICP_UART_Command(COM_SEND_R_BT_STATE);
                 }
-                // DisplayStatus = STATUS_BT_TRANSLATING;
-                // DisplayTimer = 0xff;
             }
                    
         }
@@ -117,12 +115,6 @@ void Task_Key_Process(void)
                 }else if(Earphone_putin_f[EP_R]){
                     ICP_UART_Command(CMD_SEND_R_SET_BT_PAIRING);
                 }
-            }
-                
-            else{
-                // DisplayStatus = STATUS_KEY_TEST;
-                // DisplayStatus = STATUS_BT_TRANSLATING;
-                // DisplayTimer = 0xff;
             }
             
         }
@@ -139,14 +131,12 @@ void Task_Key_Process(void)
         else if(KeyValue==FOURCLICK_KEY)
         {        
 			printf("Quadra click\n");	
-            DisplayStatus = STATUS_PAIRING;	
-            DisplayTimer = 0xff;
         }
 		else if(KeyValue==FIVECLICK_KEY)//耳机硬件复位
         {
             printf("Penta click\n");
             if(key_id == 2){
-                DisplayTimer = 4;
+                DisplayTimer = DISPLAY_3_SEC;
                 DisplayStatus = STATUS_EP_RST;         
                 if(sy8805_st_bVOL_Loadon)
                 {
@@ -161,8 +151,6 @@ void Task_Key_Process(void)
 		}
         if(KeyValue==LONG_KEY){
             printf("2s key\n");
-            DisplayTimer = 2;
-            DisplayStatus = STATUS_2s_KEY;
             if(key_id == 2)//耳机进配对
                 ICP_UART_Command(CMD_SEND_LR_SET_BT_PAIRING);
         }
@@ -175,8 +163,6 @@ void Task_Key_Process(void)
                 // PA01_SETLOW();
                 BT_OFF_SET_LOW;
                 // BT_RST_PIN_SET_SIGH;
-                DisplayTimer = 4;
-                DisplayStatus = STATUS_BT_ON;
                 uart_fa_f = 0;
             }
             
@@ -188,7 +174,7 @@ void Task_Key_Process(void)
                 Earphone_L_Addr_OK=0;
                 Earphone_R_Addr_OK=0;
                 DisplayStatus = STATUS_FACTORY_RESET;
-                DisplayTimer = 4;
+                DisplayTimer = DISPLAY_3_SEC;
                 Deteciton_BT_State = false;
                 ICP_UART_Command(CMD_GET_LR_ADDR);  
                 if(Earphone_L_Addr_OK && Earphone_R_Addr_OK)
@@ -219,6 +205,8 @@ void Task_Key_Process(void)
             BES2710_SendBuff[4] = crc;
             BES2710_SendBuff[5] = crc>>8;
             BES2710_Write_Byte(&BES2710_SendBuff[0],6);
+            printf("MCUSend->%x:%x ",BES2710_SendBuff[1],BES2710_COMM_KeyState);
+            memset(BES2710_SendBuff, 0, sizeof(BES2710_SendBuff));
         }
 		
         KeyValue = NO_KEY;

@@ -524,7 +524,6 @@ void Task_Read_AD(void)
                     if(Batteryfull==0)
                     {
 						Batteryfull = 1;	// 设置电池满电标志			
-						// DisplayTimer = CASE_CHGFULL_LED_TIMER;
 					    SleepTimer=DELAY_TO_SLEEP;// 为了送电量信息给耳机留时间
                     }
 				}
