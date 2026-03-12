@@ -132,6 +132,7 @@ void Task_Reflash_LED(void)
         ICP_Write(LED_DRIVER_ADDR,0x26,LED_Reg26_Red);
         ICP_Write(LED_DRIVER_ADDR,0x27,LED_Reg27_Green);
         ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue);
+        // printf("reflash LED color ");
     }
 }
 
@@ -239,8 +240,22 @@ void Task_Display_Led(void)
             
         }else{//新灯效优先级高
             prev_led_st = DisplayStatus;
-            prev_led_time = DisplayTimer;
-            switch(DisplayStatus){//常亮灯效
+            prev_led_time = DisplayTimer;            
+            if(DisplayStatus == STATUS_BT_TRANSLATING){
+                LED_Color = LED_Color_Prev = LED_BREATH;
+                ICP_Write(LED_DRIVER_ADDR,0x20,0);
+                ICP_Write(LED_DRIVER_ADDR,0x21,0);
+                // ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+
+                ICP_Write(LED_DRIVER_ADDR,0x23,0);
+                ICP_Write(LED_DRIVER_ADDR,0x24,0);
+                // ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+
+                ICP_Write(LED_DRIVER_ADDR,0x26,0);
+                ICP_Write(LED_DRIVER_ADDR,0x27,0);
+                // ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue); 
+            } 
+            switch(prev_led_st){//常亮灯效
                 case STATUS_OPEN_CASE:
                 case STATUS_CLOSE_CASE:
                 case STATUS_EP_L_IN:
@@ -273,26 +288,26 @@ void Task_Display_Led(void)
 
                 case STATUS_IDLE:
                     DisplayTimer = 0;
+                    prev_led_time = 0;
                     event_state = EVENT_IDLE;
+                    
                     Set_LEDs(LED_BLACK);
                     break;                
                 default:
-                    LED_Color = LED_Color_Prev = LED_BLACK;
-                    if(DisplayStatus == STATUS_BT_TRANSLATING){
-                        ICP_Write(LED_DRIVER_ADDR,0x20,0);
-                        ICP_Write(LED_DRIVER_ADDR,0x21,0);
-                        // ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
+                    // LED_Color = LED_Color_Prev = LED_BLACK;
+                    // if(DisplayStatus == STATUS_BT_TRANSLATING){
+                    //     ICP_Write(LED_DRIVER_ADDR,0x20,0);
+                    //     ICP_Write(LED_DRIVER_ADDR,0x21,0);
+                    //     // ICP_Write(LED_DRIVER_ADDR,0x22,LED_Reg22_Blue);
 
-                        ICP_Write(LED_DRIVER_ADDR,0x23,0);
-                        ICP_Write(LED_DRIVER_ADDR,0x24,0);
-                        // ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
+                    //     ICP_Write(LED_DRIVER_ADDR,0x23,0);
+                    //     ICP_Write(LED_DRIVER_ADDR,0x24,0);
+                    //     // ICP_Write(LED_DRIVER_ADDR,0x25,LED_Reg25_Blue);
 
-                        ICP_Write(LED_DRIVER_ADDR,0x26,0);
-                        ICP_Write(LED_DRIVER_ADDR,0x27,0);
-                        // ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue); 
-                        
-                        return;
-                    }else   
+                    //     ICP_Write(LED_DRIVER_ADDR,0x26,0);
+                    //     ICP_Write(LED_DRIVER_ADDR,0x27,0);
+                    //     // ICP_Write(LED_DRIVER_ADDR,0x28,LED_Reg28_Blue); 
+                    // }   
                         return;
                         
                     break;
@@ -300,19 +315,11 @@ void Task_Display_Led(void)
         } 
     }
     
-    // if(DisplayTimer && (DisplayTimer != 0xff)){
-    //     DisplayTimer--;
-    //     prev_led_time = DisplayTimer;
-    //     if(DisplayTimer == 0){
-    //         DisplayStatus = STATUS_IDLE;
-    //         Set_LEDs(LED_BLACK);
-    //     }
-    // }
 
-    if(DisplayTimer != 0xff){
-        if(DisplayTimer){
-            DisplayTimer--;
-            prev_led_time = DisplayTimer;
+    if(prev_led_time != 0xff){
+        if(prev_led_time){
+            prev_led_time--;
+            DisplayTimer = prev_led_time;
             if(DisplayTimer == 0){
                 DisplayStatus = STATUS_IDLE;
                 Set_LEDs(LED_BLACK);

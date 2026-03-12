@@ -194,19 +194,23 @@ void Task_Key_Process(void)
         {
             BES2710_COMM_f = true;
             BES2710_COMM_KeyState = KeyValue;
-            BES2710_SendBuff[0] = 0x37;
             if(key_id == 1)
-                BES2710_SendBuff[1] = ONEWIRE_CMD_RECORD_KEYEVENT;
-            else if(key_id == 2)
-                BES2710_SendBuff[1] = ONEWIRE_CMD_RAIR_KEYEVENT;
-            BES2710_SendBuff[2] = 0x01;
-            BES2710_SendBuff[3] = BES2710_COMM_KeyState;
-            crc = cmd_checksum(BES2710_SendBuff,4);
-            BES2710_SendBuff[4] = crc;
-            BES2710_SendBuff[5] = crc>>8;
-            BES2710_Write_Byte(&BES2710_SendBuff[0],6);
-            printf("MCUSend->%x:%x ",BES2710_SendBuff[1],BES2710_COMM_KeyState);
-            memset(BES2710_SendBuff, 0, sizeof(BES2710_SendBuff));
+                BES2710_Send_Command(ONEWIRE_CMD_RECORD_KEYEVENT,BES2710_COMM_KeyState);
+            else if(key_id == 2)  
+                BES2710_Send_Command(ONEWIRE_CMD_RAIR_KEYEVENT,BES2710_COMM_KeyState);
+            // BES2710_SendBuff[0] = 0x37;
+            // if(key_id == 1)
+            //     BES2710_SendBuff[1] = ONEWIRE_CMD_RECORD_KEYEVENT;
+            // else if(key_id == 2)
+            //     BES2710_SendBuff[1] = ONEWIRE_CMD_RAIR_KEYEVENT;
+            // BES2710_SendBuff[2] = 0x01;
+            // BES2710_SendBuff[3] = BES2710_COMM_KeyState;
+            // crc = cmd_checksum(BES2710_SendBuff,4);
+            // BES2710_SendBuff[4] = crc;
+            // BES2710_SendBuff[5] = crc>>8;
+            // BES2710_Write_Byte(&BES2710_SendBuff[0],6);
+            // printf("MCUSend->%x:%x ",BES2710_SendBuff[1],BES2710_COMM_KeyState);
+            // memset(BES2710_SendBuff, 0, sizeof(BES2710_SendBuff));
         }
 		
         KeyValue = NO_KEY;

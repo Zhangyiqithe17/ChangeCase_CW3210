@@ -14,9 +14,11 @@ void Debug_print(void)
     printf("LP:%d RP:%d ",Earphone_pwroff_flag[EP_L],Earphone_pwroff_flag[EP_R]);
     printf("ddd:%x %x %d %d",Cmd_2710,Sta_2710,BT_COMM_St,BT_rxbuff_num);
     printf("\n");
+#if 1 //串口中断里获取到的数据
     printf("buff:");
     for(i=0;i<RX_LEN;i++)
         printf("%x ",bt_return_buff[i]);
+#endif
     // printf("LP:%d %d %d ",Get_Priority(STATUS_EP_RST),Get_Priority(STATUS_EARPHONE_PAIR_OK),Get_Priority(STATUS_EP_L_OUT));
     // printf("CS1:%d CS2:%d ",chargetype,chargeset);
     // printf("CC:%d ",ICP_Read(SY8805_ADDR,RegAddr_SY8805_ICC));//RegAddr_SY8805_ChipSTA

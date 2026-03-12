@@ -16,6 +16,7 @@
 #define LED_BLUE    3
 #define LED_ORANGE  4
 #define LED_WHITE   5
+#define LED_BREATH  6
 
 #define DISPLAY_STEP        50
 #define DISPLAY_1_SEC       (1000/DISPLAY_STEP)

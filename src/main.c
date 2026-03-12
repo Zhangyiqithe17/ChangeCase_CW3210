@@ -107,12 +107,10 @@ unsigned char ATIM_500ms_f;
 
 int32_t main(void)
 {
-    // float fTsDegree;
-    // uint16_t valueAdc;
-    // uint8_t LED_time = 0;
     uint8_t temp;
     uint8_t i;
     uint8_t init_f = 0;
+    // volatile uint32_t u32Ticks, u32ElapsedTicks;
     GPIO_GPIO2SWD();
     /* System Clocks Configuration */
     SYSCTRL_Configuration();//时钟使能
@@ -152,6 +150,10 @@ int32_t main(void)
     UART_ITConfig(CW_UART1,UART_IT_RC,ENABLE);
 
     UART_SendString(DEBUG_UARTx, "\r\nCW32L010 UART Interrupt\r\n");
+    // u32Ticks = GetTick();
+    // SysTickDelay(1000);
+    // u32ElapsedTicks = GetTick() - u32Ticks;
+    // printf("T:%d ",u32ElapsedTicks);
     // UART_SendString(CW_UART1, "\r\nUart1 ENable\r\n");
 	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
     // printf("%d",TEST_ENTER_BUFF);

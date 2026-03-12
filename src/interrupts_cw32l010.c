@@ -64,8 +64,8 @@ uint8_t Fac_rxbuff_num;
 uint8_t BT_rxbuff_num;
 uint8_t Trans_rxwait_flag;//置1表示正在等上位机发送完数据
 uint8_t LED_f;
-uint8_t ep_return_buff[20];
-uint8_t bt_return_buff[20];//2710主动发送，或返回的指令
+uint8_t ep_return_buff[RX_LEN];//20
+uint8_t bt_return_buff[RX_LEN];//20 //2710主动发送，或返回的指令
 uint8_t CH_IQR_Wakeup_f;
 uint8_t uart_testmode;
 char UART_Fac_rxbuff[RX_MAX_LEN];
@@ -533,22 +533,7 @@ void UART1_IRQHandler(void)
                     UART1_rx_crc = (bt_return_buff[BT_rxbuff_num-1]<<8)|bt_return_buff[BT_rxbuff_num-2];
                     BT_rxbuff_num = 0;
                 }
-#elif 0
-                // if(BT_rxbuff_num == (bt_return_buff[2] + 5)){      
-                //     if(bt_return_buff[BT_rxbuff_num] == 0x73){//MCU发送后等2710回复
-                //         if(BT_COMM_St == 2)//先2后1
-                //             BT_COMM_St = 4;
-                //     }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
-                //         if(BT_COMM_St == 1)//先1后2
-                //             BT_COMM_St = 3;
-                //     }else{
-                //         BT_rxbuff_num = 0;
-                //     }
-                                             
-                // }
-                // else if(BT_rxbuff_num >= (bt_return_buff[2] + 5 + 5 + bt_return_buff[bt_return_buff[2] + 5 + 2])){
-                //     BT_rxbuff_num = 0;
-                // }
+#elif 0                
 
                 if(BT_rxbuff_num == (bt_return_buff[2] + 5)){      
                     
