@@ -6,11 +6,13 @@ volatile uint8_t gFlagIrq;
 float MCU_VDD = 0.0f;
 uint16_t BGR_1_2V_value;
 
+/// @brief NTC
+uint16_t NTC_ADC_Value;
+uint16_t Ntc_Res_Value;
+float NTC_Resistor;
+
 float BatteryValue;    // 电池电压值
 uint16_t BatteryVoltage;	// 电池电压ADC值
-// float BV_fValue;
-// float EPL_fValue;
-// float EPR_fValue;
 uint8_t BatteryPrecent;		// 电池剩余百分比
 uint8_t sy8805_st_bVOL_Loadon;// VOL 负载存在状态
 uint8_t sy8805_st_bVOR_Loadon;// VOR 负载存在状态
@@ -175,11 +177,11 @@ void ADC_Init_Configuartion(void)
     __SYSCTRL_ADC_CLK_ENABLE();
     
     PB03_ANALOG_ENABLE();
-
+	PB05_ANALOG_ENABLE();//NTC
     ADC_InitStructure.ADC_ClkDiv = ADC_Clk_Div8;// ADCCLK = PCLK/8 = 1MHz
     ADC_InitStructure.ADC_ConvertMode = ADC_ConvertMode_Once;// 单次采样
-    // ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to1; // 双通道
-    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0; // 双通道
+    ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to1; // 双通道
+    // ADC_InitStructure.ADC_SQREns = ADC_SqrEns0to0; // 单通道
 
     // ADC_InitStructure.ADC_IN1.ADC_InputChannel = ADC_InputTs;
     // ADC_InitStructure.ADC_IN1.ADC_SampTime = ADC_SampTime166Clk; 
@@ -189,6 +191,9 @@ void ADC_Init_Configuartion(void)
     
     ADC_InitStructure.ADC_IN0.ADC_InputChannel = ADC_InputCH10;
     ADC_InitStructure.ADC_IN0.ADC_SampTime = ADC_SampTime9Clk;
+
+	ADC_InitStructure.ADC_IN1.ADC_InputChannel = ADC_InputCH12;//NTC
+    ADC_InitStructure.ADC_IN1.ADC_SampTime = ADC_SampTime9Clk;
     
     ADC_Init(&ADC_InitStructure);
 
@@ -250,31 +255,47 @@ void ADC_TEMP_Detection(uint16_t* valueAdc)
     ADC_SoftwareStartConvCmd(ENABLE);
 }
 
-uint16_t ADC_Get_FlagStatus(void)
+uint16_t ADC_Get_FlagStatus(uint8_t CH_num)
 {
-    // uint16_t temp;//XSEN_PIN
-    // ADC_SoftwareStartConvCmd(DISABLE);
 #if (ADC_RETRIEVE_MODE == ADC_RETRIEVE_POLLING)  
         while (!(CW_ADC->ISR & ADC_ISR_EOC_Msk));
         ADC_ClearITPendingBit(ADC_IT_EOC);
-        valueAdc = ADC_GetConversionValue(0);
-// #ifndef SGL_CONTINUOUS_MODE_EN
-//         ADC_SoftwareStartConvCmd(ENABLE); //启动下一次ADC转换
-// #endif        
+        valueAdc = ADC_GetConversionValue(CH_num);//0       
 #endif
         
 #if (ADC_RETRIEVE_MODE == ADC_RETRIEVE_INTERRUPTION)
         if (gFlagIrq & ADC_ISR_EOC_Msk)
         {
-            valueAdc = ADC_GetConversionValue(0);
+            valueAdc = ADC_GetConversionValue(CH_num);
             gFlagIrq = 0;
-// #ifndef SGL_CONTINUOUS_MODE_EN            
-//             ADC_SoftwareStartConvCmd(ENABLE); //启动下一次ADC转换
-// #endif
         }
 #endif
     ADC_SoftwareStartConvCmd(ENABLE);
     return valueAdc;
+}
+
+uint16_t ADC_Get_NTC_ADC(void)//捕获CH1
+{
+	
+#if 0 
+	uint16_t* ADC_NTC_Result;
+	// ADC_SoftwareStartConvCmd(DISABLE);
+	if (gFlagIrq & ADC_ISR_EOC_Msk)
+	{
+		ADC_GetSqr1Result(ADC_NTC_Result);
+		gFlagIrq = 0;
+	}
+	ADC_SoftwareStartConvCmd(ENABLE);
+	if(ADC_NTC_Result == NULL)
+		return 0;
+	return ((*ADC_NTC_Result) & 0x3ff);
+#else
+	uint16_t ADC_NTC_Result;
+	// ADC_GetSqr1Result(ADC_NTC_Result);
+	ADC_NTC_Result = ADC_GetConversionValue(1);
+	return ADC_NTC_Result;
+#endif
+	
 }
 
 
@@ -291,10 +312,25 @@ uint16_t ADC_Get_Value(uint8_t CH)
   	uint16_t AdcMAX = 0;
   	uint16_t AdcMIN = 0xffff;
   	uint16_t temp_value = 0;
+	uint8_t CH_num = 0;
   	// ADC_ADCHS(CH);                  //通道选择
+	// switch(CH){
+	// 	case xSen_VBAT:
+	// 	case xSen_IVOL:
+	// 	case xSen_IVOR:
+	// 		CH_num = 0;
+	// 		break;
+	// 	default:
+	// 		break;
+
+	// }
   	for (channel = 0; channel < 20; channel++)
   	{
-    	temp_value = ADC_Get_FlagStatus();
+		if(CH == 0)
+    		temp_value = ADC_Get_FlagStatus(CH);
+		else if(CH == 1)
+			temp_value = ADC_Get_NTC_ADC();
+
     	if (channel < 2)
         	continue;                 //丢弃前两次采样值
     	if (temp_value > AdcMAX)
@@ -318,6 +354,16 @@ const uint16_t cur_tab2[MAX_NUM][2]={
 {600,50},  {550,45},  {500,40},  {450,35},  {400,30},  {350,25},
 {300,20},  {250,15},  {200,10},  {150,5},   {100,2},   {50,0},
 };
+
+uint16_t Get_NTC_Value(void)
+{
+	uint16_t ADC_R100;
+	NTC_ADC_Value = ADC_Get_NTC_ADC();
+	ADC_R100 = 4096-NTC_ADC_Value;
+	NTC_Resistor = 100.0*NTC_ADC_Value/ADC_R100;
+	Ntc_Res_Value = (int)(NTC_Resistor*100);
+	return Ntc_Res_Value;
+}
 
 void Auto_Compensate_batvoltage(uint16_t CurrentADC)
 {
@@ -620,9 +666,10 @@ void Task_Read_AD(void)
 		//------------------------------------------------------
 		break;
 	case 3:
-#if 0
+		Get_NTC_Value();
+#if 0//是否使能NTC检测
 		{
-		#if 0
+		#if 1
 			Get_NTC_Value();	          
 		#else
             Ntc_Res_Value = 8500;

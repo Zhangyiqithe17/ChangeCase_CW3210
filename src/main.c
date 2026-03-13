@@ -107,7 +107,8 @@ unsigned char ATIM_500ms_f;
 
 int32_t main(void)
 {
-    uint8_t temp;
+    // uint16_t temp;
+    // float v_value;
     uint8_t i;
     uint8_t init_f = 0;
     // volatile uint32_t u32Ticks, u32ElapsedTicks;

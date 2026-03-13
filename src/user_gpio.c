@@ -237,6 +237,12 @@ void GPIO_Configuration(void)
     // }    
     
     // KEY_Configuration(KEY1_PIN);
+
+    GPIO_InitStructure.Pins = Pin_to_Pin(NTC_POWER_PIN);
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;////
+    GPIO_Init(Pin_to_Port(NTC_POWER_PIN), &GPIO_InitStructure);
+    PB06_SETHIGH();
+
     KEY_Configuration(PAIR_KEY_PIN);
     BT_PIN_Configuration();
     IIC_Configuration(IIC1);

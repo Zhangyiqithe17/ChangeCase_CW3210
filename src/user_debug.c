@@ -3,6 +3,9 @@
 void Debug_print(void)
 {
     uint8_t i;
+    uint16_t temp;
+    float v_value;
+    
     printf("V%d.%d.%d %d ",YEAR_VERSION_CHAR,WEEK_VERSION_CHAR,OUTPUT_VERSION_CHAR,BatteryPrecent);
     printf("u:%d Sl:%d LED:%d %d ",USBstatus,SleepTimer,DisplayStatus,DisplayTimer);
     printf("H:%d BVf:%.1f",Hall_Status,BatteryValue);
@@ -12,9 +15,12 @@ void Debug_print(void)
     printf("Lf:%.1f Rf:%.1f ",Earphone_Current[EP_L],Earphone_Current[EP_R]);
     printf("LB:%d RB:%d BT:%d ",Earphone_batcap[EP_L],Earphone_batcap[EP_R],Earphone_BT_State);
     printf("LP:%d RP:%d ",Earphone_pwroff_flag[EP_L],Earphone_pwroff_flag[EP_R]);
-    printf("ddd:%x %x %d %d",Cmd_2710,Sta_2710,BT_COMM_St,BT_rxbuff_num);
+    printf("ddd:%x %x %d %d ",Cmd_2710,Sta_2710,BT_COMM_St,BT_rxbuff_num);
+    // temp = ADC_Get_NTC_ADC();
+    // printf("NTC:%d %d ",temp,ADC_Get_Value(0));
+    printf("NTCR:%.2f,%d ",NTC_Resistor,NTC_ADC_Value);
     printf("\n");
-#if 1 //串口中断里获取到的数据
+#if 0 //2710串口中断里获取到的数据
     printf("buff:");
     for(i=0;i<RX_LEN;i++)
         printf("%x ",bt_return_buff[i]);

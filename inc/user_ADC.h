@@ -155,6 +155,7 @@ extern void ADC_Init_Configuartion(void);
 void ADC_TEMP_Detection(uint16_t* valueAdc);
 void Get_Battery_Percent(void);
 uint16_t ADC_Get_Value(uint8_t CH);
-uint16_t ADC_Get_FlagStatus(void);
+uint16_t ADC_Get_NTC_ADC(void);//捕获CH1
+uint16_t ADC_Get_FlagStatus(uint8_t CH_num);
 extern void Task_Read_AD(void);
 #endif

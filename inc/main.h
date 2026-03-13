@@ -814,6 +814,9 @@ extern uint16_t BatteryPrecent2;
 extern uint8_t BatteryOffsetVol;		// 插外电充电时，电池电压的虚高电压值
 extern uint8_t Ntc_big_current_flag;
 extern uint8_t CH_IQR_Wakeup_f;
+extern uint16_t NTC_ADC_Value;//检测到的NTC端的ADC值
+extern uint16_t Ntc_Res_Value;
+extern float NTC_Resistor;
 //////////////////factory test/////////////////////////////
 extern uint8_t uart_testmode;//产测标志
 extern uint8_t factory_flag;

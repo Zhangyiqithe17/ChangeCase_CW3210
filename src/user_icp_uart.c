@@ -78,6 +78,25 @@ void Set_BES2710_Sleep(void)
     BES2710_Write_Byte(&BES2710_SendBuff[0],9);
     memset(BES2710_SendBuff, 0, sizeof((char *)BES2710_SendBuff)); // 将数组的每个字节设置为 '0'
 }
+void Set_BES2710_Wakeup(void)//唤醒帧
+{
+    uint8_t j,i = 0;
+    uint16_t crc;
+    BES2710_SendBuff[i++] = 0x37;
+    BES2710_SendBuff[i++] = 0xea;
+    BES2710_SendBuff[i++] = 0x01;
+    BES2710_SendBuff[i++] = 0xff;
+    crc = cmd_checksum(BES2710_SendBuff,i);////
+    BES2710_SendBuff[i++] = crc;
+    BES2710_SendBuff[i++] = crc>>8;
+    BES2710_Write_Byte(BES2710_SendBuff,i);
+    printf("MCUwaup->");
+    for(j=0;j<i;j++){
+        printf("%x,",BES2710_SendBuff[j]);
+    }
+    for(j=0;j<i;j++)
+        BES2710_SendBuff[j] = 0;
+}
 
 uint8_t Find_cmd(uint8_t cmd)
 {
@@ -98,19 +117,7 @@ void BES2710_Send_Command(uint8_t cmd,uint8_t state)
 {
     uint8_t j,i=0;
     uint16_t crc;
-    uint8_t buff_head = 0xff;
-#if 1
-    BES2710_SendBuff[i++] = buff_head;
-    BES2710_SendBuff[i++] = 0x37;
-    BES2710_SendBuff[i++] = cmd;
-    BES2710_SendBuff[i++] = 0x01;
-    BES2710_SendBuff[i++] = state;
-    crc = cmd_checksum(BES2710_SendBuff+1,i-1);////
-    BES2710_SendBuff[i++] = crc;
-    BES2710_SendBuff[i++] = crc>>8;
-    BES2710_Write_Byte(&BES2710_SendBuff[0],i);
-#else
-    // BES2710_Write_Byte(&buff_head,1);
+    Set_BES2710_Wakeup();
     BES2710_SendBuff[i++] = 0x37;
     BES2710_SendBuff[i++] = cmd;
     BES2710_SendBuff[i++] = 0x01;
@@ -119,11 +126,10 @@ void BES2710_Send_Command(uint8_t cmd,uint8_t state)
     BES2710_SendBuff[i++] = crc;
     BES2710_SendBuff[i++] = crc>>8;
     BES2710_Write_Byte(&BES2710_SendBuff[0],i);
-#endif
     #if 0
     printf("MCUSend->%x:%x ",cmd,state);
     #else
-    printf("MCUSend->");
+    printf("\nMCUSend->");
     for(j=0;j<i;j++){
         printf("%x,",BES2710_SendBuff[j]);
     }
@@ -138,6 +144,8 @@ void BES2710_return_Command(uint8_t cmd)
     uint8_t j,i=0;
     uint16_t crc;
     memset(BES2710_SendBuff, 0, sizeof((char *)BES2710_SendBuff)); 
+    if(cmd == 0xea)//唤醒帧不应答
+        return;
     BES2710_SendBuff[i++] = 0x74;
     BES2710_SendBuff[i++] = cmd;
     switch(cmd){
@@ -358,8 +366,8 @@ void ICP_Backup_Status(en_chx_sel_t chx_sel, uint8_t backup, uint8_t bcmden)
         {     
             SY8805_BOOST_VOLR_EN();
             SysTickDelay(50);
-            SY8805_VOL_DI();
-            SY8805_VOR_DI();
+            // SY8805_VOL_DI();
+            // SY8805_VOR_DI();//不能关闭，否则通讯有问题
         	//使能通讯模式
         	if(chx_sel == OnlyCh1)
         	{

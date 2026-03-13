@@ -111,7 +111,7 @@ uint16_t SY8805_GetSenseADC(xSen_TYPE Sen_Sel)////此处获取ADC数值函数还
 	SY8805_xSen_En(SetBit, Sen_Sel);
 	// delay1ms(1);	
     SysTickDelay(4);			
-	AD_Value = ADC_Get_Value(10);//SY8805_SEN_ADC_CH
+	AD_Value = ADC_Get_Value(0);//SY8805_SEN_ADC_CH
 	SY8805_xSen_En(ClrBit, Sen_Sel);
 		
 	return AD_Value;
