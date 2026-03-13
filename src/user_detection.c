@@ -146,8 +146,7 @@ void Det_putin_reflash_delay(uint8_t EP_n)
 {
     if(Earphone_putin_f[EP_n])
     {       
-        Earphone_In_Deal(EP_n, 1);// 关盖  
-        // printf("zyq1 ");                              
+        Earphone_In_Deal(EP_n, 1);// 关盖                               
         Earphone_hall_delay[EP_n]=DELAY_CLOSE_COMMAND;
         #ifdef ENABLE_BES_COMMAND_TO_EARPHONE
         Earphone_reset_delay[EP_n]=DELAY_RESET_COMMAND;

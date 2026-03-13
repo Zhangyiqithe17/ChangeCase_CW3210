@@ -40,8 +40,7 @@ const uint8_t Display_Priority_Index[][2] = {
     {STATUS_BT_RECODING,1},//仓录音
     {STATUS_BT_TRANSLATING,1},//仓翻译
     {STATUS_EARPHONE_PAIR_OK,2},//耳机配对成功
-    {STATUS_BT_PAIRING,3},//仓配对
-    {STATUS_PAIRING,3},//耳机配对
+    {STATUS_PAIRING,3},//仓或耳机配对
     {STATUS_EP_L_IN,4},//出入仓
     {STATUS_EP_R_IN,4},
     {STATUS_EP_L_OUT,4},
@@ -145,11 +144,11 @@ void Set_Blue_LED(uint8_t LED_id,uint8_t light_value)
         light_value = Breath_MAX_LIGHT;
     ICP_Write(LED_DRIVER_ADDR,0x22+LED_id*3,light_value);
 }
-
+uint8_t flash_time;
 void Task_Breath_LED(void)//50ms
 {
-    static uint8_t flash_time;
-    if(DisplayStatus == STATUS_PAIRING || DisplayStatus == STATUS_BT_PAIRING){
+    if(DisplayStatus == STATUS_PAIRING){
+#if 0
         flash_time++;
         if(flash_time == 6){
             flash_time = 0;
@@ -159,7 +158,14 @@ void Task_Breath_LED(void)//50ms
                 Set_LEDs(LED_BLACK);
             }
         }
-        
+#else
+        if(Pair_flag){
+            Set_LEDs(LED_BLACK);
+        }else{
+            Set_LEDs(LED_WHITE);
+        }
+            
+#endif        
         Task_Reflash_LED();
         return;
     }
@@ -232,15 +238,19 @@ void Task_Display_Led(void)
             if(DisplayStatus != STATUS_IDLE){//维持原先灯效
                 DisplayStatus = prev_led_st;
                 DisplayTimer = prev_led_time;
+                // printf("keep old LED\n");
             }else{//如果是IDLE灯效进来
                 prev_led_st = DisplayStatus;
                 prev_led_time = DisplayTimer = 0;
+                if(Pair_flag)
+                    Pair_flag = 0;
                 Set_LEDs(LED_BLACK);
             }
             
         }else{//新灯效优先级高
             prev_led_st = DisplayStatus;
-            prev_led_time = DisplayTimer;            
+            prev_led_time = DisplayTimer;  
+            // printf("new LED\n");          
             if(DisplayStatus == STATUS_BT_TRANSLATING){
                 LED_Color = LED_Color_Prev = LED_BREATH;
                 ICP_Write(LED_DRIVER_ADDR,0x20,0);
@@ -267,7 +277,6 @@ void Task_Display_Led(void)
                     Task_Display_Det();
                     break;
                 case STATUS_KEY_TEST:
-                case STATUS_FACTORY_RESET:
                     Set_LEDs(LED_WHITE);
                     break;
             
@@ -275,23 +284,33 @@ void Task_Display_Led(void)
                 case STATUS_BT_ON:
                     Set_LEDs(LED_RED);
                     break;
-                case STATUS_2s_KEY:
-                    Set_LEDs(LED_GREEN);
-                    break;
-                case STATUS_EP_RST:
-                    Set_LEDs(LED_BLUE);
+
+                case STATUS_EP_RST://耳机复位
+                    Set_LEDs(LED_WHITE);
+                    // printf(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n");
                     break;
 
                 case STATUS_BT_RECODING://录音中，红色常亮
                     Set_LEDs(LED_RED);
                     break;            
-
-                case STATUS_IDLE:
-                    DisplayTimer = 0;
-                    prev_led_time = 0;
-                    event_state = EVENT_IDLE;
+                case STATUS_PAIRING:
+                    if(!Pair_flag)
+                        Pair_flag = 1;
+                    break;
+                case STATUS_IDLE:               
+                    if(BT_Pair_St == 0x01){//蓝牙未配对，仍旧应亮配对灯效
+                        DisplayStatus = STATUS_PAIRING;
+                        DisplayTimer = 0xff;
+                        if(!Pair_flag)
+                            Pair_flag = 1;
+                    }
+                    // else{
+                    //     DisplayTimer = 0;
+                    //     prev_led_time = 0;
+                    //     event_state = EVENT_IDLE;
+                    //     Set_LEDs(LED_BLACK);
+                    // }
                     
-                    Set_LEDs(LED_BLACK);
                     break;                
                 default:
                     // LED_Color = LED_Color_Prev = LED_BLACK;
@@ -323,13 +342,12 @@ void Task_Display_Led(void)
             if(DisplayTimer == 0){
                 DisplayStatus = STATUS_IDLE;
                 Set_LEDs(LED_BLACK);
+                event_state = EVENT_IDLE;
+                printf("LED over\n");
             }
         }
         Task_Reflash_LED();
     }else{
-        // if(DisplayStatus == STATUS_BT_RECODING)
-        //     Task_Reflash_LED();
-        // else
         Task_Breath_LED();
     }
         

@@ -18,6 +18,7 @@ uint8_t icp_cmdtimer;
 uint8_t BT_COMM_St;//通讯状态：//空闲//MCU发送//MCU接收
 uint8_t BT_Pair_St;
 uint8_t BT_PWRON_St;
+uint8_t Pair_flag;
 uint8_t Cmd_2710;
 uint8_t Sta_2710;
  // 传给耳机的电量百分比
@@ -217,7 +218,7 @@ void BES2710_Receive_Command(void)
                     case BT_CMD_PAIR_STATE://配对状态
                         BT_Pair_St = bt_return_buff[3];
                         if(BT_Pair_St == 0x01){
-                            DisplayStatus = STATUS_BT_PAIRING;
+                            DisplayStatus = STATUS_PAIRING;
                             DisplayTimer = 0xff;
                         }else{
                             DisplayStatus = STATUS_IDLE;
@@ -585,12 +586,15 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                         my_printf("%x,",(int)ep_return_buff[i]);  
                     my_printf("\n");
                 }
-                else{
+#if 1
+                else if(ep_return_buff[1] != ONEWIRE_CMD_BT_STATE){
+                // else {
                     printf("<-Ack:");
                     for(i=0;i<(ep_return_buff[2]+5);i++)
                         printf("%x,",(int)ep_return_buff[i]);  
                     printf("\n");
                 }
+#endif
 				
 #endif    
 
@@ -604,7 +608,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 
                 {
                     switch(ep_return_buff[1]){
-                        case ONEWIRE_CMD_BT_STATE://0xe2
+                        case ONEWIRE_CMD_BT_STATE://0xe6
                             if(chx_sel==OnlyCh1){
                                 Earphone_batcap[EP_L] = ep_return_buff[4];
                             }else if(chx_sel==OnlyCh2){
@@ -613,11 +617,12 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                             if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
                                 if(ep_return_buff[3] & 0x80){//主耳
                                     Earphone_BT_State = (ep_return_buff[3]&0x7f);
-                                    if(event_state != EVENT_EP_R_IN && event_state != EVENT_EP_L_IN)
+                                    // if(event_state != EVENT_EP_R_IN && event_state != EVENT_EP_L_IN)
                                     {//非入仓灯效
-                                        if(Earphone_BT_State == 0x01 && DisplayStatus == STATUS_IDLE){
+                                        if(Earphone_BT_State == 0x01 /*&& DisplayStatus == STATUS_IDLE*/){
                                             DisplayStatus = STATUS_PAIRING;
                                             DisplayTimer = 0xff;
+                                            // printf("enter pairing\n");
                                         }else if(Earphone_BT_State == 0x02){
                                             DisplayStatus = STATUS_EARPHONE_PAIR_OK;
                                             DisplayTimer = DISPLAY_3_SEC;
@@ -660,6 +665,9 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
                         case ONEWIRE_CMD_ENTER_TWS_L_PAIR://0xf1
                             Earphone_LRTWS_time=0;
                             LED_f = true;
+                            DisplayTimer = DISPLAY_3_SEC;
+                            DisplayStatus = STATUS_EP_RST;
+                            // printf("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n");
                             if(ep_return_buff[9] == 0x01)
                             //if(UART0_rx_buff[9] == 0xFF)	// FOR TEST
                             {

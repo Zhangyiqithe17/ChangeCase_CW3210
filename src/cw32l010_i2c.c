@@ -560,13 +560,11 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 I2C_GenerateSTART(I2Cx, DISABLE);
                 I2C_Send7bitAddress(I2Cx, u8SlaveAddr,I2C_Direction_Transmitter);  //
                 timeout = I2C_TIMEOUT;
-                // printf("now1:%d %x ",u32Len,u8State);
                 break;
             case 0x18:   //发送完SLA+W信号,并收到ACK
                 //if(u32Len == 1)
                 {
                     I2C_SendData(I2Cx,pu8Data[u8i++]);
-                    // printf("now2:%d %x ",u32Len,u8State);
                     timeout = I2C_TIMEOUT;
                 }
                 break;
@@ -574,7 +572,6 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                 
                 if(u32Len == 1){
                     recv_Ret = I2C_MasterRecDataFromSlave(I2Cx,u8SlaveAddr,&IIC_Readdata,1);
-                    // printf("recv:%d %x ",recv_Ret,u8State);
                     I2C_GenerateSTOP(I2Cx);
                     I2C_ClearIrq(I2Cx);
                     return I2C_NO_ERROR;
@@ -588,7 +585,6 @@ I2C_ErrorDef I2C_MasterSendDataToSlave(I2C_TypeDef* I2Cx,uint8_t u8SlaveAddr, ui
                         return I2C_NO_ERROR;
                     }
                     I2C_SendData(I2Cx,pu8Data[u8i++]);
-                    // printf("now2:%d %x ",u32Len,u8State);
                     timeout = I2C_TIMEOUT;
                 }
                 

@@ -318,10 +318,10 @@ void NVIC_Configuration(void)
     NVIC_EnableIRQ(UART1_IRQn);
     //////ATIMER中断使能
     // __disable_irq();
-    NVIC_SetPriority(ATIMER_IRQ, 1);
+    NVIC_SetPriority(ATIMER_IRQ, 0);
     NVIC_EnableIRQ(ATIMER_IRQ);
     NVIC_EnableIRQ(GPIOA_IRQn);
-    NVIC_SetPriority(GPIOA_IRQn, 0);
+    // NVIC_SetPriority(GPIOA_IRQn, 0);
     NVIC_EnableIRQ(GPIOB_IRQn);
     // __enable_irq();
     //////

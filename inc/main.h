@@ -555,35 +555,26 @@ extern "C" {
 //全局宏 LED //////////////////////////////////////
 typedef enum _DISPLAY_STATUS
 {
-	STATUS_IDLE,			//off LED
-	STATUS_SHORT_KEY,		//on 3s red/green LED
-	STATUS_OPEN_CASE,   	//on 3s red/green LED
-	STATUS_CLOSE_CASE,		//on 10s red/green LED
-	STATUS_PAIRING,			//breath 10s white LED
-	STATUS_FACTORY_RESET,	//breath 3s red LED
-	STATUS_USB_PLUGIN,		//USB plugin, on orange LED
-	STATUS_EARPHONE_INOUT,	//earphone in or out cradle on red/green LED
-	STATUS_EARPHONE_PROTECT,//current protect, always flash red LED
-	STATUS_HEADPHONE_CHARGEING,
-	STATUS_NTC_PROTECT,             // 充电盒的NTC温度保护显示
-	STATUS_EARPHONE_NTC_PROTECT,   // 耳机在盒内充电时，发生NTC温度保护显示
-	STATUS_EARPHONE_PAIR_OK,    // 耳机在盒内配对成功灯效
-	STATUS_ENTER_WATER_ALARM,	//
-	STATUS_ENTER_WATER_ALARM2,	//
-	STATUS_USB_NTC_PROTECT,     // USB充电时，USB座子端过温保护
-	STATUS_BATTERY_ERROR,		// 电池错误显示
-//	STATUS_CHIPID_ERROR,		//chip id 错误显示
-	STATUS_EP_L_IN,
-	STATUS_EP_R_IN,
-	STATUS_EP_L_OUT,
-	STATUS_EP_R_OUT,//20
-	STATUS_BT_ON,
-	STATUS_2s_KEY,
-	STATUS_EP_RST,
-	STATUS_KEY_TEST,
-	STATUS_BT_RECODING,//25
-	STATUS_BT_TRANSLATING,
-	STATUS_BT_PAIRING,
+	STATUS_IDLE = 0,			//off LED
+	STATUS_SHORT_KEY = 1,		//on 3s red/green LED
+	STATUS_OPEN_CASE = 2,   	//on 3s red/green LED
+	STATUS_CLOSE_CASE = 3,		//on 10s red/green LED
+	STATUS_PAIRING = 4,			//breath 10s white LED
+	STATUS_USB_PLUGIN = 5,		//USB plugin, on orange LED
+	STATUS_EARPHONE_PROTECT = 6,//current protect, always flash red LED
+	STATUS_NTC_PROTECT = 7,             // 充电盒的NTC温度保护显示
+	STATUS_EARPHONE_NTC_PROTECT = 8,   // 耳机在盒内充电时，发生NTC温度保护显示
+	STATUS_EARPHONE_PAIR_OK = 9,    // 耳机在盒内配对成功灯效
+	STATUS_BATTERY_ERROR = 10,		// 电池错误显示
+	STATUS_EP_L_IN = 11,
+	STATUS_EP_R_IN = 12,
+	STATUS_EP_L_OUT = 13,
+	STATUS_EP_R_OUT = 14,
+	STATUS_BT_ON = 15,
+	STATUS_EP_RST = 16,
+	STATUS_KEY_TEST = 17,
+	STATUS_BT_RECODING = 18,//25
+	STATUS_BT_TRANSLATING = 19,
   	STATUS_MAX              
 } DISPLAY_STATUS;
 
@@ -763,6 +754,7 @@ extern uint16_t UART0_rx_crc;
 extern uint8_t icp_cmdcnt;
 extern uint8_t icp_cmdtimer;
 extern uint8_t rx_buff_num;
+extern uint8_t Pair_flag;
 //////////////////////////////////////
 
 extern uint8_t chargetype;
@@ -788,6 +780,7 @@ extern uint8_t Deteciton_BT_State;
 extern uint8_t Breath_time;
 extern uint8_t Middle_lightValue;
 extern uint8_t Other_lightValue;
+extern uint8_t flash_time;
 ////////////////key////////////////////
 #define RECOR_KEY_PRESS() 	(SY8805_Get_Key_State() == 0)
 #define RECOR_KEY_RELEASE() (SY8805_Get_Key_State() == 1)

@@ -135,7 +135,7 @@ void SY8805_BOOST_VOLR_EN(void)   // 开升压开关和左右耳5V
 	Earphone_pwroff_flag[EP_L] = 0;
 	Earphone_pwroff_flag[EP_R] = 0;
 #ifdef ENABLE_PRINT_POGOPIN_BST
-	printf("bst VOLR EN\n");
+	// printf("bst VOLR EN\n");
 #endif
 }
 //================================================

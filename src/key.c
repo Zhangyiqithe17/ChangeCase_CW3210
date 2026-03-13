@@ -135,9 +135,7 @@ void Task_Key_Process(void)
 		else if(KeyValue==FIVECLICK_KEY)//耳机硬件复位
         {
             printf("Penta click\n");
-            if(key_id == 2){
-                DisplayTimer = DISPLAY_3_SEC;
-                DisplayStatus = STATUS_EP_RST;         
+            if(key_id == 2){         
                 if(sy8805_st_bVOL_Loadon)
                 {
                     Send_BES_ResetCommand(OnlyCh1); 
@@ -173,8 +171,6 @@ void Task_Key_Process(void)
             if(key_id == 2){
                 Earphone_L_Addr_OK=0;
                 Earphone_R_Addr_OK=0;
-                DisplayStatus = STATUS_FACTORY_RESET;
-                DisplayTimer = DISPLAY_3_SEC;
                 Deteciton_BT_State = false;
                 ICP_UART_Command(CMD_GET_LR_ADDR);  
                 if(Earphone_L_Addr_OK && Earphone_R_Addr_OK)
@@ -198,19 +194,6 @@ void Task_Key_Process(void)
                 BES2710_Send_Command(ONEWIRE_CMD_RECORD_KEYEVENT,BES2710_COMM_KeyState);
             else if(key_id == 2)  
                 BES2710_Send_Command(ONEWIRE_CMD_RAIR_KEYEVENT,BES2710_COMM_KeyState);
-            // BES2710_SendBuff[0] = 0x37;
-            // if(key_id == 1)
-            //     BES2710_SendBuff[1] = ONEWIRE_CMD_RECORD_KEYEVENT;
-            // else if(key_id == 2)
-            //     BES2710_SendBuff[1] = ONEWIRE_CMD_RAIR_KEYEVENT;
-            // BES2710_SendBuff[2] = 0x01;
-            // BES2710_SendBuff[3] = BES2710_COMM_KeyState;
-            // crc = cmd_checksum(BES2710_SendBuff,4);
-            // BES2710_SendBuff[4] = crc;
-            // BES2710_SendBuff[5] = crc>>8;
-            // BES2710_Write_Byte(&BES2710_SendBuff[0],6);
-            // printf("MCUSend->%x:%x ",BES2710_SendBuff[1],BES2710_COMM_KeyState);
-            // memset(BES2710_SendBuff, 0, sizeof(BES2710_SendBuff));
         }
 		
         KeyValue = NO_KEY;

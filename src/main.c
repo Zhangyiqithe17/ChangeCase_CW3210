@@ -157,7 +157,6 @@ int32_t main(void)
     // printf("T:%d ",u32ElapsedTicks);
     // UART_SendString(CW_UART1, "\r\nUart1 ENable\r\n");
 	UART_ClearITPendingBit(DEBUG_UARTx, UART_IT_RC);
-    // printf("%d",TEST_ENTER_BUFF);
     
     LED_IIC_Set();
     SY8805_InitFun();
@@ -218,7 +217,6 @@ int32_t main(void)
             if(ATIM_20ms_f){
                 ATIM_20ms_f = FALSE; 
                 if(BES2710_Reset_f){
-                    // PA00_SETLOW();
                     BT_RST_PIN_SET_LOW;
                 }    
                 Task_Key_Process();
@@ -238,8 +236,7 @@ int32_t main(void)
             if(ATIM_500ms_f){
                 ATIM_500ms_f = FALSE;
                 ICP_UART_ReCommand();   // 重发命令
-                // Task_Display_Led();
-                // printf("T:%d ",GetTick());                
+                // Task_Display_Led();             
             }
             if(ATIM_1000ms_f){
                 ATIM_1000ms_f = FALSE;
@@ -330,6 +327,17 @@ void ATIM_IRQHandlerCallBack(void)
         }
         if(ATIM_count && ATIM_count%50 == 0){
             ATIM_50ms_f = TRUE;
+            if(DisplayStatus == STATUS_PAIRING){
+                flash_time++;
+                if(flash_time == 6){
+                    flash_time = 0;
+                    Pair_flag ^= 1;
+                }
+            }else{
+                flash_time = 0;
+                Pair_flag = 0;
+            }
+                
         }
         if(ATIM_count && ATIM_count%500 == 0){
             // PB02_TOG();
