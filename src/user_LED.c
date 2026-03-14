@@ -140,15 +140,34 @@ uint8_t flash_time;
 void Task_Breath_LED(void)//50ms
 {
     if(DisplayStatus == STATUS_PAIRING){
-#if 0
-        flash_time++;
-        if(flash_time == 6){
-            flash_time = 0;
-            if(LED_Color == LED_BLACK){
-                Set_LEDs(LED_WHITE);
-            }else{
-                Set_LEDs(LED_BLACK);
-            }
+#if 1
+        if(flash_time%FLASH_600ms == 0){
+            Set_LEDs(LED_BLACK);
+            Task_Reflash_LED();      
+        }else if(flash_time%FLASH_300ms == 0){
+            Set_LEDs(LED_WHITE);
+            Task_Reflash_LED();
+        }
+        switch(flash_time){
+            case 0:
+            case (FLASH_1200ms):
+            case (FLASH_2400ms):
+                if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
+                    ///每秒发一次
+                    if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                        // ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                        ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
+                    }else if(Earphone_putin_f[EP_L]){
+                        // ICP_UART_Command(COM_SEND_L_BT_STATE);
+                        ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
+                    }else if(Earphone_putin_f[EP_R]){
+                        // ICP_UART_Command(COM_SEND_R_BT_STATE);
+                        ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                    }
+                }
+                break;
+            default:
+                break;
         }
 #else
         if(Pair_flag){
@@ -156,9 +175,9 @@ void Task_Breath_LED(void)//50ms
         }else{
             Set_LEDs(LED_WHITE);
         }
-            
+        Task_Reflash_LED();    
 #endif        
-        Task_Reflash_LED();
+        
         return;
     }
     
@@ -293,6 +312,7 @@ void Task_Display_Led(void)
                     if(BT_Pair_St == 0x01){//2710未配对，仍旧应亮配对灯效
                         DisplayStatus = STATUS_PAIRING;
                         DisplayTimer = 0xff;
+                        flash_time = 0;
                         if(!Pair_flag)
                             Pair_flag = 1;
                     }

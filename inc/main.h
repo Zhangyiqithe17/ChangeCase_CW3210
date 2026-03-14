@@ -76,7 +76,7 @@ extern "C" {
 #define MINOR_VERSION   1   // 次版本号
 #define YEAR_VERSION_CHAR    	26   // 头版本号
 #define WEEK_VERSION_CHAR   	11   // 主版本号
-#define OUTPUT_VERSION_CHAR   	1   // 次版本号 0：debug      1:official
+#define OUTPUT_VERSION_CHAR   	2   // 次版本号 0：debug      1:official
 // #define FAC_VERSION "AT+VC26.06.01\n"
 #define RX_LEN  20
 
@@ -560,9 +560,13 @@ extern "C" {
 // #define Breath_fadeout_delay_time   200
 #define Breath_fadeout_delay_time   150
 
-#define FLASH_300ms                 300/Breath_step
-#define FLASH_600ms                 600/Breath_step
-#define Breath_MAX_LIGHT            Breath_fadein_time/Breath_step//120/150/120-15/150-15 的公积数:7、9、8、10的公倍数
+#define FLASH_300ms                 (300/Breath_step)
+#define FLASH_600ms                 (600/Breath_step)
+#define FLASH_3000ms                (3000/Breath_step)
+#define FLASH_1200ms                (1200/Breath_step) 
+#define FLASH_2400ms                (2400/Breath_step)
+#define FLASH_3000ms                (3000/Breath_step)
+#define Breath_MAX_LIGHT            (Breath_fadein_time/Breath_step)//120/150/120-15/150-15 的公积数:7、9、8、10的公倍数
 
 //全局宏 LED //////////////////////////////////////
 typedef enum _DISPLAY_STATUS

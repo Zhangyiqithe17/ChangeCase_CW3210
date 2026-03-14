@@ -191,10 +191,11 @@ void BES2710_Receive_Command(void)
 
                     break;
                 case BT_CMD_PAIR_STATE://配对状态
-                    BT_Pair_St = bt_return_buff[3];
+                    BT_Pair_St = Sta_2710;
                     if(BT_Pair_St == 0x01){
                         DisplayStatus = STATUS_PAIRING;
                         DisplayTimer = 0xff;
+                        // printf("BT Enter pair\n");
                     }else if(EP_Pair_St == 0x02 && BT_Pair_St == 0x02){
                         DisplayStatus = STATUS_EARPHONE_PAIR_OK;
                         DisplayTimer = DISPLAY_3_SEC;                        

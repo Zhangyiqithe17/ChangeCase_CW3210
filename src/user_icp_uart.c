@@ -271,7 +271,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     //-------------------------------------------------
     
     ICP_Backup_Status(chx_sel, 1, 1);
-    DEBUG_TX_ENABLE;
+    // DEBUG_TX_ENABLE;
     //-------------------------------------------------
     // 透传发送数据   
 #if 0//def ENABLE_PRINT_CMD_COMMAND
@@ -319,15 +319,14 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 			ATIM_20ms_f = 0;
 			// Key_Scan();
         }
-		// if(flag_100ms)
-        // {
-        //     flag_100ms = 0; 
-        //     Task_Display_Led(); 
-		// }
+        if(ATIM_50ms_f){
+            ATIM_50ms_f = 0;
+            Task_Display_Led();
+        }
 #if 1
         if(UART0_rx_timout == 0)
         {
-            DEBUG_TX_DISABLE;
+            // DEBUG_TX_DISABLE;
             // COMM_TX1_DISABLE;
             // DEBUG_TX_ENABLE;
             // SysTickDelay(10);
@@ -349,7 +348,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
         {
             // COMM_TX1_DISABLE;
             // DEBUG_TX_ENABLE;
-            DEBUG_TX_DISABLE;
+            // DEBUG_TX_DISABLE;
             SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             // if(crc == UART0_rx_crc)

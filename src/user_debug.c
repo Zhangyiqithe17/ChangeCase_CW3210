@@ -5,7 +5,7 @@ void Debug_print(void)
     uint8_t i;
     uint16_t temp;
     float v_value;
-    DEBUG_TX_ENABLE;
+    // DEBUG_TX_ENABLE;
     printf("V%d.%d.%d %d ",YEAR_VERSION_CHAR,WEEK_VERSION_CHAR,OUTPUT_VERSION_CHAR,BatteryPrecent);
     printf("u:%d Sl:%d LED:%d %d ",USBstatus,SleepTimer,DisplayStatus,DisplayTimer);
     printf("H:%d BVf:%.1f",Hall_Status,BatteryValue);
@@ -25,7 +25,7 @@ void Debug_print(void)
     for(i=0;i<RX_LEN;i++)
         printf("%x ",bt_return_buff[i]);
 #endif
-#if 1 //8805（与耳机）串口中断里获取到的数据
+#if 0 //8805（与耳机）串口中断里获取到的数据
     printf("epbuff:");
     for(i=0;i<RX_LEN;i++)
         printf("%x ",ep_return_buff[i]);
@@ -38,6 +38,6 @@ void Debug_print(void)
     // printf("pairk:%d recok:%d",PAIR_KEY_PRESS(),RECOR_KEY_PRESS());//Middle_lightValue
     
     printf("\n");
-    DEBUG_TX_DISABLE;
+    // DEBUG_TX_DISABLE;
 }
 

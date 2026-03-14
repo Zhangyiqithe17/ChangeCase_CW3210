@@ -232,19 +232,18 @@ int32_t main(void)
                 Task_USB_Scan();
                 Task_BES2710_Reset();
                 Task_Display_Led();
-                // Task_Breath_LED();
                 BES2710_Receive_Command();//2710回复
             }
             if(ATIM_500ms_f){
                 ATIM_500ms_f = FALSE;
-                ICP_UART_ReCommand();   // 重发命令
-                // Task_Display_Led();             
+                ICP_UART_ReCommand();   // 重发命令            
             }
             if(ATIM_1000ms_f){
                 ATIM_1000ms_f = FALSE;
                 SY8805_Case_Charge_Setting();
                 Debug_print();
                 Task_Sleep_Process();
+                #if 0
                 if(count_1s<3){
                     count_1s++;
                     if(count_1s == 3){
@@ -264,6 +263,23 @@ int32_t main(void)
                         }
                     }
                 }
+                #else
+                if(DisplayStatus != STATUS_PAIRING){
+                    if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
+                        ///每秒发一次
+                        if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                            // ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                            ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
+                        }else if(Earphone_putin_f[EP_L]){
+                            // ICP_UART_Command(COM_SEND_L_BT_STATE);
+                            ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
+                        }else if(Earphone_putin_f[EP_R]){
+                            // ICP_UART_Command(COM_SEND_R_BT_STATE);
+                            ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                        }
+                    }
+                }
+                #endif
                 
                 
             }
@@ -338,13 +354,13 @@ void ATIM_IRQHandlerCallBack(void)
             ATIM_50ms_f = TRUE;
             if(DisplayStatus == STATUS_PAIRING){
                 flash_time++;
-                if(flash_time == 6){
+                if(flash_time == FLASH_3000ms){
                     flash_time = 0;
-                    Pair_flag ^= 1;
+                    // Pair_flag ^= 1;
                 }
             }else{
                 flash_time = 0;
-                Pair_flag = 0;
+                // Pair_flag = 0;
             }
                 
         }
