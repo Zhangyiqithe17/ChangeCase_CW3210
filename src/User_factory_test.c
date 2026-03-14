@@ -4,7 +4,7 @@
 ;  *   	@Author/Corporation  : Jack/WLT
 ;  *   	@Copyright           : 2024 Worldelite Corporation,All Rights Reserved.
 ;  *----------------------Abstract Description---------------------------------
-;  *			          ¹¤³§²âÊÔ³ÌĞò                              		
+;  *			          å·¥å‚æµ‹è¯•ç¨‹åº                              		
 ******************************************************************************/
 
 #include "main.h"
@@ -31,10 +31,10 @@ void at_cmd_exit_test_mode(void)
 {
 	uint8_t i;
 	
-	// ÍË³ö²ú²â³ÌĞò£¬ÅÜÕı³£³ÌĞò£¬µ«ÊÇ²»ÍË³öµçÁ¿¹ÜÀí×´Ì¬
+	// é€€å‡ºäº§æµ‹ç¨‹åºï¼Œè·‘æ­£å¸¸ç¨‹åºï¼Œä½†æ˜¯ä¸é€€å‡ºç”µé‡ç®¡ç†çŠ¶æ€
 	SY8805_BOOST_VOLR_DI();
-    uart_testmode = 0;    // ÍË³ö²ú²â³ÌĞò£¬ÅÜÕı³£³ÌĞò
-    factory_flag = 0;    // Çå²ú²âÄ£Ê½±êÖ¾  
+    uart_testmode = 0;    // é€€å‡ºäº§æµ‹ç¨‹åºï¼Œè·‘æ­£å¸¸ç¨‹åº
+    factory_flag = 0;    // æ¸…äº§æµ‹æ¨¡å¼æ ‡å¿—  
     //EEPROM_Store(); // clear factory_flag  
     for(i=0;i<RX_MAX_LEN;i++)
 		UART_Fac_rxbuff[i]=0;
@@ -99,12 +99,12 @@ static void at_cmd_led_set(void)
     // my_printf("%s",UART_Fac_rxbuff);
     // if(UART_Fac_rxbuff[i] == "C"){
     if(strncmp(&UART_Fac_rxbuff[i],"C",1) == 0){
-        //0x20~0x2FÕâ¼¸¸ö¼Ä´æÆ÷ÊÇÖ»Ğ´²»¶ÁµÄ
+        //0x20~0x2Fè¿™å‡ ä¸ªå¯„å­˜å™¨æ˜¯åªå†™ä¸è¯»çš„
         my_printf("\n+MLED=%d,%d,%d\n",ledR,ledG,ledB);
         printf("\n+MLED=%d,%d,%d\n",ledR,ledG,ledB);
         return;
     }
-    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /* && i<30*/){//0ÏàÍ¬
+    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /* && i<30*/){//0ç›¸åŒ
         i++;
     }
     // my_printf("ttt\n");
@@ -123,7 +123,7 @@ static void at_cmd_led_set(void)
     
 ////////////////////////
     // while(UART_Fac_rxbuff[i] != "," && UART_Fac_rxbuff[i] != ''){
-    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /*&& i<30*/ ){//0ÏàÍ¬
+    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0) /*&& i<30*/ ){//0ç›¸åŒ
         i++;
     }
     p = i;
@@ -137,7 +137,7 @@ static void at_cmd_led_set(void)
     c = 0;
 /////////////////////////
     // while(UART_Fac_rxbuff[i] != "," && UART_Fac_rxbuff[i] != ''){
-    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0)  /*&& i<30*/){//0ÏàÍ¬
+    while((strncmp(&UART_Fac_rxbuff[i],",",1) != 0)  /*&& i<30*/){//0ç›¸åŒ
         i++;
     }
     p = i;
@@ -198,17 +198,17 @@ static void at_cmd_hall_get(void)
 }
 
 /************************************************
-AT+Charge-0	para: ¹Ø±ÕUSB¶Ô³äµçºĞ³äµç
-AT+Charge-1	para: Ê¹ÄÜUSB¶Ô³äµçºĞ0.9C³äµç
-AT+Charge-2	para: Ê¹ÄÜUSB¶Ô³äµçºĞ0.5C³äµç
-AT+Charge-3	para: Ê¹ÄÜUSB¶Ô³äµçºĞ0.1C³äµç£¨***²»²âÊÔ)
-AT+Charge-4	para: ¶Á³äµçNTCµç×èÖµ
-AT+Charge-5	para: ¶ÁUSB NTC ADCÖµºÍCC1,CC2 ADCÖµ
-AT+Charge-6	para: ¶Á³äµçºĞµçÁ¿
-AT+Charge-7	para: ½øÈë³äµç¹ÜÀíÄ£Ê½£¨Ö»³äµçµ½60%~80%)
-AT+Charge-8	para: ¶Áµç³ØID
-AT+Charge-9	para: ´ò¿ªUSBÊäÈëµÄMOS
-AT+Charge-A	para: ¹Ø±ÕUSBÊäÈëµÄMOS
+AT+Charge-0	para: å…³é—­USBå¯¹å……ç”µç›’å……ç”µ
+AT+Charge-1	para: ä½¿èƒ½USBå¯¹å……ç”µç›’0.9Cå……ç”µ
+AT+Charge-2	para: ä½¿èƒ½USBå¯¹å……ç”µç›’0.5Cå……ç”µ
+AT+Charge-3	para: ä½¿èƒ½USBå¯¹å……ç”µç›’0.1Cå……ç”µï¼ˆ***ä¸æµ‹è¯•)
+AT+Charge-4	para: è¯»å……ç”µNTCç”µé˜»å€¼
+AT+Charge-5	para: è¯»USB NTC ADCå€¼å’ŒCC1,CC2 ADCå€¼
+AT+Charge-6	para: è¯»å……ç”µç›’ç”µé‡
+AT+Charge-7	para: è¿›å…¥å……ç”µç®¡ç†æ¨¡å¼ï¼ˆåªå……ç”µåˆ°60%~80%)
+AT+Charge-8	para: è¯»ç”µæ± ID
+AT+Charge-9	para: æ‰“å¼€USBè¾“å…¥çš„MOS
+AT+Charge-A	para: å…³é—­USBè¾“å…¥çš„MOS
 *************************************************/
 static void at_cmd_charge_set(void)
 {
@@ -225,9 +225,9 @@ static void at_cmd_charge_set(void)
 #ifdef ENABLE_CASE_BATTERY_PERCENT_CONTROL
         if(uart_enterchargemode)
         {
-            // ÍË³öµçÁ¿¹ÜÀí×´Ì¬£¬Í¬Ê±ÍË³ö²ú²â³ÌĞò£¬ÅÜÕı³£³ÌĞò
-            //uart_testmode = 0;    // ÍË³ö²ú²â³ÌĞò£¬ÅÜÕı³£³ÌĞò
-            //factory_flag = 0;    // Çå²ú²âÄ£Ê½±êÖ¾
+            // é€€å‡ºç”µé‡ç®¡ç†çŠ¶æ€ï¼ŒåŒæ—¶é€€å‡ºäº§æµ‹ç¨‹åºï¼Œè·‘æ­£å¸¸ç¨‹åº
+            //uart_testmode = 0;    // é€€å‡ºäº§æµ‹ç¨‹åºï¼Œè·‘æ­£å¸¸ç¨‹åº
+            //factory_flag = 0;    // æ¸…äº§æµ‹æ¨¡å¼æ ‡å¿—
             //USBstatus.status=0;
             uart_enterchargemode=0; 
             uart_stopchargemode=0;  
@@ -263,7 +263,7 @@ static void at_cmd_charge_set(void)
     //     Get_NTC_Value();       
     //     printf("AT+Chg-%ld\n",Ntc_Res_Value);
     // }
-    else if(tpara == '6')//¶Á³äµçºĞµçÁ¿
+    else if(tpara == '6')//è¯»å……ç”µç›’ç”µé‡
     { 
         uint8_t chgbak;
         if(SY8805_Vin_Charging())
@@ -287,7 +287,7 @@ static void at_cmd_charge_set(void)
         }
     }
 #ifdef ENABLE_CASE_BATTERY_PERCENT_CONTROL
-    // else if(tpara == '6')//¶Á³äµçºĞµçÁ¿
+    // else if(tpara == '6')//è¯»å……ç”µç›’ç”µé‡
     // { 
     //     uint8_t chgbak;
     //     if(SY8805_Vin_Charging())
@@ -310,7 +310,7 @@ static void at_cmd_charge_set(void)
     //         SY8805_Case_Charge_Setting(); 
     //     }
     // }
-    else if(tpara == '7')//½øÈëµçÁ¿¹ÜÀíÄ£Ê½
+    else if(tpara == '7')//è¿›å…¥ç”µé‡ç®¡ç†æ¨¡å¼
     {       
         // printf("AT+Chg-EN\n");
         my_printf("\nChg-EN\n");
@@ -320,14 +320,14 @@ static void at_cmd_charge_set(void)
         	SY8805_Case_Charge_Setting();
         	delay1ms(1500);
         }
-        // ÏÈ¹Ø±Õ³äµç¶ÁÒ»´ÎµçÁ¿µÈ¼¶
+        // å…ˆå…³é—­å……ç”µè¯»ä¸€æ¬¡ç”µé‡ç­‰çº§
         USBstatus.status = 0;
         ////BatteryDispLevel = Get_Battery_level();
         //printf("%d-%d\n",(int)BatteryPrecent,(int)BatteryDispLevel); 
         //BatteryEarPrecentcnt=199;
         Get_Battery_EarPrecent(1);
         //printf("%d\n",(int)BatteryValue);
-        // ´ò¿ª1C³äµç£¬½øÈë³äµç¹ÜÀíÄ£Ê½
+        // æ‰“å¼€1Cå……ç”µï¼Œè¿›å…¥å……ç”µç®¡ç†æ¨¡å¼
          chargetype = CASE_FULL_CHARGE;
         SY8805_Case_Charge_Setting();
 //        BatteryOffsetPrecent = CASE_FULLCHG_OFFSET;
@@ -336,19 +336,19 @@ static void at_cmd_charge_set(void)
         uart_stopchargemode=0;
         EEPROM_Store(); // store uart_enterchargemode      
     }
-	else if(tpara == '8')	//²éÑ¯µçÁ¿¹ÜÀíÄ£Ê½
+	else if(tpara == '8')	//æŸ¥è¯¢ç”µé‡ç®¡ç†æ¨¡å¼
 	{
 		// printf("AT+Chg-%d\n",(int)uart_enterchargemode);
         my_printf("\nChg=%d\n",(int)uart_enterchargemode);
 	}
 #endif
 #if 0
-	else if(tpara == '9')	//¿ª¶ÌÂ·
+	else if(tpara == '9')	//å¼€çŸ­è·¯
 	{
 		CH_SW_OUT_H;
 		printf("AT+Chg-MOSON\n");
 	}
-	else if(tpara == 'A')//¹Ø¶ÌÂ·
+	else if(tpara == 'A')//å…³çŸ­è·¯
 	{
 		CH_SW_OUT_L;
 		printf("AT+Chg-MOSOF\n");
@@ -357,13 +357,13 @@ static void at_cmd_charge_set(void)
     
 }
 /************************************************
-AT+Out5V-0	para: Ê¹ÄÜ³äµçºĞ¶Ô¶ú»ú³äµç
-AT+Out5V-1	para: ¹Ø±Õ³äµçºĞ¶Ô¶ú»ú³äµç
-AT+Out5V-2	para: ¹ıÁ÷±£»¤²âÊÔ
-AT+Out5V-3	para: ¶ú»ú½ØÖ¹µçÁ÷²âÊÔ
-AT+Out5V-4	para: ¶Á·ÅµçNTCµç×èÖµ
-AT+Out5V-5	para: ¶ú»úÈëºĞ¼ì²â
-AT+Out5V-6	para: ¶ú»úÃüÁî¼ì²â£¨²»Ê¹ÓÃ£©
+AT+Out5V-0	para: ä½¿èƒ½å……ç”µç›’å¯¹è€³æœºå……ç”µ
+AT+Out5V-1	para: å…³é—­å……ç”µç›’å¯¹è€³æœºå……ç”µ
+AT+Out5V-2	para: è¿‡æµä¿æŠ¤æµ‹è¯•
+AT+Out5V-3	para: è€³æœºæˆªæ­¢ç”µæµæµ‹è¯•
+AT+Out5V-4	para: è¯»æ”¾ç”µNTCç”µé˜»å€¼
+AT+Out5V-5	para: è€³æœºå…¥ç›’æ£€æµ‹
+AT+Out5V-6	para: è€³æœºå‘½ä»¤æ£€æµ‹ï¼ˆä¸ä½¿ç”¨ï¼‰
 *************************************************/
 static void at_cmd_Out5V_set(void)
 {
@@ -385,7 +385,7 @@ static void at_cmd_Out5V_set(void)
         SY8805_BOOST_VOL_EN(0);
         SY8805_BOOST_VOR_EN(0);
 	}
-    else if(tpara == '2')	// ¹ıÁ÷±£»¤²âÊÔ
+    else if(tpara == '2')	// è¿‡æµä¿æŠ¤æµ‹è¯•
 	{          
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_OCP), (int)(sy8805_st_bVOR_OCP));
         my_printf("\n+MOut5V=2,%b,%b\n", (int)sy8805_st_bVOL_OCP,(int)sy8805_st_bVOR_OCP);
@@ -393,7 +393,7 @@ static void at_cmd_Out5V_set(void)
     }
     else if(tpara == '3')
 	{
-	    // ½ØÖ¹µçÁ÷²âÊÔ	 
+	    // æˆªæ­¢ç”µæµæµ‹è¯•	 
 	    #if 1   
         // printf("AT+5V-%d&%d\n",(int)(sy8805_st_bVOL_Ioff), (int)(sy8805_st_bVOR_Ioff)); 
         my_printf("\n+MOut5V=3,%b,%b\n", (int)sy8805_st_bVOL_Ioff,(int)sy8805_st_bVOL_Ioff);
@@ -422,12 +422,12 @@ static void at_cmd_Out5V_set(void)
 
 //uint8_t xdata tempbuf[18];
 /************************************************
-AT+CASE-0_UUIDpara      para: Ğ´UUID
-AT+CASE-1               para: ¶ÁUUID
-AT+CASE-2_SNpara        para£ºĞ´SN
-AT+CASE-3               para£º¶ÁSN
-AT+CASE-4               para£º¶Á³äµçºĞ°æ±¾ºÅ
-AT+CASE-5               para£ºÍË³ö²ú²âÄ£Ê½
+AT+CASE-0_UUIDpara      para: å†™UUID
+AT+CASE-1               para: è¯»UUID
+AT+CASE-2_SNpara        paraï¼šå†™SN
+AT+CASE-3               paraï¼šè¯»SN
+AT+CASE-4               paraï¼šè¯»å……ç”µç›’ç‰ˆæœ¬å·
+AT+CASE-5               paraï¼šé€€å‡ºäº§æµ‹æ¨¡å¼
 *************************************************/
 static void at_cmd_case_set(void)
 {
@@ -494,8 +494,8 @@ static void at_cmd_case_set(void)
 }
 
 /************************************************
-AT+Power-0	para: ³äµçºĞÁ¢Âí½øÈëµÍ¹¦ºÄĞİÃß
-AT+Power-1	para: ³äµçºĞÁ¢Âí½øÈë´¬ÔËÄ£Ê½
+AT+Power-0	para: å……ç”µç›’ç«‹é©¬è¿›å…¥ä½åŠŸè€—ä¼‘çœ 
+AT+Power-1	para: å……ç”µç›’ç«‹é©¬è¿›å…¥èˆ¹è¿æ¨¡å¼
 *************************************************/
 static void at_cmd_Power_set(void)
 {	
@@ -527,12 +527,12 @@ void at_cmd_translate(void)
     Fac_translate_flag = Find_Fac_rxbuff_tpara();
     my_printf("\nOK\n");
     printf("\nOK\n");
-    // if(Fac_translate_flag == 0)//½øÈëÍ¸´«
+    // if(Fac_translate_flag == 0)//è¿›å…¥é€ä¼ 
     // {
     //     Fac_translate_flag = 1;
     //     // printf("\nTransin-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
     //     my_printf("\nOK\n");
-    // }else{//ÍË³öÍ¸´«
+    // }else{//é€€å‡ºé€ä¼ 
     //     Fac_translate_flag = 0;
     //     // printf("\nTransout-%d-%d\n",Trans_rxbuff_num,Trans_rxwait_flag);
     //     my_printf("\nOK\n");
@@ -619,7 +619,7 @@ void at_cmd_main_loop(void)
 		if(Fac_rxbuff_num > 0)
     	{
     		UART_interval++;
-    		//5ms check Ò»´Î£¬Á¬Ğø10msÃ»ÓĞÊÕµ½ĞÂÊı¾İ£¬½øÈëÃüÁî½âÎö
+    		//5ms check ä¸€æ¬¡ï¼Œè¿ç»­10msæ²¡æœ‰æ”¶åˆ°æ–°æ•°æ®ï¼Œè¿›å…¥å‘½ä»¤è§£æ
     		if(UART_interval >= 2)
     		{	
     			at_cmd_exec();       			

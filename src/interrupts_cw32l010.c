@@ -72,7 +72,6 @@ char UART_Fac_rxbuff[RX_MAX_LEN];
 // const uint8_t TEST_ENTER_BUFF[12]={0x41,0x54,0x2B,0x46,0x61,0x63,0x74,0x6F,0x72,0x79,0x2D,0x3F};
 const uint8_t TEST_ENTER_BUFF[12]="AT+Factory-?";
 static char Recv_buff;
-uint8_t uart_fa_f;
 uint8_t Fac_translate_buff[RX_MAX_LEN];//接收的上位机的指令，以及返回耳机回复给上位机
 //true：接收过0x36，等上位机发送数据
 uint8_t Trans_rxbuff_num;
@@ -379,7 +378,9 @@ void UART1_IRQHandler(void)
 	if(UART_GetITStatus(CW_UART1, UART_IT_RC) != RESET){
         Recv_buff = UART_ReceiveData_8bit(CW_UART1);
         //产测AT指令
-#if defined(ENABLE_FACTORY_TEST)
+#if 0//defined(ENABLE_FACTORY_TEST)
+        Add_Data_to_Buff(Recv_buff,bt_return_buff,&BT_rxbuff_num);
+#else
         if(Fac_rxbuff_num > RX_MAX_LEN)
             Fac_rxbuff_num = 0;
         //////////////////////////////////////////////////////////
@@ -437,18 +438,10 @@ void UART1_IRQHandler(void)
                     Fac_rxbuff_num = 0;
                 }
                 
-            }else{//uart_testmode == 1
-                // if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacExt",10)==0){
-                //     uart_testmode = 0;
-                //     for(i=0;i<RX_MAX_LEN;i++){
-                //         UART_Fac_rxbuff[i] = 0;
-                //     }
-                //     Fac_rxbuff_num = 0;
-                //     Fac_translate_flag = 0;
-                // }                    
-            }  
+            } 
                                 
         }
+#endif
 // #if 1//产测透传    接收上位机指令     
 #if defined(ENABLE_FAC_TRANSLAT)   
         if(FACTORY_RX_END == 0 && Fac_translate_flag){//主循环发送完毕之后
@@ -469,99 +462,12 @@ void UART1_IRQHandler(void)
             }
         }
 #endif
+
 /////////与蓝牙模块2710通讯
-        if(BT_rxbuff_num > RX_LEN)
-            BT_rxbuff_num = 0;
-        bt_return_buff[BT_rxbuff_num] =  Recv_buff;
-        if(Recv_buff == 0x47)
-            uart_fa_f = 1;
-        switch(BT_rxbuff_num){
-            case 0:
-                if(bt_return_buff[BT_rxbuff_num] == 0x73){//MCU发送后等2710回复
-                    BT_rxbuff_num++;
-                    BT_COMM_St = 1;
-                }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
-                    BT_rxbuff_num++;
-                    // BT_COMM_St = 2;
-                }else{
-                    BT_rxbuff_num = 0;
-                    BT_COMM_St = 0;
-                }
-                break;
-            case 1://cmd
-                switch(bt_return_buff[BT_rxbuff_num]){
-                    case BT_CMD_KEY_STATE://按键
-                        BT_rxbuff_num++;
-                        break;
-                    case BT_CMD_WAKEUP://唤醒帧
-                        BT_COMM_St = 2;
-                        BT_rxbuff_num++;
-                        break;
-                    case BT_CMD_PAIR_STATE://配对
-                        BT_COMM_St = 2;
-                        BT_rxbuff_num++;
-                        break;
-                    case BT_CMD_RECORD_STATE://录制
-                        BT_COMM_St = 2;
-                        BT_rxbuff_num++;
-                        break;
-                    case BT_CMD_TRANS_STATE://翻译
-                        BT_COMM_St = 2;
-                        BT_rxbuff_num++;
-                        break;
-                    case BT_CMD_PWR_STATE://开机//关机
-                        BT_COMM_St = 2;
-                        BT_rxbuff_num++;
-                        break;
-                    default:
-                        if(bt_return_buff[BT_rxbuff_num] != 0x47){
-                            BT_COMM_St = 0;
-                            BT_rxbuff_num = 0;
-                        }else{
-
-                        }
-                        
-                        break;
-                }
-                break;
-            default:
-                BT_rxbuff_num++;
-                if(bt_return_buff[2] > 11)
-                    bt_return_buff[2] = 11;
-#if 0
-                if(BT_rxbuff_num == (bt_return_buff[2] + 5)){
-                    UART1_rx_crc = (bt_return_buff[BT_rxbuff_num-1]<<8)|bt_return_buff[BT_rxbuff_num-2];
-                    BT_rxbuff_num = 0;
-                }
-#elif 0                
-
-                if(BT_rxbuff_num == (bt_return_buff[2] + 5)){      
-                    
-                                             
-                }else if(BT_rxbuff_num == (bt_return_buff[2] + 6)){
-                    if(bt_return_buff[BT_rxbuff_num] == 0x73){//MCU发送后等2710回复
-                        if(BT_COMM_St == 2)//先2后1
-                            BT_COMM_St = 4;
-                    }else if(bt_return_buff[BT_rxbuff_num] == 0x47){//2710主动发送给MCU
-                        if(BT_COMM_St == 1)//先1后2
-                            BT_COMM_St = 3;
-                    }else{
-                        BT_rxbuff_num = 0;
-                    }
-                }
-                else if(BT_rxbuff_num >= (bt_return_buff[2] + 5 + 5 + bt_return_buff[bt_return_buff[2] + 5 + 2])){
-                    BT_rxbuff_num = 0;
-                }
-#elif 1 
-                if(BT_rxbuff_num > 20)
-                    BT_rxbuff_num = 0;
-#endif
-                break;
-        }
-    
+        Add_Data_to_Buff(Recv_buff,bt_return_buff,&BT_rxbuff_num);    
 ////////
         //////////////////////////////////////////////////////////
-#endif
+
     UART_ClearITPendingBit(CW_UART1, UART_IT_RC);
     }
     /* USER CODE END */

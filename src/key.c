@@ -161,7 +161,6 @@ void Task_Key_Process(void)
                 // PA01_SETLOW();
                 BT_OFF_SET_LOW;
                 // BT_RST_PIN_SET_SIGH;
-                uart_fa_f = 0;
             }
             
         }

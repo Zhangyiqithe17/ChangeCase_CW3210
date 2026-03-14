@@ -298,7 +298,7 @@ void Task_Display_Led(void)
                         Pair_flag = 1;
                     break;
                 case STATUS_IDLE:               
-                    if(BT_Pair_St == 0x01){//蓝牙未配对，仍旧应亮配对灯效
+                    if(BT_Pair_St == 0x01){//2710未配对，仍旧应亮配对灯效
                         DisplayStatus = STATUS_PAIRING;
                         DisplayTimer = 0xff;
                         if(!Pair_flag)

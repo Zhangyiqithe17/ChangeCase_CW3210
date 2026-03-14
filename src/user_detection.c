@@ -3,7 +3,7 @@
 
 uint8_t Earphone_putin_f[2];
 uint8_t Earphone_batcap[2]; 
-uint8_t Earphone_BT_State;
+uint8_t EP_Pair_St;//配对成功或出仓或关盖是0x02，其他看表
 uint8_t Earphone_putin_count[2];
 float Earphone_Current[2];
 uint16_t Earphone_Current_ADC[2];
@@ -194,6 +194,8 @@ void Task_Hall_Scan(void)
             {
                 Hall_Status = OPEN_STATUS;    // CLOSE->OPEN   
                 printf("OP H ");   
+                // Clear_Head_Data_in_Buff(20,bt_return_buff);
+                // Clear_Head_Datas_in_Buff(20,bt_return_buff,2);
                 DisplayStatus = STATUS_OPEN_CASE;
                 DisplayTimer = DISPLAY_10_SEC;//10s
 #ifdef ENABLE_TIMER_WAKE_SLEEP_FOR_CHARGE
@@ -268,8 +270,11 @@ void Task_Hall_Scan(void)
                 Hall_Status = CLOSE_STATUS;    // OPEN->CLOSE 
                 Hall_change_config();    
                 printf("cl H "); 
+                // Clear_Head_Data_in_Buff(20,bt_return_buff);
+                // Clear_Head_Datas_in_Buff(20,bt_return_buff,3);
                 DisplayStatus = STATUS_CLOSE_CASE;
-                DisplayTimer = DISPLAY_3_SEC;//3s          
+                DisplayTimer = DISPLAY_3_SEC;//3s   
+                EP_Pair_St = 0x02;       
                 if(Earphone_putin_f[EP_L] || Earphone_putin_f[EP_R])
                 {
                 	/*
@@ -392,7 +397,7 @@ void Earphone_Out_Deal(uint8_t EP_n)
         {                                                   
             Earphone_putin_f[EP_n] = 0;   // 清右耳入仓标志
             printf("%d out\n",EP_n);
-            Earphone_BT_State = 0;
+            EP_Pair_St = 0x02;
             if(EP_n == EP_L){
                 DisplayStatus = STATUS_EP_L_OUT;
                 event_state = EVENT_EP_L_OUT;
@@ -531,7 +536,7 @@ void Ep_Det_Charge_State(uint8_t EP_n)
             else if(light_load)
                 printf("lightload ");
             else    
-                printf("boostT:%ld ",sy8801_boost_timer[EP_n]);
+                printf("boostT ");//sy8801_boost_timer[EP_n]
             printf("stop C%d ",EP_n);               
             //if(Earphone_R_Stopf == 0)                    
             {                

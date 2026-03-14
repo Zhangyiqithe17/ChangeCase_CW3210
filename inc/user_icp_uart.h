@@ -127,12 +127,8 @@ void ICP_UART_ReCommand(void);
 void ICP_UART_LoopCommand(uint8_t cmd_type,uint8_t loopcnt);
 uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size);
 
-void Set_BES2710_Sleep(void);
-void Task_BES2710_Reset(void);
-void BES2710_Send_Command(uint8_t cmd,uint8_t state);
-void BES2710_Write_Byte(uint8_t *wdata,uint8_t length);
-// void BES2710_Write_Byte(char *wdata,uint8_t length);
+
 void Send_BES_ResetCommand(uint8_t swLR);
 
-void BES2710_Receive_Command(void);
+
 #endif

@@ -42,6 +42,7 @@ extern "C" {
 #include "user_LED.h"
 #include "User_factory_test.h"
 #include "user_debug.h"
+#include "user_BES2710_uart.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 /* USER CODE END Includes */
@@ -677,7 +678,7 @@ extern uint8_t u8Senddata2[];
 
 /// @brief user_detection.c//////////////////////////////////////
 extern uint8_t Earphone_putin_f[];
-extern uint8_t Earphone_BT_State;
+extern uint8_t EP_Pair_St;
 extern uint8_t Earphone_batcap[];
 extern uint8_t Earphone_putin_count[];
 extern float Earphone_Current[];
@@ -817,7 +818,6 @@ extern uint8_t UART_interval;
 extern char UART_Fac_rxbuff[];
 // extern uint8_t UART_Fac_rxlen;
 extern uint16_t uart_testmode_timeout;
-extern uint8_t uart_fa_f;
 extern uint8_t Fac_rxbuff_num;
 extern uint8_t Fac_translate_buff[];
 extern uint8_t Fac_translate_flag;

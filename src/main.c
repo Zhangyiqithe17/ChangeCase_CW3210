@@ -212,7 +212,7 @@ int32_t main(void)
         {
             if(ATIM_2ms_f){
                 ATIM_2ms_f = FALSE;
-                BES2710_Receive_Command();//2710回复
+                // BES2710_Receive_Command();//2710回复
             }
             if(ATIM_20ms_f){
                 ATIM_20ms_f = FALSE; 
@@ -231,7 +231,7 @@ int32_t main(void)
                 Task_BES2710_Reset();
                 Task_Display_Led();
                 // Task_Breath_LED();
-                // BES2710_Receive_Command();//2710回复
+                BES2710_Receive_Command();//2710回复
             }
             if(ATIM_500ms_f){
                 ATIM_500ms_f = FALSE;
