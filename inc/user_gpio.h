@@ -193,15 +193,19 @@
 #if (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_1) 
 #define DEBUG_UARTx                     CW_UART1
 #define DEBUG_TX_ENABLE                 PA01_AFx_UART1TXD()
+#define DEBUG_TX_DISABLE                PA01_AFx_GPIO()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_3)
 #define DEBUG_UARTx                     CW_UART2
 #define DEBUG_TX_ENABLE                 PA03_AFx_UART2TXD()
+#define DEBUG_TX_DISABLE                PA03_AFx_GPIO()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_6)
 #define DEBUG_UARTx                     CW_UART1
 #define DEBUG_TX_ENABLE                 PA06_AFx_UART1TXD()
+#define DEBUG_TX_DISABLE                PA06_AFx_GPIO()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_8)
 #define DEBUG_UARTx                     CW_UART1
 #define DEBUG_TX_ENABLE                 PA08_AFx_UART1TXD()
+#define DEBUG_TX_DISABLE                PA08_AFx_GPIO()
 #else
 #error("DEBUG TX pin define err GPIOA")
 #endif
@@ -211,15 +215,19 @@
 #if (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_1)
 #define DEBUG_UARTx                     CW_UART1
 #define DEBUG_TX_ENABLE                 PB01_AFx_UART1TXD()
+#define DEBUG_TX_DISABLE                PB01_AFx_GPIO()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_2)
 #define DEBUG_UARTx                     CW_UART2
 #define DEBUG_TX_ENABLE                 PB02_AFx_UART2TXD()
+#define DEBUG_TX_DISABLE                PB02_AFx_GPIO()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_4)
 #define DEBUG_UARTx                     CW_UART2
 #define DEBUG_TX_ENABLE                 PB04_AFx_UART2TXD()
+#define DEBUG_TX_DISABLE                PB04_AFx_GPIO()
 #elif (DEBUG_UART_TX_GPIO_PIN == GPIO_PIN_5)
 #define DEBUG_UARTx                     CW_UART2
 #define DEBUG_TX_ENABLE                 PB05_AFx_UART2TXD()
+#define DEBUG_TX_DISABLE                PB05_AFx_GPIO()
 #else
 #error("DEBUG TX pin define err GPIOB")
 #endif

@@ -271,6 +271,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
     //-------------------------------------------------
     
     ICP_Backup_Status(chx_sel, 1, 1);
+    DEBUG_TX_ENABLE;
     //-------------------------------------------------
     // 透传发送数据   
 #if 0//def ENABLE_PRINT_CMD_COMMAND
@@ -326,10 +327,11 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 #if 1
         if(UART0_rx_timout == 0)
         {
+            DEBUG_TX_DISABLE;
             // COMM_TX1_DISABLE;
             // DEBUG_TX_ENABLE;
             // SysTickDelay(10);
-#if 1//def ENABLE_PRINT_CMD_COMMAND    
+#if 0//def ENABLE_PRINT_CMD_COMMAND    
             //printf("<-T:", 0);
             if(uart_testmode)
                 my_printf("<-Tout%d\n",Trans_rxbuff_num);
@@ -345,14 +347,14 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 #endif
         if(UART0_rx_succ)
         {
-            COMM_TX1_DISABLE;
-            DEBUG_TX_ENABLE;
-            // DEBUG_RX_ENABLE;
+            // COMM_TX1_DISABLE;
+            // DEBUG_TX_ENABLE;
+            DEBUG_TX_DISABLE;
             SysTickDelay(10);
 			crc = cmd_checksum(UART0_rx_buff,UART0_rx_buff[2]+3);              
             // if(crc == UART0_rx_crc)
             {
-#if 1//def ENABLE_PRINT_CMD_COMMAND    
+#if 0//def ENABLE_PRINT_CMD_COMMAND    
                 if(uart_testmode){
                     my_printf("<-Ack:");
                     for(i=0;i<(ep_return_buff[2]+5);i++)
@@ -475,6 +477,7 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
             break;
         }     
     }
+    
     ICP_Backup_Status(chx_sel, 0, 1);
     return ret;
 #else

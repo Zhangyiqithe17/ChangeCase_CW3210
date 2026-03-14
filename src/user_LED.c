@@ -18,14 +18,6 @@ uint8_t LED_Show_Time;
 #define LED_MAX             25
 #define LED_ORANGE_GREEN    2
 
-#define Breath_step                 50
-#define Breath_fadein_time          1200
-#define Breath_fadeout_time         1500
-#define Breath_fadein_delay_time    150
-// #define Breath_fadeout_delay_time   200
-#define Breath_fadeout_delay_time   150
-
-#define Breath_MAX_LIGHT            Breath_fadein_time/Breath_step//120/150/120-15/150-15 的公积数:7、9、8、10的公倍数
 
 const uint8_t colors_table[][3] = {
     {LED_NO,LED_NO,LED_NO},

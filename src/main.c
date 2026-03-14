@@ -33,6 +33,7 @@
 #include "cw32l010_atim.h"
 #include "key.h"
 #include "user_I2C.h"
+#include "user_gpio.h"
 /******************************************************************************
  * Local pre-processor symbols/macros ('#define')
  ******************************************************************************/
@@ -111,6 +112,7 @@ int32_t main(void)
     // float v_value;
     uint8_t i;
     uint8_t init_f = 0;
+    uint8_t count_1s = 0;
     // volatile uint32_t u32Ticks, u32ElapsedTicks;
     GPIO_GPIO2SWD();
     /* System Clocks Configuration */
@@ -243,19 +245,26 @@ int32_t main(void)
                 SY8805_Case_Charge_Setting();
                 Debug_print();
                 Task_Sleep_Process();
-                if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
-                    ///每秒发一次
-                    if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
-                        // ICP_UART_Command(COM_SEND_LR_BT_STATE);
-                        ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
-                    }else if(Earphone_putin_f[EP_L]){
-                        // ICP_UART_Command(COM_SEND_L_BT_STATE);
-                        ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
-                    }else if(Earphone_putin_f[EP_R]){
-                        // ICP_UART_Command(COM_SEND_R_BT_STATE);
-                        ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                if(count_1s<3){
+                    count_1s++;
+                    if(count_1s == 3){
+                        count_1s = 0;
+                        if(Hall_Status==OPEN_STATUS && Deteciton_BT_State){
+                            ///每秒发一次
+                            if(Earphone_putin_f[EP_L] && Earphone_putin_f[EP_R]){
+                                // ICP_UART_Command(COM_SEND_LR_BT_STATE);
+                                ICP_UART_LoopCommand(COM_SEND_LR_BT_STATE,1);
+                            }else if(Earphone_putin_f[EP_L]){
+                                // ICP_UART_Command(COM_SEND_L_BT_STATE);
+                                ICP_UART_LoopCommand(COM_SEND_L_BT_STATE,1);
+                            }else if(Earphone_putin_f[EP_R]){
+                                // ICP_UART_Command(COM_SEND_R_BT_STATE);
+                                ICP_UART_LoopCommand(COM_SEND_R_BT_STATE,1);
+                            }
+                        }
                     }
                 }
+                
                 
             }
         }
@@ -362,14 +371,13 @@ int __retarget_putchar(int ch)
     UART_SendData_8bit(DEBUG_UARTx, (uint8_t)ch);
 
     while (UART_GetFlagStatus(DEBUG_UARTx, UART_FLAG_TXE) == RESET);
-
     return ch;
 }
 
 size_t __write(int handle, const unsigned char * buffer, size_t size)
 {
     size_t nChars = 0;
-
+    // DEBUG_TX_ENABLE;
     if (buffer == 0)
     {
         /*
@@ -387,7 +395,7 @@ size_t __write(int handle, const unsigned char * buffer, size_t size)
         while (UART_GetFlagStatus(DEBUG_UARTx, UART_FLAG_TXE) == RESET);
         ++nChars;
     }
-
+    // DEBUG_TX_DISABLE;
     return nChars;
 }
 

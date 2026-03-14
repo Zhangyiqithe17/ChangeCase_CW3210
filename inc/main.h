@@ -553,6 +553,17 @@ extern "C" {
 #define EAR_LOOPSTOP_TIMESUM            600     // 耳机停止充电后再循环充电10分钟
 #define CASE_CMDFAIL_TIMESUM            120   // 送命令失败后，间隔1分钟送一次命令
 
+#define Breath_step                 50
+#define Breath_fadein_time          1200
+#define Breath_fadeout_time         1500
+#define Breath_fadein_delay_time    150
+// #define Breath_fadeout_delay_time   200
+#define Breath_fadeout_delay_time   150
+
+#define FLASH_300ms                 300/Breath_step
+#define FLASH_600ms                 600/Breath_step
+#define Breath_MAX_LIGHT            Breath_fadein_time/Breath_step//120/150/120-15/150-15 的公积数:7、9、8、10的公倍数
+
 //全局宏 LED //////////////////////////////////////
 typedef enum _DISPLAY_STATUS
 {

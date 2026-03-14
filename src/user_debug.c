@@ -5,7 +5,7 @@ void Debug_print(void)
     uint8_t i;
     uint16_t temp;
     float v_value;
-    
+    DEBUG_TX_ENABLE;
     printf("V%d.%d.%d %d ",YEAR_VERSION_CHAR,WEEK_VERSION_CHAR,OUTPUT_VERSION_CHAR,BatteryPrecent);
     printf("u:%d Sl:%d LED:%d %d ",USBstatus,SleepTimer,DisplayStatus,DisplayTimer);
     printf("H:%d BVf:%.1f",Hall_Status,BatteryValue);
@@ -38,5 +38,6 @@ void Debug_print(void)
     // printf("pairk:%d recok:%d",PAIR_KEY_PRESS(),RECOR_KEY_PRESS());//Middle_lightValue
     
     printf("\n");
+    DEBUG_TX_DISABLE;
 }
 
