@@ -64,7 +64,7 @@ uint8_t Fac_rxbuff_num;
 uint8_t BT_rxbuff_num;
 uint8_t Trans_rxwait_flag;//置1表示正在等上位机发送完数据
 uint8_t LED_f;
-uint8_t ep_return_buff[RX_LEN];//20
+uint8_t ep_return_buff[RX_MAX_LEN];//20
 uint8_t bt_return_buff[RX_LEN];//20 //2710主动发送，或返回的指令
 uint8_t CH_IQR_Wakeup_f;
 uint8_t uart_testmode;
@@ -379,7 +379,11 @@ void UART1_IRQHandler(void)
         Recv_buff = UART_ReceiveData_8bit(CW_UART1);
         //产测AT指令
 #if 0//defined(ENABLE_FACTORY_TEST)
-        Add_Data_to_Buff(Recv_buff,bt_return_buff,&BT_rxbuff_num);
+        if(uart_testmode)
+        {
+            UART_interval = 0;
+        }
+        Add_Data_to_Buff(Recv_buff,UART_Fac_rxbuff,&Fac_rxbuff_num);
 #else
         if(Fac_rxbuff_num > RX_MAX_LEN)
             Fac_rxbuff_num = 0;
@@ -480,47 +484,14 @@ void UART2_IRQHandler(void)
 {
     /* USER CODE BEGIN */    
     uint8_t i = 0;
-#if 1
+    uint8_t ua2_recv;
     if (UART_GetITStatus(CW_UART2, UART_IT_RC) != RESET)
     {
-        if(rx_buff_num > RX_MAX_LEN)
-            rx_buff_num = 0;
-
-        if(UART0_rx_succ == 0){
-            ep_return_buff[rx_buff_num]= UART_ReceiveData_8bit(CW_UART2);  
-            if(rx_buff_num == 0){
-                if(ep_return_buff[0] == 0x43 || ep_return_buff[0] == 0x53 || ep_return_buff[0] == 0x63)
-                {  
-                    rx_buff_num++;
-                }else{
-                    rx_buff_num = 0;
-                }
-            }else if(rx_buff_num == 1){
-                if(ep_return_buff[1]==UART0_rx_cmd)
-                {
-                    rx_buff_num++;
-                }
-                else
-                {
-                    rx_buff_num=0;
-                }
-            }else if(rx_buff_num < 20){
-                rx_buff_num++;
-                if(ep_return_buff[2]>11)
-                    ep_return_buff[2]=11;
-                if(rx_buff_num>=(ep_return_buff[2]+5))
-                {                
-                    UART0_rx_crc = (ep_return_buff[rx_buff_num-1]<<8)|ep_return_buff[rx_buff_num-2];
-                    rx_buff_num = 0;
-                    UART0_rx_succ = 1;               
-                } 
-            }
-        }
-        
-        
+        ua2_recv = UART_ReceiveData_8bit(CW_UART2); 
+        Add_Data_to_Buff(ua2_recv,ep_return_buff,&rx_buff_num);              
         UART_ClearITPendingBit(CW_UART2, UART_IT_RC);
     }
-#endif
+
     /* USER CODE END */
 }
 

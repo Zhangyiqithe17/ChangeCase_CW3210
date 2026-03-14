@@ -20,11 +20,16 @@ void Debug_print(void)
     // printf("NTC:%d %d ",temp,ADC_Get_Value(0));
     printf("NTCR:%.2f-%d ",NTC_Resistor,NTC_ADC_Value);
     printf("\n");
-#if 1 //2710串口中断里获取到的数据
+#if 0 //2710串口中断里获取到的数据
     printf("buff:");
     for(i=0;i<RX_LEN;i++)
         printf("%x ",bt_return_buff[i]);
 #endif
+#if 1 //8805（与耳机）串口中断里获取到的数据
+    printf("epbuff:");
+    for(i=0;i<RX_LEN;i++)
+        printf("%x ",ep_return_buff[i]);
+#endif//ep_return_buff
     // printf("LP:%d %d %d ",Get_Priority(STATUS_EP_RST),Get_Priority(STATUS_EARPHONE_PAIR_OK),Get_Priority(STATUS_EP_L_OUT));
     // printf("CS1:%d CS2:%d ",chargetype,chargeset);
     // printf("CC:%d ",ICP_Read(SY8805_ADDR,RegAddr_SY8805_ICC));//RegAddr_SY8805_ChipSTA

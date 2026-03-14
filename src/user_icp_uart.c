@@ -305,9 +305,14 @@ uint8_t ICP_SendUART_Command(en_chx_sel_t chx_sel, uint8_t cmd)
 	// {
 	// 	SY8805_COMR_RX_IN_MODE;
 	// }
+    Clear_All_Data_in_Buff(30,ep_return_buff,&rx_buff_num);
 	
     while(1)
     {   
+        if(ATIM_5ms_f){
+            ATIM_5ms_f = 0;
+            Uart2_DataHandle_Comm();
+        }
     	if(ATIM_20ms_f)
 		{
 			ATIM_20ms_f = 0;
@@ -943,4 +948,54 @@ void Send_BES_ResetCommand(uint8_t swLR)
     ICP_Backup_Status(swLR, 0, 0);  
     //delay1ms(50);   
     //SleepTimer = DELAY_TO_SLEEP;
+}
+void Uart2_DataHandle_Comm(void)
+{
+    int ep_com_index;
+    uint8_t head_index = 0xff;
+    if(UART0_rx_succ)//UART0_rx_succ = 0才往下
+        return;
+    for(ep_com_index=0;ep_com_index<rx_buff_num;ep_com_index++){
+        if(ep_com_index == 0)
+        {
+            if(ep_return_buff[0] == 0x43 || ep_return_buff[0] == 0x53 || ep_return_buff[0] == 0x63)
+            {   
+                head_index = ep_com_index;
+                continue;
+            }else{
+                ep_com_index = -1;
+                rx_buff_num -=1;
+                // Clear_Head_Data_in_Buff(30,ep_return_buff);
+                Clear_Head_Datas_in_Buff(30,ep_return_buff,1);
+            }
+        }
+        else if(ep_com_index == 1)
+        {
+            if(ep_return_buff[1]==UART0_rx_cmd)
+            {
+                // printf("ep ok\n");
+                UART0_rx_succ = 1; 
+                break;
+                // continue;
+            }
+            else
+            {
+                ep_com_index=-1;
+                rx_buff_num -=2;
+                head_index = 0xff;
+                Clear_Head_Datas_in_Buff(30,ep_return_buff,2);
+            }
+        }
+        else if(ep_com_index < 30 && head_index!=0xff)
+        {
+            // if(ep_return_buff[2]>11)
+            //     ep_return_buff[2]=11;
+            if(ep_com_index>=(ep_return_buff[head_index+2]+5))
+            {                
+                // UART0_rx_crc = (ep_return_buff[ep_com_index-1]<<8)|ep_return_buff[ep_com_index-2];
+                // UART0_rx_succ = 1;               
+            } 
+        }
+    }
+    
 }

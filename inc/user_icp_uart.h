@@ -129,6 +129,6 @@ uint16_t cmd_checksum(const uint8_t * buffer, uint16_t size);
 
 
 void Send_BES_ResetCommand(uint8_t swLR);
-
+void Uart2_DataHandle_Comm(void);
 
 #endif

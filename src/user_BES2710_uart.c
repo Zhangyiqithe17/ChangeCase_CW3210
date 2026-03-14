@@ -244,7 +244,62 @@ void BES2710_Receive_Command(void)
 
 void Uart1_DataHandle_Fac(void)
 {
+    static int Fac_handle_addr = 0;
+#if 0
+    if(Fac_rxbuff_num == 0)
+        {
+            // if(Recv_buff == 'A')
+            if(strncmp(&Recv_buff,"A",1)==0)
+            {   
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;               
+                Fac_rxbuff_num++;
+            }
 
+        }   
+        else if(Fac_rxbuff_num == 1)
+        {
+            // if(Recv_buff == "T")
+            if(strncmp(&Recv_buff,"T",1)==0)
+            {
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
+                Fac_rxbuff_num++;
+            }
+            else
+            {
+                Fac_rxbuff_num=0;
+            }
+        }
+        else if(Fac_rxbuff_num == 2)
+        {
+            // if(Recv_buff == "+")
+            if(strncmp(&Recv_buff,"+",1)==0)
+            {
+                UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff; 
+                Fac_rxbuff_num++;
+            }
+            else
+            {
+                Fac_rxbuff_num=0;
+            }
+        }
+        else //if(Fac_rxbuff_num < RX_MAX_LEN)
+        {
+            UART_Fac_rxbuff[Fac_rxbuff_num] = Recv_buff;
+            Fac_rxbuff_num++;	
+            if(uart_testmode == 0){
+                if(strncmp(&UART_Fac_rxbuff[0],"AT+MFacIn",9)==0){
+                    uart_testmode = 1;
+                    uart_testmode_timeout = 45000;//设置15分钟超时
+                    for(i=0;i<RX_MAX_LEN;i++){
+                        UART_Fac_rxbuff[i] = 0;
+                    }
+                    Fac_rxbuff_num = 0;
+                }
+                
+            } 
+                                
+        }
+#endif
 }
 void Uart1_DataHandle_Comm(void)
 {
@@ -271,7 +326,10 @@ void Uart1_DataHandle_Comm(void)
 
 void Add_Data_to_Buff(uint8_t data,uint8_t *Buff,uint8_t *Buff_addr)//fifo
 {
-    if(*Buff_addr > RX_LEN)
+    uint8_t max = RX_LEN;
+    if(Buff == (uint8_t *)UART_Fac_rxbuff)
+        max = RX_MAX_LEN;
+    if(*Buff_addr > max)
         *Buff_addr = 0;
     *(Buff + *Buff_addr) =  data;
     (*Buff_addr) += 1;
